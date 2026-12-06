@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-26T13:22:19.074872+00:00",
+ "generated_at": "2026-12-06T13:20:04.384729+00:00",
  "sources": {
   "rdd": true,
   "transmitters": true
@@ -62,7 +62,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1234,
+    "feeds": 1242,
     "networks": 13
    },
    "networks": [
@@ -76,7 +76,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -100,11 +100,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 148
+     "feeds": 149
     },
     {
      "network": "polygon",
-     "feeds": 114
+     "feeds": 113
     },
     {
      "network": "scroll",
@@ -326,7 +326,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1219,
+    "feeds": 1227,
     "networks": 12
    },
    "networks": [
@@ -340,7 +340,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -364,11 +364,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 141
+     "feeds": 142
     },
     {
      "network": "polygon",
-     "feeds": 114
+     "feeds": 113
     },
     {
      "network": "scroll",
@@ -576,7 +576,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1212,
+    "feeds": 1220,
     "networks": 12
    },
    "networks": [
@@ -590,7 +590,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -614,11 +614,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 142
+     "feeds": 143
     },
     {
      "network": "polygon",
-     "feeds": 113
+     "feeds": 112
     },
     {
      "network": "scroll",
@@ -823,7 +823,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1148,
+    "feeds": 1156,
     "networks": 11
    },
    "networks": [
@@ -837,7 +837,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -853,11 +853,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 140
+     "feeds": 141
     },
     {
      "network": "polygon",
-     "feeds": 115
+     "feeds": 114
     },
     {
      "network": "scroll",
@@ -1112,7 +1112,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 964,
+    "feeds": 972,
     "networks": 9
    },
    "networks": [
@@ -1122,7 +1122,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -1142,11 +1142,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 159
+     "feeds": 160
     },
     {
      "network": "polygon",
-     "feeds": 119
+     "feeds": 118
     },
     {
      "network": "sonic",
@@ -1335,11 +1335,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 145
+     "feeds": 146
     },
     {
      "network": "polygon",
-     "feeds": 117
+     "feeds": 116
     }
    ],
    "addresses": [
@@ -1514,7 +1514,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 895,
+    "feeds": 903,
     "networks": 7
    },
    "networks": [
@@ -1524,7 +1524,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -1540,11 +1540,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 154
+     "feeds": 155
     },
     {
      "network": "polygon",
-     "feeds": 117
+     "feeds": 116
     }
    ],
    "addresses": [
@@ -1723,11 +1723,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 150
+     "feeds": 151
     },
     {
      "network": "polygon",
-     "feeds": 115
+     "feeds": 114
     },
     {
      "network": "scroll",
@@ -1900,7 +1900,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 806,
+    "feeds": 805,
     "networks": 10
    },
    "networks": [
@@ -1934,7 +1934,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 115
+     "feeds": 114
     },
     {
      "network": "scroll",
@@ -2133,7 +2133,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 779,
+    "feeds": 787,
     "networks": 9
    },
    "networks": [
@@ -2143,7 +2143,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -2159,11 +2159,11 @@
     },
     {
      "network": "optimism",
-     "feeds": 134
+     "feeds": 135
     },
     {
      "network": "polygon",
-     "feeds": 118
+     "feeds": 117
     },
     {
      "network": "scroll",
@@ -2298,176 +2298,6 @@
    ]
   },
   {
-   "slug": "linkforest",
-   "name": "LinkForest",
-   "aliases": [
-    "LinkForest",
-    "linkForest"
-   ],
-   "website": "https://www.linkforest.io",
-   "sources": {
-    "rdd": true,
-    "transmitters": true
-   },
-   "rdd_ids": {
-    "avalanche": [
-     "linkForest"
-    ],
-    "bnb": [
-     "linkForest"
-    ],
-    "celo": [
-     "linkForest"
-    ],
-    "arbitrum": [
-     "linkForest"
-    ],
-    "scroll": [
-     "linkForest"
-    ],
-    "ethereum": [
-     "linkForest"
-    ],
-    "polygon": [
-     "linkForest"
-    ]
-   },
-   "products": {
-    "data_feeds": true
-   },
-   "counts": {
-    "feeds": 772,
-    "networks": 7
-   },
-   "networks": [
-    {
-     "network": "arbitrum",
-     "feeds": 182
-    },
-    {
-     "network": "avalanche",
-     "feeds": 94
-    },
-    {
-     "network": "bnb",
-     "feeds": 163
-    },
-    {
-     "network": "celo",
-     "feeds": 28
-    },
-    {
-     "network": "ethereum",
-     "feeds": 186
-    },
-    {
-     "network": "polygon",
-     "feeds": 117
-    },
-    {
-     "network": "scroll",
-     "feeds": 2
-    }
-   ],
-   "addresses": [
-    {
-     "network": "arbitrum",
-     "kind": "forwarder",
-     "address": "0xcD96e5a8ab6536394f87b746030bC82C529Cbb66"
-    },
-    {
-     "network": "arbitrum",
-     "kind": "node",
-     "address": "0x51c5C8e2267582562f6cF08cF641A1A174946A50"
-    },
-    {
-     "network": "arbitrum",
-     "kind": "node",
-     "address": "0x8ADa73a56E1aDF6CF23aABE8D72858Bd6DAa0A3e"
-    },
-    {
-     "network": "avalanche",
-     "kind": "forwarder",
-     "address": "0x33d7F4AdBB4Dca1bF1f96469C4246411293387f3"
-    },
-    {
-     "network": "avalanche",
-     "kind": "node",
-     "address": "0x574A2f48049D962cF2e66d4381823Af93817Cd81"
-    },
-    {
-     "network": "bnb",
-     "kind": "forwarder",
-     "address": "0x342682197497FC9b860e914636847F1a9AD8b037"
-    },
-    {
-     "network": "bnb",
-     "kind": "node",
-     "address": "0xE824e2015d39ffA9b42bf76fb692D1Bd93218eAa"
-    },
-    {
-     "network": "bnb",
-     "kind": "node",
-     "address": "0xa6b40a7Bcc64E813C22561c921B81bc7A6b43eF9"
-    },
-    {
-     "network": "bnb",
-     "kind": "oracle",
-     "address": "0xf182052A7514dDf9067d81dc6f7267AA329859F2"
-    },
-    {
-     "network": "celo",
-     "kind": "node",
-     "address": "0x39CEc0a0663565493774506789892A653e0E2440"
-    },
-    {
-     "network": "ethereum",
-     "kind": "forwarder",
-     "address": "0xE9DcbaCc91dB0e37562a8455c80d0734D7CF3bd1"
-    },
-    {
-     "network": "ethereum",
-     "kind": "node",
-     "address": "0x3C4ad65F5b4884397e1F09596c7ac7F8F95b3fF3"
-    },
-    {
-     "network": "ethereum",
-     "kind": "node",
-     "address": "0xca38FE96DF5446fdC971CA25A3612f2EC39bE5D6"
-    },
-    {
-     "network": "ethereum",
-     "kind": "oracle",
-     "address": "0x7A9d706B2A3b54f7Cf3b5F2FcF94c5e2B3d7b24B"
-    },
-    {
-     "network": "polygon",
-     "kind": "forwarder",
-     "address": "0x43B5Ed824B75C03A3B975e489a1Bd3177cD10074"
-    },
-    {
-     "network": "polygon",
-     "kind": "node",
-     "address": "0x250ABd1D4EBC8e70a4981677D5525f827660bDE4"
-    },
-    {
-     "network": "polygon",
-     "kind": "oracle",
-     "address": "0x591b78E79dF82B971D8387d9b0c3bB74185abA68"
-    },
-    {
-     "network": "scroll",
-     "kind": "forwarder",
-     "address": "0x77C275ef21c972b010143800e0A3bB9815312488"
-    },
-    {
-     "network": "scroll",
-     "kind": "node",
-     "address": "0xB637991E9456d53cFDfCd8B8C898F1f3Dda9945B"
-    }
-   ]
-  },
-  {
    "slug": "snzpool",
    "name": "SNZPool",
    "aliases": [
@@ -2509,7 +2339,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 769,
+    "feeds": 776,
     "networks": 8
    },
    "networks": [
@@ -2519,7 +2349,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -2539,7 +2369,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 118
+     "feeds": 117
     },
     {
      "network": "scroll",
@@ -2670,6 +2500,176 @@
    ]
   },
   {
+   "slug": "linkforest",
+   "name": "LinkForest",
+   "aliases": [
+    "LinkForest",
+    "linkForest"
+   ],
+   "website": "https://www.linkforest.io",
+   "sources": {
+    "rdd": true,
+    "transmitters": true
+   },
+   "rdd_ids": {
+    "avalanche": [
+     "linkForest"
+    ],
+    "bnb": [
+     "linkForest"
+    ],
+    "celo": [
+     "linkForest"
+    ],
+    "arbitrum": [
+     "linkForest"
+    ],
+    "scroll": [
+     "linkForest"
+    ],
+    "ethereum": [
+     "linkForest"
+    ],
+    "polygon": [
+     "linkForest"
+    ]
+   },
+   "products": {
+    "data_feeds": true
+   },
+   "counts": {
+    "feeds": 771,
+    "networks": 7
+   },
+   "networks": [
+    {
+     "network": "arbitrum",
+     "feeds": 182
+    },
+    {
+     "network": "avalanche",
+     "feeds": 94
+    },
+    {
+     "network": "bnb",
+     "feeds": 163
+    },
+    {
+     "network": "celo",
+     "feeds": 28
+    },
+    {
+     "network": "ethereum",
+     "feeds": 186
+    },
+    {
+     "network": "polygon",
+     "feeds": 116
+    },
+    {
+     "network": "scroll",
+     "feeds": 2
+    }
+   ],
+   "addresses": [
+    {
+     "network": "arbitrum",
+     "kind": "forwarder",
+     "address": "0xcD96e5a8ab6536394f87b746030bC82C529Cbb66"
+    },
+    {
+     "network": "arbitrum",
+     "kind": "node",
+     "address": "0x51c5C8e2267582562f6cF08cF641A1A174946A50"
+    },
+    {
+     "network": "arbitrum",
+     "kind": "node",
+     "address": "0x8ADa73a56E1aDF6CF23aABE8D72858Bd6DAa0A3e"
+    },
+    {
+     "network": "avalanche",
+     "kind": "forwarder",
+     "address": "0x33d7F4AdBB4Dca1bF1f96469C4246411293387f3"
+    },
+    {
+     "network": "avalanche",
+     "kind": "node",
+     "address": "0x574A2f48049D962cF2e66d4381823Af93817Cd81"
+    },
+    {
+     "network": "bnb",
+     "kind": "forwarder",
+     "address": "0x342682197497FC9b860e914636847F1a9AD8b037"
+    },
+    {
+     "network": "bnb",
+     "kind": "node",
+     "address": "0xE824e2015d39ffA9b42bf76fb692D1Bd93218eAa"
+    },
+    {
+     "network": "bnb",
+     "kind": "node",
+     "address": "0xa6b40a7Bcc64E813C22561c921B81bc7A6b43eF9"
+    },
+    {
+     "network": "bnb",
+     "kind": "oracle",
+     "address": "0xf182052A7514dDf9067d81dc6f7267AA329859F2"
+    },
+    {
+     "network": "celo",
+     "kind": "node",
+     "address": "0x39CEc0a0663565493774506789892A653e0E2440"
+    },
+    {
+     "network": "ethereum",
+     "kind": "forwarder",
+     "address": "0xE9DcbaCc91dB0e37562a8455c80d0734D7CF3bd1"
+    },
+    {
+     "network": "ethereum",
+     "kind": "node",
+     "address": "0x3C4ad65F5b4884397e1F09596c7ac7F8F95b3fF3"
+    },
+    {
+     "network": "ethereum",
+     "kind": "node",
+     "address": "0xca38FE96DF5446fdC971CA25A3612f2EC39bE5D6"
+    },
+    {
+     "network": "ethereum",
+     "kind": "oracle",
+     "address": "0x7A9d706B2A3b54f7Cf3b5F2FcF94c5e2B3d7b24B"
+    },
+    {
+     "network": "polygon",
+     "kind": "forwarder",
+     "address": "0x43B5Ed824B75C03A3B975e489a1Bd3177cD10074"
+    },
+    {
+     "network": "polygon",
+     "kind": "node",
+     "address": "0x250ABd1D4EBC8e70a4981677D5525f827660bDE4"
+    },
+    {
+     "network": "polygon",
+     "kind": "oracle",
+     "address": "0x591b78E79dF82B971D8387d9b0c3bB74185abA68"
+    },
+    {
+     "network": "scroll",
+     "kind": "forwarder",
+     "address": "0x77C275ef21c972b010143800e0A3bB9815312488"
+    },
+    {
+     "network": "scroll",
+     "kind": "node",
+     "address": "0xB637991E9456d53cFDfCd8B8C898F1f3Dda9945B"
+    }
+   ]
+  },
+  {
    "slug": "syncnode",
    "name": "SyncNode",
    "aliases": [
@@ -2712,7 +2712,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 618,
+    "feeds": 626,
     "networks": 7
    },
    "networks": [
@@ -2726,7 +2726,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "bnb",
@@ -2880,7 +2880,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 558,
+    "feeds": 559,
     "networks": 5
    },
    "networks": [
@@ -2902,7 +2902,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 149
+     "feeds": 150
     }
    ],
    "addresses": [
@@ -3009,7 +3009,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 542,
+    "feeds": 550,
     "networks": 6
    },
    "networks": [
@@ -3019,7 +3019,7 @@
     },
     {
      "network": "base",
-     "feeds": 188
+     "feeds": 196
     },
     {
      "network": "ethereum",
@@ -3395,7 +3395,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 389,
+    "feeds": 388,
     "networks": 6
    },
    "networks": [
@@ -3417,7 +3417,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 119
+     "feeds": 118
     },
     {
      "network": "sonic",
@@ -3538,7 +3538,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 355,
+    "feeds": 354,
     "networks": 3
    },
    "networks": [
@@ -3552,7 +3552,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 114
+     "feeds": 113
     }
    ],
    "addresses": [
@@ -4437,7 +4437,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 166,
+    "feeds": 165,
     "networks": 2
    },
    "networks": [
@@ -4447,7 +4447,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 114
+     "feeds": 113
     }
    ],
    "addresses": [
@@ -4719,7 +4719,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 104,
+    "feeds": 103,
     "networks": 2
    },
    "networks": [
@@ -4729,7 +4729,7 @@
     },
     {
      "network": "polygon",
-     "feeds": 41
+     "feeds": 40
     }
    ],
    "addresses": [
