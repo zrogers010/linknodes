@@ -645,6 +645,16 @@
     "nodeName": "Easy2Stake Ethereum Mainnet OCR",
     "nodeAddress": "0x5565b5362FF9f468bA2f144f38b87187C9a010A8",
     "publicKey": "4d1c85d1debc2fe7ff546c9f676c666a875d7268c222d69a0e55653307d9981d"
+   },
+   {
+    "nodeName": "chainlink-evm-executor-easy2stake",
+    "nodeAddress": "0x62fa48E44aa8f8Ce9b7486775934F71b12A0FCA7",
+    "publicKey": "f4f0a440114f0a8a9662f11175c7f6cafc9b91a755dd7916ade3cab0fbfa1302"
+   },
+   {
+    "nodeName": "chainlink-evm-committee-verifier-easy2stake",
+    "nodeAddress": "0xc9824E38E6407F45C5C0606413D11cf43F6986BD",
+    "publicKey": "0779db7acc8504d60049b73ab22929ca4cf5d977bd340c1c242659bb5e4a52e8"
    }
   ],
   "peerId": [
@@ -1895,6 +1905,16 @@
     "nodeName": "SnzPool Ethereum Mainnet OCR",
     "nodeAddress": "0x7BFb89db2d7217c57C3Ad3d4B55826eFD17dC2e9",
     "publicKey": "36a1d50ba30d28c5fe221db3accf069eb7578b272a56d9264e5e0042c6704745"
+   },
+   {
+    "nodeName": "chainlink-evm-committee-verifier-snzpool",
+    "nodeAddress": "0xf1e017B4bEaFc26dd4A4A45488157b3d312Bd473",
+    "publicKey": "c4282352debcacf2b7a69ade93125a3e1fde24f7ebafd7177a412974ea7d8653"
+   },
+   {
+    "nodeName": "chainlink-evm-executor-snzpool",
+    "nodeAddress": "0x9d64daE24Cb2FD95278CA79e6dC3E20a4e72b314",
+    "publicKey": "0a9c90f17b99ac031a7fcdc8cadae5087294f008a8a217add020fffece8d1e77"
    }
   ],
   "payeeAddress": "0x9cCbFD17FA284f36c2ff503546160B256d1CD3D1",
