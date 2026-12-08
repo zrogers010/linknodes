@@ -90,14 +90,15 @@ if (!fs.existsSync(templatePath)) {
 const template = fs.readFileSync(templatePath, 'utf8');
 
 /**
- * Inject meta tags into HTML template
+ * Inject meta tags and prerendered content into HTML template
  */
 function injectMetaTags(html, {
   title,
   description,
   canonical,
   ogImage,
-  jsonLd = null
+  jsonLd = null,
+  bodyContent = null
 }) {
   const resolvedOg = ogImage || ogImageForPath(new URL(canonical).pathname) || DEFAULT_OG_IMAGE;
   title = escapeHtml(title);
@@ -171,6 +172,16 @@ function injectMetaTags(html, {
     html = html.replace('</head>', () => `\n    <script id="jsonld-seo" type="application/ld+json">${data}</script>\n  </head>`);
   }
   
+  // Inject prerendered body content if provided
+  // Put it directly inside #root so it's visible to crawlers
+  // React will replace it on mount via createRoot().render()
+  if (bodyContent) {
+    html = html.replace(
+      /<div id="root"><\/div>/,
+      `<div id="root">${bodyContent}</div>`
+    );
+  }
+  
   return html;
 }
 
@@ -200,9 +211,93 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+/**
+ * Visible prerender shell (not display:none) so crawlers get real body text
+ * without Google treating it as cloaked hidden content.
+ */
+function prerenderBody({ heading, intro, facts = [] }) {
+  const factRows = facts.map(([label, value]) => `
+      <dt style="font-weight: 600; margin-top: 12px; color: #fff;">${escapeHtml(label)}</dt>
+      <dd style="margin: 4px 0; font-family: monospace; font-size: 14px; word-break: break-all;">${escapeHtml(String(value))}</dd>`).join('');
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">${escapeHtml(heading)}</h1>
+  <p style="margin-bottom: 16px;">${intro}</p>${facts.length ? `
+  <dl style="margin: 16px 0;">${factRows}
+  </dl>` : ''}
+</div>`;
+}
+
 console.log('Prerendering static HTML files...\n');
 
 let fileCount = 0;
+
+// Calculate stats from registry data (mainnet-only counts for homepage copy)
+const mainnetNetworks = Object.keys(feedsRegistry.networks);
+const testnetNetworks = Object.keys(feedsRegistryTestnet.networks);
+const totalMainnetNetworks = mainnetNetworks.length;
+
+const visibleMainnetFeeds = mainnetNetworks.reduce((total, chainId) => {
+  const network = feedsRegistry.networks[chainId];
+  return total + Object.values(network.feeds).filter(isFeedVisible).length;
+}, 0);
+
+const visibleTestnetFeeds = testnetNetworks.reduce((total, chainId) => {
+  const network = feedsRegistryTestnet.networks[chainId];
+  return total + Object.values(network.feeds).filter(isFeedVisible).length;
+}, 0);
+
+const totalVisibleFeeds = visibleMainnetFeeds + visibleTestnetFeeds;
+const ccipMainnetNetworks = Object.keys(ccipRegistry.networks).length;
+
+console.log(`Stats: ${visibleMainnetFeeds} mainnet feeds (${totalVisibleFeeds} total visible), ${totalMainnetNetworks} mainnet networks, ${ccipMainnetNetworks} CCIP networks`);
+
+// 0. Homepage with derived mainnet-only numbers
+const homepageBodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Chainlink oracle sandbox and integration tools</h1>
+  <p style="margin-bottom: 16px;">Query ${visibleMainnetFeeds.toLocaleString()}+ live Data Feeds across ${totalMainnetNetworks} mainnets, explore CCIP router configuration for ${ccipMainnetNetworks} chains, and copy production-ready integration snippets. No wallet or testnet tokens required.</p>
+  <h2 style="font-size: 20px; font-weight: 600; margin: 24px 0 12px; color: #fff;">Available Tools</h2>
+  <ul style="margin: 0; padding-left: 24px;">
+    <li style="margin-bottom: 8px;"><strong>Data Feeds</strong> - Query ${visibleMainnetFeeds.toLocaleString()}+ live price feeds across ${totalMainnetNetworks} mainnets. Browse crypto, forex, equities, commodities, and economic data.</li>
+    <li style="margin-bottom: 8px;"><strong>CCIP</strong> - Explore CCIP lanes across ${ccipMainnetNetworks} mainnets. View router addresses, chain selectors, and copy Solidity integration snippets.</li>
+    <li style="margin-bottom: 8px;"><strong>Functions</strong> - Execute custom JavaScript on Chainlink DON. Fetch external APIs and connect off-chain data.</li>
+    <li style="margin-bottom: 8px;"><strong>VRF</strong> - Generate cryptographically provable random numbers on-chain.</li>
+    <li style="margin-bottom: 8px;"><strong>Automation</strong> - Trigger smart contract functions automatically based on time or custom conditions.</li>
+  </ul>
+</div>`;
+
+const homepageHtml = injectMetaTags(template, {
+  title: 'LinkNodes.io — The Developer Toolkit for Chainlink',
+  description: `Query ${visibleMainnetFeeds.toLocaleString()}+ live Chainlink Data Feeds and explore CCIP lane configuration across ${totalMainnetNetworks} mainnets. Free developer toolkit, no wallet required.`,
+  canonical: `${SITE_URL}/`,
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://www.linknodes.io/#website',
+        url: 'https://www.linknodes.io/',
+        name: 'LinkNodes.io',
+        description: 'Developer toolkit for Chainlink oracle integration',
+        publisher: {
+          '@id': 'https://www.linknodes.io/#organization'
+        }
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://www.linknodes.io/#organization',
+        name: 'LinkNodes',
+        url: 'https://www.linknodes.io/',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://www.linknodes.io/og-default.png'
+        }
+      }
+    ]
+  },
+  bodyContent: homepageBodyContent
+});
+writeHtmlFile('', homepageHtml);
+fileCount++;
 
 // 1. Product pages
 const productPages = [
@@ -281,36 +376,83 @@ for (const [sourceId, sourceNetwork] of Object.entries(ccipRegistryTestnet.netwo
 for (const lane of ccipLanes) {
   const sourceName = lane.registry.networks[lane.source].label;
   const destName = lane.registry.networks[lane.dest].label;
-  
+  const sourceRouter = lane.registry.networks[lane.source].router;
+  const destRouter = lane.registry.networks[lane.dest].router;
+
   const html = injectMetaTags(template, {
     title: `${sourceName} → ${destName} CCIP Lane | LinkNodes.io`,
-    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and example code for cross-chain messaging.`,
-    canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`
+    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
+    canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`,
+    bodyContent: prerenderBody({
+      heading: `${sourceName} → ${destName} CCIP Lane`,
+      intro: `Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
+      facts: [
+        [`Source Router (${sourceName})`, sourceRouter],
+        [`Destination Router (${destName})`, destRouter],
+      ],
+    })
   });
   
   writeHtmlFile(`products/ccip/${lane.source}/${lane.dest}`, html);
   fileCount++;
 }
 
-// 3–5. Match the client SEO component on every catalog and security route.
-function writeCatalogPage(page) {
+// 3–5. Match the client SEO component on every catalog and security route,
+// with visible #root body content for crawlers.
+function writeCatalogPage(page, bodyContent) {
   const html = injectMetaTags(template, {
     ...page,
     title: `${page.title} | ${SITE_NAME}`,
     canonical: `${SITE_URL}${page.path}`,
+    bodyContent,
   });
   // Nginx looks up the decoded path (some catalog slugs contain spaces or '+').
   writeHtmlFile(page.path.slice(1).split('/').map(decodeURIComponent).join('/'), html);
   fileCount++;
 }
 
-for (const page of Object.values(securityPages)) writeCatalogPage(page);
-writeCatalogPage(catalogMetadata());
+for (const page of Object.values(securityPages)) {
+  writeCatalogPage(
+    page,
+    prerenderBody({
+      heading: page.title,
+      intro: escapeHtml(page.description),
+    }),
+  );
+}
+
+writeCatalogPage(
+  catalogMetadata(),
+  prerenderBody({
+    heading: `${visibleMainnetFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks`,
+    intro: `Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.`,
+  }),
+);
+
 for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
   for (const [chainId, network] of Object.entries(registry.networks)) {
-    writeCatalogPage(catalogMetadata(chainId, network.label));
+    writeCatalogPage(
+      catalogMetadata(chainId, network.label),
+      prerenderBody({
+        heading: `${network.label} Data Feeds`,
+        intro: escapeHtml(`Browse ${network.feed_count} Chainlink price feeds on ${network.label}. Get proxy addresses, heartbeats, decimals, and copy-ready Solidity/JS code.`),
+      }),
+    );
     for (const [slug, feed] of Object.entries(network.feeds)) {
-      if (isFeedVisible(feed)) writeCatalogPage(feedMetadata(chainId, slug, network.label, feed));
+      if (!isFeedVisible(feed)) continue;
+      writeCatalogPage(
+        feedMetadata(chainId, slug, network.label, feed),
+        prerenderBody({
+          heading: `${feed.name} on ${network.label}`,
+          intro: escapeHtml(`Live Chainlink ${feed.name} price feed on ${network.label}.`),
+          facts: [
+            ['Proxy Address', feed.address],
+            ['Decimals', feed.decimals],
+            ['Heartbeat', `${feed.heartbeat} seconds`],
+            ['Deviation Threshold', `${feed.deviation_threshold_pct}%`],
+          ],
+        }),
+      );
     }
   }
 }
@@ -334,6 +476,7 @@ fs.writeFileSync(path.join(distPath, '404.html'), notFoundHtml);
 fileCount++;
 
   console.log(`✅ Prerendered ${fileCount} HTML files`);
+  console.log(`   - 1 homepage`);
   console.log(`   - ${productPages.length} product pages`);
   console.log(`   - ${ccipLanes.length} CCIP lane pages`);
   console.log(`   - ${Object.keys(securityPages).length} security pages`);

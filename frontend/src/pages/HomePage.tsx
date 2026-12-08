@@ -62,6 +62,31 @@ export function HomePage() {
         title="Chainlink Developer Toolkit — LinkNodes"
         description="Query 1,400+ live Chainlink Data Feeds and explore CCIP lane configuration across 13 mainnets. Free developer toolkit, no wallet required."
         path="/"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              '@id': 'https://www.linknodes.io/#website',
+              url: 'https://www.linknodes.io/',
+              name: 'LinkNodes.io',
+              description: 'Developer toolkit for Chainlink oracle integration',
+              publisher: {
+                '@id': 'https://www.linknodes.io/#organization'
+              }
+            },
+            {
+              '@type': 'Organization',
+              '@id': 'https://www.linknodes.io/#organization',
+              name: 'LinkNodes',
+              url: 'https://www.linknodes.io/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://www.linknodes.io/og-default.png'
+              }
+            }
+          ]
+        }}
       />
       {/* Hero section */}
       <section className="border-b border-ink-700 bg-ink-900">
@@ -106,7 +131,7 @@ export function HomePage() {
                 <ChevronRightIcon size={16} />
               </Link>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-slate-400">
               <div className="flex items-center gap-1.5">
                 <CheckIcon size={14} className="text-slate-400" />
                 <span>Free, no account</span>

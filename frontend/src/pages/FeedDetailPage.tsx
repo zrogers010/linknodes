@@ -119,7 +119,7 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
         </nav>
         <header className={panel}>
           <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent-300">{environment} · {label}{net && ` · Chain ID ${net.chain_id}`}</p>
-          <h1 className="text-2xl font-bold tracking-tight text-white">{feed?.name ?? meta?.feed_name ?? slug}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{feed?.name ?? meta?.feed_name ?? slug}</h1>
           <code className="text-xs text-slate-400">{chain}/{slug}</code>
           {feed && net && (
             <>
@@ -130,7 +130,7 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
                 {feed.base_path && <span>Base path: {feed.base_path}</span>}
               </div>
               <p className="text-xs text-slate-400">Catalog proxy</p>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <code className="min-w-0 break-all text-slate-100">{feed.address}</code>
                 <CopyButton text={feed.address} className={copy} />
               </div>
@@ -211,7 +211,7 @@ function LegacyLookup({ data: { meta, payload }, matched }: { data: LegacyResult
           <p>Heartbeat: {meta.heartbeat_seconds ?? 'Unknown'} s · Deviation: {meta.deviation_threshold_pct ?? 'Unknown'}%</p>
         </div>
       )}
-      <p className="font-mono text-2xl font-semibold text-white">
+      <p className="break-words font-mono text-xl font-semibold text-white sm:text-2xl">
         {legacyAnswer(payload.raw_integer, meta.decimals) ?? `≈ ${payload.price.toLocaleString(undefined, { maximumSignificantDigits: 15 })}`}
       </p>
       {payload.raw_integer && <p className="text-xs">Raw integer: <code>{payload.raw_integer}</code> · Read decimals: {meta.decimals}</p>}
