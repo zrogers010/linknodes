@@ -1,22 +1,24 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { FeedIndexPage } from './pages/FeedIndexPage'
-import { FeedDetailPage } from './pages/FeedDetailPage'
 import { HomePage } from './pages/HomePage'
-import { NotFoundPage } from './pages/NotFoundPage'
-import { OperatorsPage } from './pages/OperatorsPage'
-import { AutomationPage } from './pages/products/AutomationPage'
-import { CCIPPage } from './pages/products/CCIPPage'
-import { DataFeedsPage } from './pages/products/DataFeedsPage'
-import { FunctionsPage } from './pages/products/FunctionsPage'
-import { VRFPage } from './pages/products/VRFPage'
 import { EnvironmentProvider, useEnvironment } from './EnvironmentContext'
 import { SiteBanner } from './components/SiteBanner'
 import { ChartBarIcon, NetworkIcon, CodeIcon, DicesIcon, ClockIcon, HexagonIcon } from './components/icons/Icon'
-import { Chainlink247Page } from './pages/Chainlink247Page'
-import { RwaHubPage } from './pages/RwaHubPage'
-import { AgentsHubPage } from './pages/AgentsHubPage'
 import type { Registry } from './types'
+
+// Lazy load route components for code-splitting
+const FeedIndexPage = lazy(() => import('./pages/FeedIndexPage').then(m => ({ default: m.FeedIndexPage })))
+const FeedDetailPage = lazy(() => import('./pages/FeedDetailPage').then(m => ({ default: m.FeedDetailPage })))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
+const OperatorsPage = lazy(() => import('./pages/OperatorsPage').then(m => ({ default: m.OperatorsPage })))
+const AutomationPage = lazy(() => import('./pages/products/AutomationPage').then(m => ({ default: m.AutomationPage })))
+const CCIPPage = lazy(() => import('./pages/products/CCIPPage').then(m => ({ default: m.CCIPPage })))
+const DataFeedsPage = lazy(() => import('./pages/products/DataFeedsPage').then(m => ({ default: m.DataFeedsPage })))
+const FunctionsPage = lazy(() => import('./pages/products/FunctionsPage').then(m => ({ default: m.FunctionsPage })))
+const VRFPage = lazy(() => import('./pages/products/VRFPage').then(m => ({ default: m.VRFPage })))
+const Chainlink247Page = lazy(() => import('./pages/Chainlink247Page').then(m => ({ default: m.Chainlink247Page })))
+const RwaHubPage = lazy(() => import('./pages/RwaHubPage').then(m => ({ default: m.RwaHubPage })))
+const AgentsHubPage = lazy(() => import('./pages/AgentsHubPage').then(m => ({ default: m.AgentsHubPage })))
 
 const PRODUCT_NAV = [
   { to: '/products/data-feeds', label: 'Data Feeds', icon: ChartBarIcon },
@@ -55,11 +57,11 @@ function Navigation({ registry }: { registry: Registry }) {
         </Link>
         <div className="min-w-0">
           <Link to="/" className="group">
-            <h1 className="text-sm font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-accent-300">
-              LinkNodes<span className="text-slate-500">.io</span>
-            </h1>
+            <div className="text-sm font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-accent-300">
+              LinkNodes<span className="text-slate-400">.io</span>
+            </div>
           </Link>
-          <p className="hidden text-[10px] leading-tight text-slate-500 sm:block">
+          <p className="hidden text-[10px] leading-tight text-slate-400 sm:block">
             Chainlink developer toolkit
           </p>
         </div>
@@ -183,23 +185,29 @@ function AppShell() {
         <Navigation registry={registry} />
         <SiteBanner />
 
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/products/data-feeds" element={<DataFeedsPage registry={registry} />} />
-          <Route path="/products/ccip" element={<CCIPPage />} />
-          <Route path="/products/ccip/:source/:dest" element={<CCIPPage />} />
-          <Route path="/products/functions" element={<FunctionsPage />} />
-          <Route path="/products/vrf" element={<VRFPage />} />
-          <Route path="/products/automation" element={<AutomationPage />} />
-          <Route path="/feeds" element={<FeedIndexPage />} />
-          <Route path="/feeds/:chain" element={<FeedIndexPage />} />
-          <Route path="/feeds/:chain/:feed" element={<FeedDetailPage />} />
-          <Route path="/rwa" element={<RwaHubPage registry={registry} />} />
-          <Route path="/chainlink-247" element={<Chainlink247Page />} />
-          <Route path="/agents" element={<AgentsHubPage />} />
-          <Route path="/operators" element={<OperatorsPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={
+          <div className="flex h-full items-center justify-center">
+            <p className="font-mono text-sm text-slate-400">loading…</p>
+          </div>
+        }>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/products/data-feeds" element={<DataFeedsPage registry={registry} />} />
+            <Route path="/products/ccip" element={<CCIPPage />} />
+            <Route path="/products/ccip/:source/:dest" element={<CCIPPage />} />
+            <Route path="/products/functions" element={<FunctionsPage />} />
+            <Route path="/products/vrf" element={<VRFPage />} />
+            <Route path="/products/automation" element={<AutomationPage />} />
+            <Route path="/feeds" element={<FeedIndexPage />} />
+            <Route path="/feeds/:chain" element={<FeedIndexPage />} />
+            <Route path="/feeds/:chain/:feed" element={<FeedDetailPage />} />
+            <Route path="/rwa" element={<RwaHubPage registry={registry} />} />
+            <Route path="/chainlink-247" element={<Chainlink247Page />} />
+            <Route path="/agents" element={<AgentsHubPage />} />
+            <Route path="/operators" element={<OperatorsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </div>
     </BrowserRouter>
   )

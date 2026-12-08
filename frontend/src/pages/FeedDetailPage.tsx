@@ -193,11 +193,11 @@ console.log("${meta.feed_name}:", price);`
         </div>
 
         {/* Feed header */}
-        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-6">
-          <div className="mb-4 flex items-start justify-between">
-            <div>
-              <h1 className="mb-2 text-2xl font-bold text-white">{meta.feed_name}</h1>
-              <div className="flex items-center gap-2">
+        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-4 sm:p-6">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <h1 className="mb-2 text-xl font-bold text-white sm:text-2xl">{meta.feed_name}</h1>
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-slate-400">{networkLabel}</span>
                 <span className="rounded-full bg-ink-700 px-2 py-0.5 text-xs font-medium text-slate-300">
                   {meta.feed_type}
@@ -211,8 +211,8 @@ console.log("${meta.feed_name}:", price);`
                 </span>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-white">
+            <div className="shrink-0 text-left sm:text-right">
+              <div className="break-words text-2xl font-bold text-white sm:text-3xl">
                 ${payload.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })}
               </div>
               <div className="text-xs text-slate-400">
@@ -240,13 +240,13 @@ console.log("${meta.feed_name}:", price);`
         </div>
 
         {/* Contract details */}
-        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-6">
+        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-4 sm:p-6">
           <h2 className="mb-4 text-base font-bold text-white">Contract Details</h2>
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <dt className="text-xs font-medium text-slate-400">Proxy Address</dt>
-              <dd className="mt-1 flex items-center gap-2">
-                <code className="text-sm text-slate-200">{meta.contract_address}</code>
+              <dd className="mt-1 flex flex-wrap items-center gap-2">
+                <code className="break-all text-sm text-slate-200">{meta.contract_address}</code>
                 <CopyButton text={meta.contract_address} />
               </dd>
             </div>
