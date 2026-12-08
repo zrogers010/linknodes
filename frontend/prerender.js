@@ -234,23 +234,23 @@ const ccipMainnetNetworks = Object.keys(ccipRegistry.networks).length;
 
 console.log(`Stats: ${totalVisibleFeeds} visible feeds, ${totalMainnetNetworks} mainnet networks, ${ccipMainnetNetworks} CCIP networks`);
 
-// 0. Homepage with derived numbers
-const homepageBodyContent = `<div style="display:none" data-prerender="true">
-  <h1>Chainlink oracle sandbox and integration tools</h1>
-  <p>Query ${totalVisibleFeeds.toLocaleString()}+ live Data Feeds across ${totalMainnetNetworks} mainnets, explore CCIP router configuration for ${ccipMainnetNetworks} chains, and copy production-ready integration snippets. No wallet or testnet tokens required.</p>
-  <h2>Available Tools</h2>
-  <ul>
-    <li><strong>Data Feeds</strong> - Query ${totalVisibleFeeds.toLocaleString()}+ live price feeds across ${totalMainnetNetworks} mainnets. Browse crypto, forex, equities, commodities, and economic data.</li>
-    <li><strong>CCIP</strong> - Explore CCIP lanes across ${ccipMainnetNetworks} mainnets. View router addresses, chain selectors, and copy Solidity integration snippets.</li>
-    <li><strong>Functions</strong> - Execute custom JavaScript on Chainlink DON. Fetch external APIs and connect off-chain data.</li>
-    <li><strong>VRF</strong> - Generate cryptographically provable random numbers on-chain.</li>
-    <li><strong>Automation</strong> - Trigger smart contract functions automatically based on time or custom conditions.</li>
+// 0. Homepage with derived numbers (mainnet-only for accuracy)
+const homepageBodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Chainlink oracle sandbox and integration tools</h1>
+  <p style="margin-bottom: 16px;">Query ${visibleMainnetFeeds.toLocaleString()}+ live Data Feeds across ${totalMainnetNetworks} mainnets, explore CCIP router configuration for ${ccipMainnetNetworks} chains, and copy production-ready integration snippets. No wallet or testnet tokens required.</p>
+  <h2 style="font-size: 20px; font-weight: 600; margin: 24px 0 12px; color: #fff;">Available Tools</h2>
+  <ul style="margin: 0; padding-left: 24px;">
+    <li style="margin-bottom: 8px;"><strong>Data Feeds</strong> - Query ${visibleMainnetFeeds.toLocaleString()}+ live price feeds across ${totalMainnetNetworks} mainnets. Browse crypto, forex, equities, commodities, and economic data.</li>
+    <li style="margin-bottom: 8px;"><strong>CCIP</strong> - Explore CCIP lanes across ${ccipMainnetNetworks} mainnets. View router addresses, chain selectors, and copy Solidity integration snippets.</li>
+    <li style="margin-bottom: 8px;"><strong>Functions</strong> - Execute custom JavaScript on Chainlink DON. Fetch external APIs and connect off-chain data.</li>
+    <li style="margin-bottom: 8px;"><strong>VRF</strong> - Generate cryptographically provable random numbers on-chain.</li>
+    <li style="margin-bottom: 8px;"><strong>Automation</strong> - Trigger smart contract functions automatically based on time or custom conditions.</li>
   </ul>
 </div>`;
 
 const homepageHtml = injectMetaTags(template, {
   title: 'LinkNodes.io — The Developer Toolkit for Chainlink',
-  description: `Query ${totalVisibleFeeds.toLocaleString()}+ live Chainlink Data Feeds and explore CCIP lane configuration across ${totalMainnetNetworks} mainnets. Free developer toolkit, no wallet required.`,
+  description: `Query ${visibleMainnetFeeds.toLocaleString()}+ live Chainlink Data Feeds and explore CCIP lane configuration across ${totalMainnetNetworks} mainnets. Free developer toolkit, no wallet required.`,
   canonical: `${SITE_URL}/`,
   jsonLd: {
     '@context': 'https://schema.org',
@@ -362,14 +362,14 @@ for (const lane of ccipLanes) {
   const sourceRouter = lane.registry.networks[lane.source].router;
   const destRouter = lane.registry.networks[lane.dest].router;
   
-  const bodyContent = `<div style="display:none" data-prerender="true">
-    <h1>${escapeHtml(sourceName)} → ${escapeHtml(destName)} CCIP Lane</h1>
-    <p>Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and production code for cross-chain messaging.</p>
-    <dl>
-      <dt>Source Router (${escapeHtml(sourceName)})</dt>
-      <dd>${escapeHtml(sourceRouter)}</dd>
-      <dt>Destination Router (${escapeHtml(destName)})</dt>
-      <dd>${escapeHtml(destRouter)}</dd>
+  const bodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+    <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">${escapeHtml(sourceName)} → ${escapeHtml(destName)} CCIP Lane</h1>
+    <p style="margin-bottom: 16px;">Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and production code for cross-chain messaging.</p>
+    <dl style="margin: 16px 0;">
+      <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Source Router (${escapeHtml(sourceName)})</dt>
+      <dd style="margin: 4px 0; font-family: monospace; font-size: 14px; word-break: break-all;">${escapeHtml(sourceRouter)}</dd>
+      <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Destination Router (${escapeHtml(destName)})</dt>
+      <dd style="margin: 4px 0; font-family: monospace; font-size: 14px; word-break: break-all;">${escapeHtml(destRouter)}</dd>
     </dl>
   </div>`;
   
@@ -385,13 +385,13 @@ for (const lane of ccipLanes) {
 }
 
 // 3. Feed index pages
-const feedIndexBodyContent = `<div style="display:none" data-prerender="true">
-  <h1>${totalVisibleFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks</h1>
+const feedIndexBodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">${visibleMainnetFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks</h1>
   <p>Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.</p>
 </div>`;
 
 const feedIndexHtml = injectMetaTags(template, {
-  title: `${totalVisibleFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks | LinkNodes.io`,
+  title: `${visibleMainnetFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks | LinkNodes.io`,
   description: `Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.`,
   canonical: `${SITE_URL}/feeds`,
   bodyContent: feedIndexBodyContent
@@ -444,18 +444,18 @@ for (const [chainId, network] of Object.entries(feedsRegistry.networks)) {
       identifier: feed.address
     };
     
-    const bodyContent = `<div style="display:none" data-prerender="true">
-      <h1>${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
-      <p>Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)}.</p>
-      <dl>
-        <dt>Proxy Address</dt>
-        <dd>${escapeHtml(feed.address)}</dd>
-        <dt>Decimals</dt>
-        <dd>${feed.decimals}</dd>
-        <dt>Heartbeat</dt>
-        <dd>${feed.heartbeat} seconds</dd>
-        <dt>Deviation Threshold</dt>
-        <dd>${feed.deviation_threshold_pct}%</dd>
+    const bodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+      <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
+      <p style="margin-bottom: 16px;">Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)}.</p>
+      <dl style="margin: 16px 0;">
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Proxy Address</dt>
+        <dd style="margin: 4px 0; font-family: monospace; font-size: 14px; word-break: break-all;">${escapeHtml(feed.address)}</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Decimals</dt>
+        <dd style="margin: 4px 0;">${feed.decimals}</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Heartbeat</dt>
+        <dd style="margin: 4px 0;">${feed.heartbeat} seconds</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Deviation Threshold</dt>
+        <dd style="margin: 4px 0;">${feed.deviation_threshold_pct}%</dd>
       </dl>
     </div>`;
     
@@ -493,18 +493,18 @@ for (const [chainId, network] of Object.entries(feedsRegistryTestnet.networks)) 
       identifier: feed.address
     };
     
-    const bodyContent = `<div style="display:none" data-prerender="true">
-      <h1>${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
-      <p>Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)} testnet.</p>
-      <dl>
-        <dt>Proxy Address</dt>
-        <dd>${escapeHtml(feed.address)}</dd>
-        <dt>Decimals</dt>
-        <dd>${feed.decimals}</dd>
-        <dt>Heartbeat</dt>
-        <dd>${feed.heartbeat} seconds</dd>
-        <dt>Deviation Threshold</dt>
-        <dd>${feed.deviation_threshold_pct}%</dd>
+    const bodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+      <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
+      <p style="margin-bottom: 16px;">Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)} testnet.</p>
+      <dl style="margin: 16px 0;">
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Proxy Address</dt>
+        <dd style="margin: 4px 0; font-family: monospace; font-size: 14px; word-break: break-all;">${escapeHtml(feed.address)}</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Decimals</dt>
+        <dd style="margin: 4px 0;">${feed.decimals}</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Heartbeat</dt>
+        <dd style="margin: 4px 0;">${feed.heartbeat} seconds</dd>
+        <dt style="font-weight: 600; margin-top: 12px; color: #fff;">Deviation Threshold</dt>
+        <dd style="margin: 4px 0;">${feed.deviation_threshold_pct}%</dd>
       </dl>
     </div>`;
     
