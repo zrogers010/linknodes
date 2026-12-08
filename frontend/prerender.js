@@ -89,14 +89,15 @@ if (!fs.existsSync(templatePath)) {
 const template = fs.readFileSync(templatePath, 'utf8');
 
 /**
- * Inject meta tags into HTML template
+ * Inject meta tags and prerendered content into HTML template
  */
 function injectMetaTags(html, {
   title,
   description,
   canonical,
   ogImage,
-  jsonLd = null
+  jsonLd = null,
+  bodyContent = null
 }) {
   const resolvedOg = ogImage || ogImageForPath(new URL(canonical).pathname) || DEFAULT_OG_IMAGE;
   // Replace title
@@ -168,6 +169,16 @@ function injectMetaTags(html, {
     html = html.replace('</head>', `${jsonLdTag}\n  </head>`);
   }
   
+  // Inject prerendered body content if provided
+  // Put it directly inside #root so it's visible to crawlers
+  // React will replace it on mount via createRoot().render()
+  if (bodyContent) {
+    html = html.replace(
+      /<div id="root"><\/div>/,
+      `<div id="root">${bodyContent}</div>`
+    );
+  }
+  
   return html;
 }
 
@@ -199,6 +210,77 @@ function escapeHtml(text) {
 console.log('Prerendering static HTML files...\n');
 
 let fileCount = 0;
+
+// Calculate stats from registry data
+const mainnetNetworks = Object.keys(feedsRegistry.networks);
+const testnetNetworks = Object.keys(feedsRegistryTestnet.networks);
+const totalMainnetNetworks = mainnetNetworks.length;
+
+// Count visible feeds across both mainnet and testnet
+const visibleMainnetFeeds = mainnetNetworks.reduce((total, chainId) => {
+  const network = feedsRegistry.networks[chainId];
+  return total + Object.values(network.feeds).filter(isFeedVisible).length;
+}, 0);
+
+const visibleTestnetFeeds = testnetNetworks.reduce((total, chainId) => {
+  const network = feedsRegistryTestnet.networks[chainId];
+  return total + Object.values(network.feeds).filter(isFeedVisible).length;
+}, 0);
+
+const totalVisibleFeeds = visibleMainnetFeeds + visibleTestnetFeeds;
+
+// Count CCIP networks
+const ccipMainnetNetworks = Object.keys(ccipRegistry.networks).length;
+
+console.log(`Stats: ${totalVisibleFeeds} visible feeds, ${totalMainnetNetworks} mainnet networks, ${ccipMainnetNetworks} CCIP networks`);
+
+// 0. Homepage with derived numbers
+const homepageBodyContent = `<div style="display:none" data-prerender="true">
+  <h1>Chainlink oracle sandbox and integration tools</h1>
+  <p>Query ${totalVisibleFeeds.toLocaleString()}+ live Data Feeds across ${totalMainnetNetworks} mainnets, explore CCIP router configuration for ${ccipMainnetNetworks} chains, and copy production-ready integration snippets. No wallet or testnet tokens required.</p>
+  <h2>Available Tools</h2>
+  <ul>
+    <li><strong>Data Feeds</strong> - Query ${totalVisibleFeeds.toLocaleString()}+ live price feeds across ${totalMainnetNetworks} mainnets. Browse crypto, forex, equities, commodities, and economic data.</li>
+    <li><strong>CCIP</strong> - Explore CCIP lanes across ${ccipMainnetNetworks} mainnets. View router addresses, chain selectors, and copy Solidity integration snippets.</li>
+    <li><strong>Functions</strong> - Execute custom JavaScript on Chainlink DON. Fetch external APIs and connect off-chain data.</li>
+    <li><strong>VRF</strong> - Generate cryptographically provable random numbers on-chain.</li>
+    <li><strong>Automation</strong> - Trigger smart contract functions automatically based on time or custom conditions.</li>
+  </ul>
+</div>`;
+
+const homepageHtml = injectMetaTags(template, {
+  title: 'LinkNodes.io — The Developer Toolkit for Chainlink',
+  description: `Query ${totalVisibleFeeds.toLocaleString()}+ live Chainlink Data Feeds and explore CCIP lane configuration across ${totalMainnetNetworks} mainnets. Free developer toolkit, no wallet required.`,
+  canonical: `${SITE_URL}/`,
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': 'https://www.linknodes.io/#website',
+        url: 'https://www.linknodes.io/',
+        name: 'LinkNodes.io',
+        description: 'Developer toolkit for Chainlink oracle integration',
+        publisher: {
+          '@id': 'https://www.linknodes.io/#organization'
+        }
+      },
+      {
+        '@type': 'Organization',
+        '@id': 'https://www.linknodes.io/#organization',
+        name: 'LinkNodes',
+        url: 'https://www.linknodes.io/',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://www.linknodes.io/og-default.png'
+        }
+      }
+    ]
+  },
+  bodyContent: homepageBodyContent
+});
+writeHtmlFile('', homepageHtml);
+fileCount++;
 
 // 1. Product pages
 const productPages = [
@@ -277,11 +359,25 @@ for (const [sourceId, sourceNetwork] of Object.entries(ccipRegistryTestnet.netwo
 for (const lane of ccipLanes) {
   const sourceName = lane.registry.networks[lane.source].label;
   const destName = lane.registry.networks[lane.dest].label;
+  const sourceRouter = lane.registry.networks[lane.source].router;
+  const destRouter = lane.registry.networks[lane.dest].router;
+  
+  const bodyContent = `<div style="display:none" data-prerender="true">
+    <h1>${escapeHtml(sourceName)} → ${escapeHtml(destName)} CCIP Lane</h1>
+    <p>Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and production code for cross-chain messaging.</p>
+    <dl>
+      <dt>Source Router (${escapeHtml(sourceName)})</dt>
+      <dd>${escapeHtml(sourceRouter)}</dd>
+      <dt>Destination Router (${escapeHtml(destName)})</dt>
+      <dd>${escapeHtml(destRouter)}</dd>
+    </dl>
+  </div>`;
   
   const html = injectMetaTags(template, {
     title: `${sourceName} → ${destName} CCIP Lane | LinkNodes.io`,
     description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
-    canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`
+    canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`,
+    bodyContent
   });
   
   writeHtmlFile(`products/ccip/${lane.source}/${lane.dest}`, html);
@@ -289,10 +385,16 @@ for (const lane of ccipLanes) {
 }
 
 // 3. Feed index pages
+const feedIndexBodyContent = `<div style="display:none" data-prerender="true">
+  <h1>${totalVisibleFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks</h1>
+  <p>Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.</p>
+</div>`;
+
 const feedIndexHtml = injectMetaTags(template, {
-  title: '1,400+ Chainlink Data Feeds — All Networks | LinkNodes.io',
-  description: 'Browse all Chainlink Data Feeds across 13 mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.',
-  canonical: `${SITE_URL}/feeds`
+  title: `${totalVisibleFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks | LinkNodes.io`,
+  description: `Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.`,
+  canonical: `${SITE_URL}/feeds`,
+  bodyContent: feedIndexBodyContent
 });
 writeHtmlFile('feeds', feedIndexHtml);
 fileCount++;
@@ -342,11 +444,27 @@ for (const [chainId, network] of Object.entries(feedsRegistry.networks)) {
       identifier: feed.address
     };
     
+    const bodyContent = `<div style="display:none" data-prerender="true">
+      <h1>${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
+      <p>Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)}.</p>
+      <dl>
+        <dt>Proxy Address</dt>
+        <dd>${escapeHtml(feed.address)}</dd>
+        <dt>Decimals</dt>
+        <dd>${feed.decimals}</dd>
+        <dt>Heartbeat</dt>
+        <dd>${feed.heartbeat} seconds</dd>
+        <dt>Deviation Threshold</dt>
+        <dd>${feed.deviation_threshold_pct}%</dd>
+      </dl>
+    </div>`;
+    
     const html = injectMetaTags(template, {
       title: `${feed.name} on ${network.label} — Live Chainlink Price Feed | LinkNodes.io`,
       description: `Get ${feed.name} price data from Chainlink on ${network.label}. Proxy: ${feed.address}. Heartbeat: ${feed.heartbeat}s. Decimals: ${feed.decimals}. Free production code snippets.`,
       canonical: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      jsonLd
+      jsonLd,
+      bodyContent
     });
     
     writeHtmlFile(`feeds/${chainId}/${feedSlug}`, html);
@@ -375,11 +493,27 @@ for (const [chainId, network] of Object.entries(feedsRegistryTestnet.networks)) 
       identifier: feed.address
     };
     
+    const bodyContent = `<div style="display:none" data-prerender="true">
+      <h1>${escapeHtml(feed.name)} on ${escapeHtml(network.label)}</h1>
+      <p>Live Chainlink ${escapeHtml(feed.name)} price feed on ${escapeHtml(network.label)} testnet.</p>
+      <dl>
+        <dt>Proxy Address</dt>
+        <dd>${escapeHtml(feed.address)}</dd>
+        <dt>Decimals</dt>
+        <dd>${feed.decimals}</dd>
+        <dt>Heartbeat</dt>
+        <dd>${feed.heartbeat} seconds</dd>
+        <dt>Deviation Threshold</dt>
+        <dd>${feed.deviation_threshold_pct}%</dd>
+      </dl>
+    </div>`;
+    
     const html = injectMetaTags(template, {
       title: `${feed.name} on ${network.label} — Live Chainlink Price Feed | LinkNodes.io`,
       description: `Get ${feed.name} price data from Chainlink on ${network.label}. Proxy: ${feed.address}. Heartbeat: ${feed.heartbeat}s. Decimals: ${feed.decimals}. Free production code snippets.`,
       canonical: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      jsonLd
+      jsonLd,
+      bodyContent
     });
     
     writeHtmlFile(`feeds/${chainId}/${feedSlug}`, html);
