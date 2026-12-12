@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T13:20:04.384729+00:00",
+ "generated_at": "2026-12-12T13:22:25.522538+00:00",
  "sources": {
   "rdd": true,
   "transmitters": true
@@ -62,17 +62,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1242,
+    "feeds": 1234,
     "networks": 13
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 160
+     "feeds": 158
     },
     {
      "network": "avalanche",
-     "feeds": 92
+     "feeds": 91
     },
     {
      "network": "base",
@@ -84,7 +84,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -100,7 +100,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 149
+     "feeds": 146
     },
     {
      "network": "polygon",
@@ -112,7 +112,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     },
     {
      "network": "zksync",
@@ -326,17 +326,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1227,
+    "feeds": 1216,
     "networks": 12
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 170
+     "feeds": 166
     },
     {
      "network": "avalanche",
-     "feeds": 94
+     "feeds": 93
     },
     {
      "network": "base",
@@ -348,11 +348,11 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
-     "feeds": 184
+     "feeds": 183
     },
     {
      "network": "gnosis",
@@ -364,7 +364,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 142
+     "feeds": 139
     },
     {
      "network": "polygon",
@@ -376,7 +376,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -576,17 +576,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1220,
+    "feeds": 1210,
     "networks": 12
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 176
+     "feeds": 172
     },
     {
      "network": "avalanche",
-     "feeds": 94
+     "feeds": 93
     },
     {
      "network": "base",
@@ -598,11 +598,11 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
-     "feeds": 187
+     "feeds": 186
     },
     {
      "network": "gnosis",
@@ -614,7 +614,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 143
+     "feeds": 141
     },
     {
      "network": "polygon",
@@ -626,7 +626,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -823,17 +823,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1156,
+    "feeds": 1146,
     "networks": 11
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 170
+     "feeds": 166
     },
     {
      "network": "avalanche",
-     "feeds": 95
+     "feeds": 94
     },
     {
      "network": "base",
@@ -845,7 +845,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 170
+     "feeds": 169
     },
     {
      "network": "gnosis",
@@ -853,7 +853,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 141
+     "feeds": 138
     },
     {
      "network": "polygon",
@@ -865,7 +865,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     },
     {
      "network": "zksync",
@@ -1112,13 +1112,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 972,
+    "feeds": 964,
     "networks": 9
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 179
+     "feeds": 176
     },
     {
      "network": "base",
@@ -1130,7 +1130,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -1142,7 +1142,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 160
+     "feeds": 157
     },
     {
      "network": "polygon",
@@ -1150,7 +1150,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -1309,17 +1309,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 918,
+    "feeds": 909,
     "networks": 7
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 191
+     "feeds": 186
     },
     {
      "network": "avalanche",
-     "feeds": 93
+     "feeds": 92
     },
     {
      "network": "bnb",
@@ -1335,7 +1335,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 146
+     "feeds": 143
     },
     {
      "network": "polygon",
@@ -1514,13 +1514,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 903,
+    "feeds": 898,
     "networks": 7
    },
    "networks": [
     {
      "network": "avalanche",
-     "feeds": 94
+     "feeds": 93
     },
     {
      "network": "base",
@@ -1532,7 +1532,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 155
+     "feeds": 154
     },
     {
      "network": "gnosis",
@@ -1540,7 +1540,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 155
+     "feeds": 152
     },
     {
      "network": "polygon",
@@ -1693,17 +1693,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 836,
+    "feeds": 827,
     "networks": 10
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 161
+     "feeds": 157
     },
     {
      "network": "avalanche",
-     "feeds": 94
+     "feeds": 93
     },
     {
      "network": "bnb",
@@ -1711,7 +1711,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -1723,7 +1723,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 151
+     "feeds": 148
     },
     {
      "network": "polygon",
@@ -1900,17 +1900,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 805,
+    "feeds": 799,
     "networks": 10
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 107
+     "feeds": 104
     },
     {
      "network": "avalanche",
-     "feeds": 88
+     "feeds": 87
     },
     {
      "network": "bnb",
@@ -1930,7 +1930,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 126
+     "feeds": 124
     },
     {
      "network": "polygon",
@@ -2133,13 +2133,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 787,
+    "feeds": 782,
     "networks": 9
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 74
+     "feeds": 72
     },
     {
      "network": "base",
@@ -2151,15 +2151,15 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
-     "feeds": 113
+     "feeds": 114
     },
     {
      "network": "optimism",
-     "feeds": 135
+     "feeds": 132
     },
     {
      "network": "polygon",
@@ -2339,13 +2339,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 776,
+    "feeds": 772,
     "networks": 8
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 179
+     "feeds": 176
     },
     {
      "network": "base",
@@ -2357,7 +2357,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -2538,17 +2538,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 771,
+    "feeds": 763,
     "networks": 7
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 182
+     "feeds": 177
     },
     {
      "network": "avalanche",
-     "feeds": 94
+     "feeds": 93
     },
     {
      "network": "bnb",
@@ -2556,11 +2556,11 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
-     "feeds": 186
+     "feeds": 185
     },
     {
      "network": "polygon",
@@ -2712,7 +2712,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 626,
+    "feeds": 623,
     "networks": 7
    },
    "networks": [
@@ -2722,7 +2722,7 @@
     },
     {
      "network": "avalanche",
-     "feeds": 83
+     "feeds": 82
     },
     {
      "network": "base",
@@ -2734,7 +2734,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -2742,7 +2742,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -2880,13 +2880,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 559,
+    "feeds": 555,
     "networks": 5
    },
    "networks": [
     {
      "network": "avalanche",
-     "feeds": 85
+     "feeds": 84
     },
     {
      "network": "bnb",
@@ -2894,7 +2894,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 151
+     "feeds": 150
     },
     {
      "network": "gnosis",
@@ -2902,7 +2902,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 150
+     "feeds": 148
     }
    ],
    "addresses": [
@@ -3009,13 +3009,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 550,
+    "feeds": 545,
     "networks": 6
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 169
+     "feeds": 164
     },
     {
      "network": "base",
@@ -3147,17 +3147,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 471,
+    "feeds": 468,
     "networks": 5
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 95
+     "feeds": 94
     },
     {
      "network": "avalanche",
-     "feeds": 91
+     "feeds": 90
     },
     {
      "network": "bnb",
@@ -3165,7 +3165,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 126
+     "feeds": 125
     },
     {
      "network": "zksync",
@@ -3276,13 +3276,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 435,
+    "feeds": 431,
     "networks": 3
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 186
+     "feeds": 183
     },
     {
      "network": "bnb",
@@ -3290,7 +3290,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 116
+     "feeds": 115
     }
    ],
    "addresses": [
@@ -3409,7 +3409,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 82
+     "feeds": 83
     },
     {
      "network": "linea",
@@ -3421,7 +3421,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -3538,13 +3538,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 354,
+    "feeds": 353,
     "networks": 3
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 169
+     "feeds": 168
     },
     {
      "network": "ethereum",
@@ -3643,7 +3643,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 344,
+    "feeds": 343,
     "networks": 4
    },
    "networks": [
@@ -3653,7 +3653,7 @@
     },
     {
      "network": "celo",
-     "feeds": 28
+     "feeds": 27
     },
     {
      "network": "ethereum",
@@ -3749,17 +3749,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 328,
+    "feeds": 326,
     "networks": 6
    },
    "networks": [
     {
      "network": "arbitrum",
-     "feeds": 78
+     "feeds": 77
     },
     {
      "network": "avalanche",
-     "feeds": 90
+     "feeds": 89
     },
     {
      "network": "ethereum",
@@ -3875,17 +3875,17 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 260,
+    "feeds": 258,
     "networks": 4
    },
    "networks": [
     {
      "network": "avalanche",
-     "feeds": 81
+     "feeds": 80
     },
     {
      "network": "ethereum",
-     "feeds": 104
+     "feeds": 103
     },
     {
      "network": "polygon",
@@ -3979,13 +3979,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 214,
+    "feeds": 212,
     "networks": 4
    },
    "networks": [
     {
      "network": "avalanche",
-     "feeds": 82
+     "feeds": 81
     },
     {
      "network": "ethereum",
@@ -3993,7 +3993,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     },
     {
      "network": "zksync",
@@ -4081,7 +4081,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 210,
+    "feeds": 211,
     "networks": 2
    },
    "networks": [
@@ -4091,7 +4091,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 105
+     "feeds": 106
     }
    ],
    "addresses": [
@@ -4271,7 +4271,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 190,
+    "feeds": 189,
     "networks": 2
    },
    "networks": [
@@ -4281,7 +4281,7 @@
     },
     {
      "network": "ethereum",
-     "feeds": 77
+     "feeds": 76
     }
    ],
    "addresses": [
@@ -4437,13 +4437,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 165,
+    "feeds": 164,
     "networks": 2
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 52
+     "feeds": 51
     },
     {
      "network": "polygon",
@@ -4516,7 +4516,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 160,
+    "feeds": 159,
     "networks": 2
    },
    "networks": [
@@ -4526,7 +4526,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -4590,13 +4590,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 123,
+    "feeds": 122,
     "networks": 2
    },
    "networks": [
     {
      "network": "avalanche",
-     "feeds": 80
+     "feeds": 79
     },
     {
      "network": "linea",
@@ -4645,7 +4645,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 122,
+    "feeds": 121,
     "networks": 2
    },
    "networks": [
@@ -4655,7 +4655,7 @@
     },
     {
      "network": "sonic",
-     "feeds": 35
+     "feeds": 34
     }
    ],
    "addresses": [
@@ -4719,13 +4719,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 103,
+    "feeds": 102,
     "networks": 2
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 63
+     "feeds": 62
     },
     {
      "network": "polygon",
@@ -4851,13 +4851,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 97,
+    "feeds": 96,
     "networks": 2
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 65
+     "feeds": 64
     },
     {
      "network": "scroll",
@@ -4922,13 +4922,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 71,
+    "feeds": 70,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 71
+     "feeds": 70
     }
    ],
    "addresses": [
@@ -4979,13 +4979,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 69,
+    "feeds": 68,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 69
+     "feeds": 68
     }
    ],
    "addresses": [
@@ -5120,13 +5120,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 64,
+    "feeds": 63,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 64
+     "feeds": 63
     }
    ],
    "addresses": [
@@ -5167,13 +5167,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 62,
+    "feeds": 61,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 62
+     "feeds": 61
     }
    ],
    "addresses": [
@@ -5214,13 +5214,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 59,
+    "feeds": 58,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 59
+     "feeds": 58
     }
    ],
    "addresses": [
@@ -5266,13 +5266,13 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 38,
+    "feeds": 37,
     "networks": 1
    },
    "networks": [
     {
      "network": "ethereum",
-     "feeds": 38
+     "feeds": 37
     }
    ],
    "addresses": [

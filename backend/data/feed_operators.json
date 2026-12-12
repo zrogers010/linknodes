@@ -213,45 +213,6 @@
     "fiews"
    ]
   },
-  "ampl-eth": {
-   "aggregator": "0xcC1843B09Ba15b829095Cbca8D7aB460d669236a",
-   "transmitters": [
-    "0x2dbbd12bf0f6a23cf4455cc6be874b7a246288ce",
-    "0x1b586bcad859a265592e7a10856aed85b344eeb2",
-    "0x0c46dc0ba85eab5a515f819f1a705ed324da687b",
-    "0x65a43936d7e1295cca6f30f6a0b25fe49cab32c8",
-    "0xfe31f3ecfde29fc4915d80eb8a9d67bff14180b3",
-    "0x42afc2f6ae88678296ecb2eba34ccfbd1adc5f93",
-    "0x8aadf849561dccec75da44d1147e736e0cc0134e",
-    "0xae80a59ba821544cb508808942c20c11442d8a9b",
-    "0x1d36a4c2ab15ccd29b312991176d85622299cc11",
-    "0xf38326579519377178725a741c35999e8051e907",
-    "0x1d5804ae896c64ecc88e15379061ce6230f11895",
-    "0xd8d2297bdf4a84569bcec83c92a81549be9c51e6",
-    "0x35a06994a99b335b700bb3c875408489a9f8bbef",
-    "0x522bb49be4fb6e3cec18df911c2a66457e6fc3e2",
-    "0x5c026b7107f1f92a9768cf64f8b2a22252b0788d",
-    "0x585b3e95eedd03af221f724557d03384864da3ca"
-   ],
-   "operators": [
-    "bharvest",
-    "stakingfacilities",
-    "chainlayer",
-    "validationcloud",
-    "blockdaemon",
-    "easy2stake",
-    "frameworkventures",
-    "tiingo",
-    "orionmoney",
-    "inotel",
-    "linkpool",
-    "simplyvc",
-    "snzpool",
-    "rhino",
-    "stakefish",
-    "01node"
-   ]
-  },
   "ape-eth": {
    "aggregator": "0xcC00DfdEaA0c96606b37EC6C83BaE9FD1f6cFb3E",
    "transmitters": [
@@ -7511,45 +7472,6 @@
     "validationcloud"
    ]
   },
-  "susd-eth": {
-   "aggregator": "0x9929624Dab8665DdcAa1Acf888D9e770859c5a63",
-   "transmitters": [
-    "0xfe31f3ecfde29fc4915d80eb8a9d67bff14180b3",
-    "0x6d53d5e35f5226a1613877e071b81217387ac6b5",
-    "0x4cb67cfee180b6b73b70c7b3fc162e5fcf6532f1",
-    "0xba4555a80e47477bbf23b721563d38b10eb65dfa",
-    "0x3dc0d7c8f6925422af7cfeafaf1588c185c05624",
-    "0x65a43936d7e1295cca6f30f6a0b25fe49cab32c8",
-    "0xe9dcbacc91db0e37562a8455c80d0734d7cf3bd1",
-    "0x0613a20e394593c2aeb627760e6d6fb816d77fbb",
-    "0x4b4df3c44fa13f9d12277458e2069ecbbee1b085",
-    "0x7b740d24396b09f992b655a590139d7fbb5c73c8",
-    "0xe9e4d87b0e7f97dd622439c26605b3b038c276c4",
-    "0xe62efa5462961055757c63931a15601545e4d273",
-    "0x5fdf4abaf24d8229defbd28890cb01e0d8108e96",
-    "0x5dc428646bf9a29a4d623e0cdb57384e811f6f77",
-    "0xe7b837a55df42ecc95bf893c3c31750264932596",
-    "0x585b3e95eedd03af221f724557d03384864da3ca"
-   ],
-   "operators": [
-    "blockdaemon",
-    "blocksizecapital",
-    "deepbase",
-    "stakesystems",
-    "everstake",
-    "validationcloud",
-    "linkforest",
-    "syncnode",
-    "chorusone",
-    "dextrac",
-    "matrixedlink",
-    "vulcan",
-    "omniscience",
-    "shultzpro",
-    "luganodes",
-    "01node"
-   ]
-  },
   "susd1+-usd1-exchange-rate": {
    "aggregator": "0x619814f811D840E4020aF58b3f1f1d86be304129",
    "transmitters": [
@@ -9964,6 +9886,45 @@
     "dextrac"
    ]
   },
+  "wnvdax-usd-shared-svr": {
+   "aggregator": "0x81E1b445ae43E38DE3eaf95C83C09a74d358E19A",
+   "transmitters": [
+    "0x585b3e95eedd03af221f724557d03384864da3ca",
+    "0x990cfbbdc5aeb794b657b4309017f84479e8eb7d",
+    "0x5fdf4abaf24d8229defbd28890cb01e0d8108e96",
+    "0x4cb67cfee180b6b73b70c7b3fc162e5fcf6532f1",
+    "0xd8d2297bdf4a84569bcec83c92a81549be9c51e6",
+    "0xae80a59ba821544cb508808942c20c11442d8a9b",
+    "0xe62efa5462961055757c63931a15601545e4d273",
+    "0x42afc2f6ae88678296ecb2eba34ccfbd1adc5f93",
+    "0xfe31f3ecfde29fc4915d80eb8a9d67bff14180b3",
+    "0xe9e4d87b0e7f97dd622439c26605b3b038c276c4",
+    "0x5ea7eae0ebc1f4256806c8bf234f672d410fc988",
+    "0x65a43936d7e1295cca6f30f6a0b25fe49cab32c8",
+    "0x30d872350fe74f47c85847d6784b42f9b0816f04",
+    "0x35a06994a99b335b700bb3c875408489a9f8bbef",
+    "0x0613a20e394593c2aeb627760e6d6fb816d77fbb",
+    "0xf38326579519377178725a741c35999e8051e907"
+   ],
+   "operators": [
+    "01node",
+    "onchaintech",
+    "omniscience",
+    "deepbase",
+    "simplyvc",
+    "tiingo",
+    "vulcan",
+    "easy2stake",
+    "blockdaemon",
+    "matrixedlink",
+    "newroad",
+    "validationcloud",
+    "galaxy",
+    "snzpool",
+    "syncnode",
+    "inotel"
+   ]
+  },
   "wsteth-usd-calculated": {
    "aggregator": "0xD37190eC18fEfE85F4a0fCdEb8Bc220A47093457",
    "transmitters": [
@@ -11646,33 +11607,6 @@
     "vulcan"
    ]
   },
-  "ctc-usd": {
-   "aggregator": "0x4e44f8e5C19533742b84a922477E56e8b54f07AE",
-   "transmitters": [
-    "0x9cd5b3e0777b3c85803e6c54c48f905315b9bbe6",
-    "0x9aa888f5acdc6ac3dfb84103b798722396f7ceee",
-    "0x4640d0f080a7bd1721120c478b8817a0e0dd0bb5",
-    "0x0e3786ed9f1ff2c4c79489cc4bce900d8a5ceaf0",
-    "0xad326e98f2c923a178298131ca65d3f701aed268",
-    "0xcb9fe9e2cad1cb7ce6ae8e64d4115953b67e87d8",
-    "0xcd96e5a8ab6536394f87b746030bc82c529cbb66",
-    "0x402a0a65ff8cb155288d96e5b791885043695317",
-    "0x0d330878352fc96b6c4aee365e83ab2f1e7486c5",
-    "0x1b8e3f415dd41ef5958243dc9f88d40a56f5db98"
-   ],
-   "operators": [
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "frameworkventures",
-    "galaxy",
-    "inotel",
-    "linkforest",
-    "linkpool",
-    "linkriver",
-    "matrixedlink"
-   ]
-  },
   "cvx-usd": {
    "aggregator": "0x99CB1d8D3409eC1ea8D6680A0A813B92F557d38c",
    "transmitters": [
@@ -11752,33 +11686,6 @@
     "linkforest",
     "linkpool",
     "linkriver"
-   ]
-  },
-  "dlcbtc-por": {
-   "aggregator": "0x647eaE0d2023cD01f15b06b664d68e3dAB0f8b7b",
-   "transmitters": [
-    "0x9cd5b3e0777b3c85803e6c54c48f905315b9bbe6",
-    "0x9aa888f5acdc6ac3dfb84103b798722396f7ceee",
-    "0xcb9fe9e2cad1cb7ce6ae8e64d4115953b67e87d8",
-    "0xcd96e5a8ab6536394f87b746030bc82c529cbb66",
-    "0x402a0a65ff8cb155288d96e5b791885043695317",
-    "0x0d330878352fc96b6c4aee365e83ab2f1e7486c5",
-    "0x1b8e3f415dd41ef5958243dc9f88d40a56f5db98",
-    "0x940ddd8918d28a9678471a9c3813975ad70314d8",
-    "0x650e42fd0f2724a697cfd6903c0d6e3dd822ede0",
-    "0xe6004a0cf3897d4659a1c01162c5eb0b41e6051d"
-   ],
-   "operators": [
-    "chainlayer",
-    "dextrac",
-    "inotel",
-    "linkforest",
-    "linkpool",
-    "linkriver",
-    "matrixedlink",
-    "piertwo",
-    "simplyvc",
-    "snzpool"
    ]
   },
   "doge-usd": {
@@ -12888,33 +12795,6 @@
     "vulcan"
    ]
   },
-  "ibtc-por": {
-   "aggregator": "0x351730Ed7Bca353E7B88ca0899a0E9B86CD338c8",
-   "transmitters": [
-    "0x9cd5b3e0777b3c85803e6c54c48f905315b9bbe6",
-    "0x9aa888f5acdc6ac3dfb84103b798722396f7ceee",
-    "0xcb9fe9e2cad1cb7ce6ae8e64d4115953b67e87d8",
-    "0xcd96e5a8ab6536394f87b746030bc82c529cbb66",
-    "0x402a0a65ff8cb155288d96e5b791885043695317",
-    "0x0d330878352fc96b6c4aee365e83ab2f1e7486c5",
-    "0x1b8e3f415dd41ef5958243dc9f88d40a56f5db98",
-    "0x940ddd8918d28a9678471a9c3813975ad70314d8",
-    "0x650e42fd0f2724a697cfd6903c0d6e3dd822ede0",
-    "0xe6004a0cf3897d4659a1c01162c5eb0b41e6051d"
-   ],
-   "operators": [
-    "chainlayer",
-    "dextrac",
-    "inotel",
-    "linkforest",
-    "linkpool",
-    "linkriver",
-    "matrixedlink",
-    "piertwo",
-    "simplyvc",
-    "snzpool"
-   ]
-  },
   "ineth-eth-exchange-rate": {
    "aggregator": "0x8E5a36faF68a6BedBF305BC778548c1afb16d44b",
    "transmitters": [
@@ -13347,33 +13227,6 @@
     "matrixedlink"
    ]
   },
-  "lusd-usd-svr": {
-   "aggregator": "0xa821e9cD8490ad5Cb398FBaeA8BAEEDa27AA6f93",
-   "transmitters": [
-    "0x9cd5b3e0777b3c85803e6c54c48f905315b9bbe6",
-    "0x9aa888f5acdc6ac3dfb84103b798722396f7ceee",
-    "0x4640d0f080a7bd1721120c478b8817a0e0dd0bb5",
-    "0x0e3786ed9f1ff2c4c79489cc4bce900d8a5ceaf0",
-    "0xad326e98f2c923a178298131ca65d3f701aed268",
-    "0xcb9fe9e2cad1cb7ce6ae8e64d4115953b67e87d8",
-    "0xcd96e5a8ab6536394f87b746030bc82c529cbb66",
-    "0x402a0a65ff8cb155288d96e5b791885043695317",
-    "0x0d330878352fc96b6c4aee365e83ab2f1e7486c5",
-    "0x1b8e3f415dd41ef5958243dc9f88d40a56f5db98"
-   ],
-   "operators": [
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "frameworkventures",
-    "galaxy",
-    "inotel",
-    "linkforest",
-    "linkpool",
-    "linkriver",
-    "matrixedlink"
-   ]
-  },
   "m-nav-arbitrum": {
    "aggregator": "0xA2fA3B319710D88e3ff4eaDc1f0Cc2eE6Eb6Cd2F",
    "transmitters": [
@@ -13561,33 +13414,6 @@
     "frameworkventures",
     "linkpool",
     "piertwo"
-   ]
-  },
-  "mimatic-usd": {
-   "aggregator": "0xFf120DdA2c6E39Ca98b73D580fC76b0A6A05099A",
-   "transmitters": [
-    "0x0e3786ed9f1ff2c4c79489cc4bce900d8a5ceaf0",
-    "0xcb9fe9e2cad1cb7ce6ae8e64d4115953b67e87d8",
-    "0xcd96e5a8ab6536394f87b746030bc82c529cbb66",
-    "0x1b8e3f415dd41ef5958243dc9f88d40a56f5db98",
-    "0x149371c224dc4c5d96d592093d8670114a737c80",
-    "0x940ddd8918d28a9678471a9c3813975ad70314d8",
-    "0x650e42fd0f2724a697cfd6903c0d6e3dd822ede0",
-    "0xe6004a0cf3897d4659a1c01162c5eb0b41e6051d",
-    "0x9adc6ebd85a1e239998119cb2885e272e48e1474",
-    "0x84b4d5471c8e6c1bd0a48d9b06ba8fc05d29f1e2"
-   ],
-   "operators": [
-    "frameworkventures",
-    "inotel",
-    "linkforest",
-    "matrixedlink",
-    "northwestnodes",
-    "piertwo",
-    "simplyvc",
-    "snzpool",
-    "validationcloud",
-    "vulcan"
    ]
   },
   "mkr-usd": {
@@ -18610,33 +18436,6 @@
     "syncnode"
    ]
   },
-  "dlcbtc-por": {
-   "aggregator": "0x518788cC82BfE8b89BF205daeb71072389F2b52F",
-   "transmitters": [
-    "0x92467ba6573b264c61eb9294adfe3969c46b135a",
-    "0x53e4cc064aeb70c62a5f9259c5ab9717ccad4fd5",
-    "0x1961b25137863c5a84f1cc68cba3e6ff43e8d77a",
-    "0x5e4666a8b9e9493df49a875762c5a92a063a790d",
-    "0xa916996a8ff9ca7bbddb597c5e7ea0e9d473c16f",
-    "0x5d0c60e67d60a12a614376a747542c0a4c805fa1",
-    "0x79fc1d9e8a7425adc44183bf8e1efbcbf752de48",
-    "0x1ba0c1192d11a192c092fe23b874623278b8fb5f",
-    "0xe0b627e26b86b664ee4e3adcd6ceb8b8f59a84f8",
-    "0xb2777b58f50388a9acf264023722c83be025dc1d"
-   ],
-   "operators": [
-    "01node",
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "galaxy",
-    "linkpool",
-    "matrixedlink",
-    "piertwo",
-    "snzpool",
-    "syncnode"
-   ]
-  },
   "doge-usd-shared-svr": {
    "aggregator": "0x4126DE81fd1326Da45B6307a271b4F8B10c1A6d3",
    "transmitters": [
@@ -19206,33 +19005,6 @@
   },
   "hype-usd-shared-svr": {
    "aggregator": "0xAA768940E12B59B37eC6a334d343bd0DC43aaBd1",
-   "transmitters": [
-    "0x92467ba6573b264c61eb9294adfe3969c46b135a",
-    "0x53e4cc064aeb70c62a5f9259c5ab9717ccad4fd5",
-    "0x1961b25137863c5a84f1cc68cba3e6ff43e8d77a",
-    "0x5e4666a8b9e9493df49a875762c5a92a063a790d",
-    "0xa916996a8ff9ca7bbddb597c5e7ea0e9d473c16f",
-    "0x5d0c60e67d60a12a614376a747542c0a4c805fa1",
-    "0x79fc1d9e8a7425adc44183bf8e1efbcbf752de48",
-    "0x1ba0c1192d11a192c092fe23b874623278b8fb5f",
-    "0xe0b627e26b86b664ee4e3adcd6ceb8b8f59a84f8",
-    "0xb2777b58f50388a9acf264023722c83be025dc1d"
-   ],
-   "operators": [
-    "01node",
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "galaxy",
-    "linkpool",
-    "matrixedlink",
-    "piertwo",
-    "snzpool",
-    "syncnode"
-   ]
-  },
-  "ibtc-por": {
-   "aggregator": "0x01947080Cc567312f7e1ff744Dc5d1186d32C554",
    "transmitters": [
     "0x92467ba6573b264c61eb9294adfe3969c46b135a",
     "0x53e4cc064aeb70c62a5f9259c5ab9717ccad4fd5",
@@ -21229,6 +21001,33 @@
     "syncnode"
    ]
   },
+  "usd3-usdc-exchange-rate": {
+   "aggregator": "0xBeFE2BcbFe29c4FEFbA30F7AfA1375C05aAb5969",
+   "transmitters": [
+    "0x79fc1d9e8a7425adc44183bf8e1efbcbf752de48",
+    "0xa916996a8ff9ca7bbddb597c5e7ea0e9d473c16f",
+    "0xe0b627e26b86b664ee4e3adcd6ceb8b8f59a84f8",
+    "0xb2777b58f50388a9acf264023722c83be025dc1d",
+    "0x92467ba6573b264c61eb9294adfe3969c46b135a",
+    "0x1ba0c1192d11a192c092fe23b874623278b8fb5f",
+    "0x53e4cc064aeb70c62a5f9259c5ab9717ccad4fd5",
+    "0x1961b25137863c5a84f1cc68cba3e6ff43e8d77a",
+    "0x5d0c60e67d60a12a614376a747542c0a4c805fa1",
+    "0x5e4666a8b9e9493df49a875762c5a92a063a790d"
+   ],
+   "operators": [
+    "matrixedlink",
+    "galaxy",
+    "snzpool",
+    "syncnode",
+    "01node",
+    "piertwo",
+    "chainlayer",
+    "dextrac",
+    "linkpool",
+    "fiews"
+   ]
+  },
   "usdai-usd": {
    "aggregator": "0xEa3fe19eBC773aeb4f3f027D8e4E98c15d880530",
    "transmitters": [
@@ -22255,6 +22054,33 @@
     "syncnode"
    ]
   },
+  "yzusd-usd-exchange-rate": {
+   "aggregator": "0x03E6753a35cCcf74aBcFA7c4Ba8B849C5c380c95",
+   "transmitters": [
+    "0x79fc1d9e8a7425adc44183bf8e1efbcbf752de48",
+    "0xa916996a8ff9ca7bbddb597c5e7ea0e9d473c16f",
+    "0xe0b627e26b86b664ee4e3adcd6ceb8b8f59a84f8",
+    "0xb2777b58f50388a9acf264023722c83be025dc1d",
+    "0x92467ba6573b264c61eb9294adfe3969c46b135a",
+    "0x1ba0c1192d11a192c092fe23b874623278b8fb5f",
+    "0x53e4cc064aeb70c62a5f9259c5ab9717ccad4fd5",
+    "0x1961b25137863c5a84f1cc68cba3e6ff43e8d77a",
+    "0x5d0c60e67d60a12a614376a747542c0a4c805fa1",
+    "0x5e4666a8b9e9493df49a875762c5a92a063a790d"
+   ],
+   "operators": [
+    "matrixedlink",
+    "galaxy",
+    "snzpool",
+    "syncnode",
+    "01node",
+    "piertwo",
+    "chainlayer",
+    "dextrac",
+    "linkpool",
+    "fiews"
+   ]
+  },
   "zar-usd": {
    "aggregator": "0x1D292e75f586f4B2638b9C81300d58aD6299c0Da",
    "transmitters": [
@@ -23175,33 +23001,6 @@
     "01node"
    ]
   },
-  "enj-usd": {
-   "aggregator": "0x8B867afB4cde22362875C2Cb735E3A8a3a78F959",
-   "transmitters": [
-    "0x52cc676d1ab249e63f9540b6f7eb0f26f2d42ac6",
-    "0xc9abfc8a68d547f8fd94f2fbd7a836d6b704de8d",
-    "0x42423d91b02ccc53ff98dcd68b30e4ab21104d90",
-    "0xd8ae94337833f1026899dd6c31cd3a00d03d4d68",
-    "0x595bf4d10c5213202cc1e68e0d3676ab1b1e8573",
-    "0x5d667786fd900a901a0cb96f489bb80ab712604c",
-    "0xe13815bc6da86cb26713e6c4dc4bd2ec7e6e054d",
-    "0x84d80df801badb2d0762e546ea4815b8d1bc7e69",
-    "0x5622746433de972bc4c69b490753a45fbf806b18",
-    "0x20f64c97bc0c9af147710c205078dbe8850b5823"
-   ],
-   "operators": [
-    "01node",
-    "chainlayer",
-    "galaxy",
-    "dextrac",
-    "fiews",
-    "inotel",
-    "linkpool",
-    "linkriver",
-    "piertwo",
-    "simplyvc"
-   ]
-  },
   "etc-usd": {
    "aggregator": "0xCFFd606D79a25363F0c03809022aA3d4d8696A91",
    "transmitters": [
@@ -23661,33 +23460,6 @@
     "simplyvc"
    ]
   },
-  "imx-usd": {
-   "aggregator": "0xc707749CFE0d6d7e9871D387067376690AE08D0c",
-   "transmitters": [
-    "0x5d667786fd900a901a0cb96f489bb80ab712604c",
-    "0x84d80df801badb2d0762e546ea4815b8d1bc7e69",
-    "0x5a076ec8e037de44d7ffddcec2507e79727beb9a",
-    "0xc9abfc8a68d547f8fd94f2fbd7a836d6b704de8d",
-    "0x42423d91b02ccc53ff98dcd68b30e4ab21104d90",
-    "0xd8ae94337833f1026899dd6c31cd3a00d03d4d68",
-    "0x595bf4d10c5213202cc1e68e0d3676ab1b1e8573",
-    "0xe13815bc6da86cb26713e6c4dc4bd2ec7e6e054d",
-    "0x5622746433de972bc4c69b490753a45fbf806b18",
-    "0x52cc676d1ab249e63f9540b6f7eb0f26f2d42ac6"
-   ],
-   "operators": [
-    "inotel",
-    "linkriver",
-    "blockdaemon",
-    "chainlayer",
-    "galaxy",
-    "dextrac",
-    "fiews",
-    "linkpool",
-    "piertwo",
-    "01node"
-   ]
-  },
   "ineth-eth-exchange-rate": {
    "aggregator": "0x58b4b3D9c81f092C017121EC5Ece41301C32A2B6",
    "transmitters": [
@@ -24030,33 +23802,6 @@
     "01node",
     "blockdaemon",
     "chainlayer",
-    "dextrac",
-    "fiews",
-    "inotel",
-    "linkpool",
-    "linkriver",
-    "piertwo",
-    "simplyvc"
-   ]
-  },
-  "mimatic-usd": {
-   "aggregator": "0xA539222d1394B8e70dEa51b4c42B9a201DccF633",
-   "transmitters": [
-    "0x52cc676d1ab249e63f9540b6f7eb0f26f2d42ac6",
-    "0x5a076ec8e037de44d7ffddcec2507e79727beb9a",
-    "0x42423d91b02ccc53ff98dcd68b30e4ab21104d90",
-    "0xd8ae94337833f1026899dd6c31cd3a00d03d4d68",
-    "0x595bf4d10c5213202cc1e68e0d3676ab1b1e8573",
-    "0x5d667786fd900a901a0cb96f489bb80ab712604c",
-    "0xe13815bc6da86cb26713e6c4dc4bd2ec7e6e054d",
-    "0x84d80df801badb2d0762e546ea4815b8d1bc7e69",
-    "0x5622746433de972bc4c69b490753a45fbf806b18",
-    "0x20f64c97bc0c9af147710c205078dbe8850b5823"
-   ],
-   "operators": [
-    "01node",
-    "blockdaemon",
-    "galaxy",
     "dextrac",
     "fiews",
     "inotel",
@@ -32863,45 +32608,6 @@
     "p2porg",
     "vodafone",
     "01node"
-   ]
-  },
-  "mimatic-usd": {
-   "aggregator": "0xCdE5431BCa66081d509d15c9bD036208Ee118081",
-   "transmitters": [
-    "0xadc5571e3b5fcc62c122f6b2255db155f9bce936",
-    "0xd1da91dcc4ae9d304dd0f3904afa73d60321f691",
-    "0xf4d909e4b917f48241058440e01710082c3abe54",
-    "0xfbcf68e3acf6562bd8e8a72a8d32803c3c471532",
-    "0x5d8c90c9ddfbaaff9a474e0523806e493c563bfa",
-    "0xdc0063a40cec653a0495e32d51023b90fff7f5ec",
-    "0x5bcac0092c6fcd2a31beec2329d4b46d5cfd3d90",
-    "0x3af1411201c78a7348eecfc1e3868a3e280b5693",
-    "0x33d7f4adbb4dca1bf1f96469c4246411293387f3",
-    "0x634b436e6c7660bf7ac54b08e7a6783ef0140250",
-    "0x9784fc61c8bb79e0b3136441578b6fae2aac7f33",
-    "0x14b70f0cd48ba1bf730aca8df8d80ba11d4f08a9",
-    "0x4d33b831a584cb260002f43baf16d130181fb14f",
-    "0xe2dc74af81f6d8886607a99bcbb463a842519702",
-    "0x9ba41e98d698cde12e22d342381a2e7fb1edf752",
-    "0xb8ce5e56972b53ed20887a43d49e01b4842848b9"
-   ],
-   "operators": [
-    "01node",
-    "syncnode",
-    "blockdaemon",
-    "blocksizecapital",
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "inotel",
-    "linkforest",
-    "linkpool",
-    "linkriver",
-    "northwestnodes",
-    "p2porg",
-    "simplyvc",
-    "validationcloud",
-    "vodafone"
    ]
   },
   "mwin-nav": {
@@ -44491,33 +44197,6 @@
     "syncnode"
    ]
   },
-  "cusd-usd": {
-   "aggregator": "0x2E5eddE44187c3099529eF63Ced87994F078FbdB",
-   "transmitters": [
-    "0xe8655e71f5b4ce938f85a888e13aa9c624e26ecb",
-    "0xe8bd69a4b3a03dbc5c426300346936f625adf882",
-    "0xbbc53d96b40613d09837f5008c4a903731465209",
-    "0x39cec0a0663565493774506789892a653e0e2440",
-    "0x53b9145c81f467a5551e0463e9634502a96488f6",
-    "0x449a38045cfc42e691998ff3fc37893ec92e395e",
-    "0x1e6347dbffb8d2258cc6cf2e9f635a065899cac8",
-    "0xfae8b307efd995e6e0b2a14d6e0bcbe8e2d066d1",
-    "0xffdf2739af859c2049b45b34f192fadd911670ec",
-    "0x73528c774b46472ef6fd5d7e46692aafab106413"
-   ],
-   "operators": [
-    "easy2stake",
-    "snzpool",
-    "chainlayer",
-    "linkforest",
-    "galaxy",
-    "dextrac",
-    "fiews",
-    "linkriver",
-    "piertwo",
-    "syncnode"
-   ]
-  },
   "eth-usd": {
    "aggregator": "0x4d96b289326603e18762A49E57A6B7073220312e",
    "transmitters": [
@@ -45413,33 +45092,6 @@
   },
   "s-usd": {
    "aggregator": "0x0BdbFF19543B20d0bc2d1eA08deE2be4C0b76743",
-   "transmitters": [
-    "0x5e9f336f12edacb7b8120abd3bd7f6d7f2409d64",
-    "0xddf12d19396a6638007b5f235f045c43de35144e",
-    "0xf2ab88678d19e8c7d3d621177a901f7d476ad92b",
-    "0xea4edc7db905bd59d58d9df13c75bcb29553c38c",
-    "0x080f762dc5e50dcf7fe08e2fbd4fc2be36be253f",
-    "0x23055f7099c8daa1a66574087d1ef9fb07f89b1b",
-    "0x88d05fa6a7de0386293d57f1617864afc54cf968",
-    "0x01d4a766da7dc74d39be989bafb44cbc3667b368",
-    "0xd9ec021fcca2aa271d8cd106640df0286a5d56db",
-    "0x238c875b655ddf40b7017956fb2d2e35d1fa6266"
-   ],
-   "operators": [
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "kytzu",
-    "linkpool",
-    "newroad",
-    "p2porg",
-    "piertwo",
-    "deepbase",
-    "syncnode"
-   ]
-  },
-  "sfrxusd-usd": {
-   "aggregator": "0x19e6821Ee47a4c23E5971fEBeE29f78C2e514DC8",
    "transmitters": [
     "0x5e9f336f12edacb7b8120abd3bd7f6d7f2409d64",
     "0xddf12d19396a6638007b5f235f045c43de35144e",

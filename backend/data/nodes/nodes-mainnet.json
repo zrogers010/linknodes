@@ -613,6 +613,16 @@
     "nodeName": "DexTrac Ethereum Mainnet OCR",
     "nodeAddress": "0xb976d01275B809333E3EfD76D1d31fE9264466D0",
     "publicKey": "b56cd803ca7f1246c7f674b2fc0a83a8f6b7b753235adacea140b081822cb743"
+   },
+   {
+    "nodeName": "chainlink-evm-executor-dextrac",
+    "nodeAddress": "0x5535E8F6764E0f8c3a3bd0E6870115A1Fd65c913",
+    "publicKey": "154a8ea26c4c75985a78e3efbe29964971b759a2ac161a6063a5236669c62432"
+   },
+   {
+    "nodeName": "chainlink-evm-committee-verifier-dextrac",
+    "nodeAddress": "0x6722A9C4b8A0492114E21E8abdeE19C0fa66Fe83",
+    "publicKey": "7ea8844b3885592243b5deb9144480c671fc338a42041db49b0fd996ab830a9f"
    }
   ],
   "peerId": [
