@@ -1,25 +1,5 @@
 [
  {
-  "id": "artifact",
-  "website": "",
-  "name": "artifact",
-  "status": "active",
-  "nodeAddress": [
-   "0xEeA2dDd803DBf58248ce7cdB7A77d7AA63fA1b09"
-  ],
-  "oracleAddress": "0x0000000000000000000000000000000000000000",
-  "csaKeys": [
-   {
-    "nodeName": "Artifact Linea Mainnet OCR",
-    "nodeAddress": "0xEeA2dDd803DBf58248ce7cdB7A77d7AA63fA1b09",
-    "publicKey": "ab68a0b206747336a7bdef41a7169b7b272fb4c14dbee7c2fc380129ef8029ec"
-   }
-  ],
-  "peerId": [
-   "12D3KooWKhD4wVkoBtX6pqyskUKEkF1wXh6WbWg9QNQQhz1HUujH"
-  ]
- },
- {
   "id": "chainlayer",
   "website": "",
   "name": "chainlayer",
