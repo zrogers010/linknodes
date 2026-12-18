@@ -7,7 +7,7 @@
  "schema": "v2",
  "access": "contact-chainlink",
  "note": "List-only catalog of Chainlink 24/7 Data Streams. These entries have a feedId and no on-chain proxyAddress. They are not Data Feeds. Access is currently through Chainlink. Report schema v2 carries a price only (no marketStatus).",
- "count": 19,
+ "count": 20,
  "streams": [
   {
    "name": "NGAS/USD-Streams-247-mainnet-production",
@@ -224,6 +224,21 @@
    "display_name": "NVDA/USD",
    "path": "nvda-usd-streams-247-mainnet-production",
    "feed_id": "0x0002d9b165cfb7309e8a13af14cbbb608d9990f9fa094d2ac6199d2567f2dae8",
+   "schema": "v2",
+   "asset_class": "Equities",
+   "feed_type": "247Price",
+   "base": "NVDA",
+   "quote": "USD",
+   "asset_name": "NVIDIA Corp",
+   "network": "arbitrum",
+   "chain_id": 42161,
+   "notes": "schema v2 reports a price only (no marketStatus). Access via Chainlink."
+  },
+  {
+   "name": "Updated-NVDA/USD-Streams-247-mainnet-production",
+   "display_name": "Updated-NVDA/USD",
+   "path": "updated-nvda-usd-streams-247-mainnet-production",
+   "feed_id": "0x0002e08f4e177f2ec0410337000dcb81924936e2077409e4f43bd978afef50c6",
    "schema": "v2",
    "asset_class": "Equities",
    "feed_type": "247Price",
