@@ -146,7 +146,7 @@ function AppShell() {
     return (
       <main className="mx-auto max-w-xl space-y-4 p-8">
         <h1 className="font-bold text-white">Choose one environment</h1>
-        <p>Unsupported or ambiguous environment. No feed was requested.</p>
+        <p>The environment is invalid or conflicts with this URL. Choose a network before continuing.</p>
         {(['mainnet', 'testnet'] as const).map(env => (
           <button key={env} className="mr-4 text-accent-300 underline" onClick={() => setEnvironment(env)}>{env}</button>
         ))}

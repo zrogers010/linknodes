@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useParams, useNavigate } from 'react-router-dom'
+import { defaultLanePath, matchesLane, supportsLane } from '../../ccip'
+import type { CCIPRegistry, LaneData } from '../../ccip'
+import type { Environment } from '../../types'
 import { ProductLayout } from '../../components/ProductLayout'
 import { apiUrl, withQuery } from '../../config'
 import { CopyButton } from '../../components/CopyButton'
@@ -7,106 +10,71 @@ import { SEO } from '../../components/SEO'
 import { useEnvironment } from '../../EnvironmentContext'
 import { NetworkIcon, SendIcon, DownloadIcon, ExternalLinkIcon } from '../../components/icons/Icon'
 
-interface CCIPNetwork {
-  network: string
-  label: string
-  chain_id: number
-  chain_selector: string
-  router: string
-  rmn_proxy?: string
-  native_fee_token?: string
-  explorer: string
-  rpc_urls: string[]
-}
-
-interface CCIPRegistry {
-  version: string
-  data_source_url?: string
-  networks: Record<string, {
-    label: string
-    chain_id: number
-    chain_selector: string
-    router: string
-    rmn_proxy?: string
-    native_fee_token?: string
-    explorer: string
-    rpc_urls: string[]
-    supports: string[]
-  }>
-}
-
-interface LaneData {
-  success: boolean
-  lane: string
-  source: CCIPNetwork
-  destination: CCIPNetwork
-}
-
 export function CCIPPage() {
-  const { source, dest } = useParams<{ source?: string; dest?: string }>()
-  const navigate = useNavigate()
+  const { source, dest } = useParams()
   const { environment } = useEnvironment()
+  if (!source || !dest) return <Navigate replace to={defaultLanePath(environment)} />
+  return <LaneDirectory key={environment} environment={environment} source={source} dest={dest} />
+}
+
+function LaneDirectory({ environment, source, dest }: { environment: Environment; source: string; dest: string }) {
   const [registry, setRegistry] = useState<CCIPRegistry | null>(null)
-  const [sourceChain, setSourceChain] = useState('')
-  const [destChain, setDestChain] = useState('')
-  const [laneData, setLaneData] = useState<LaneData | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    fetch(apiUrl(withQuery('/v1/ccip/registry', { environment })))
-      .then((r) => r.json())
-      .then((data) => {
-        setRegistry(data)
-        // Use URL params if provided, otherwise default based on environment
-        const defaultSource = source || (environment === 'testnet' ? 'sepolia' : 'ethereum')
-        const defaultDest = dest || (environment === 'testnet' ? 'arbitrum-sepolia' : 'arbitrum')
-        
-        // Validate that the chains exist in the registry
-        if (data.networks[defaultSource] && data.networks[defaultDest]) {
-          setSourceChain(defaultSource)
-          setDestChain(defaultDest)
-        } else {
-          // Fallback based on environment
-          const fallbackSource = environment === 'testnet' ? 'sepolia' : 'ethereum'
-          const fallbackDest = environment === 'testnet' ? 'arbitrum-sepolia' : 'arbitrum'
-          setSourceChain(fallbackSource)
-          setDestChain(fallbackDest)
-        }
-      })
-      .catch((e) => console.error('Failed to load CCIP registry:', e))
-  }, [source, dest, environment])
-
-  useEffect(() => {
-    if (!registry || !sourceChain || !destChain) return
-    setLoading(true)
-    setError(null)
-    
-    // Update URL to match selected chains
-    const currentPath = `/products/ccip/${sourceChain}/${destChain}`
-    if (window.location.pathname !== currentPath) {
-      navigate(currentPath, { replace: true })
-    }
-    
-    fetch(apiUrl(withQuery(`/v1/ccip/lane/${sourceChain}/${destChain}`, { environment })))
-      .then(async (r) => {
+    const controller = new AbortController()
+    const { signal } = controller
+    fetch(apiUrl(withQuery('/v1/ccip/registry', { environment })), { signal })
+      .then(async r => {
         const data = await r.json()
-        if (!r.ok) {
-          setError(data.detail || 'Failed to load lane data')
-          setLaneData(null)
-        } else {
-          setLaneData(data)
-          setError(null)
-        }
+        if (!r.ok || data?.environment !== environment || !data.networks) throw new Error()
+        if (!signal.aborted) setRegistry(data)
       })
-      .catch((e) => {
-        setError(String(e))
-        setLaneData(null)
-      })
-      .finally(() => setLoading(false))
-  }, [registry, sourceChain, destChain, navigate, environment])
+      .catch(() => { if (!signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [environment])
 
-  const availableDestinations = registry?.networks[sourceChain]?.supports || []
+  if (registry && supportsLane(registry, source, dest)) {
+    // Remount so no previously selected addresses or snippets survive navigation.
+    return <Lane key={`${source}/${dest}`} registry={registry} sourceChain={source} destChain={dest} />
+  }
+  return (
+    <ProductLayout icon={NetworkIcon} title="CCIP" tagline="Cross-chain messaging" status="live"
+      description={<>Check a directed lane in the {environment} registry.</>}>
+      <div className="p-6 text-sm text-slate-300">
+        {failed ? <p role="alert">CCIP registry unavailable. Reload to retry.</p>
+          : registry ? <p role="alert">This lane is not listed for {environment}.{' '}
+            <Link className="text-accent-300 hover:underline" to={defaultLanePath(environment)}>Open the default lane</Link>
+          </p> : <p role="status">Loading CCIP registry…</p>}
+      </div>
+    </ProductLayout>
+  )
+}
+
+function Lane({ registry, sourceChain, destChain }: { registry: CCIPRegistry; sourceChain: string; destChain: string }) {
+  const navigate = useNavigate()
+  const { environment } = registry
+  const [laneData, setLaneData] = useState<LaneData | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const loading = !laneData && !error
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    const path = `/v1/ccip/lane/${sourceChain}/${destChain}`
+    fetch(apiUrl(withQuery(path, { environment })), { signal })
+      .then(async r => {
+        const data = await r.json()
+        if (!r.ok || !matchesLane(registry, sourceChain, destChain, data)) throw new Error()
+        if (!signal.aborted) setLaneData(data)
+      })
+      .catch(() => {
+        if (!signal.aborted) setError('Could not verify this lane against the selected registry. Reload to retry.')
+      })
+    return () => controller.abort()
+  }, [registry, sourceChain, destChain, environment])
+
+  const availableDestinations = registry.networks[sourceChain].supports
 
   const soliditySnippet = laneData
     ? `// SPDX-License-Identifier: MIT
@@ -287,29 +255,6 @@ await tx.wait();
 console.log("Message sent successfully!");`
     : ''
 
-  if (!registry) {
-    return (
-      <>
-        <SEO 
-          title="CCIP — Cross-Chain Interoperability Protocol"
-          description="Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies and Solidity examples for cross-chain messaging."
-          path="/products/ccip"
-        />
-        <ProductLayout
-          icon={NetworkIcon}
-          title="CCIP"
-          tagline="Cross-chain messaging"
-          status="live"
-          description={<>Loading CCIP registry...</>}
-        >
-          <div className="flex items-center justify-center p-12">
-            <div className="text-slate-400">Loading...</div>
-          </div>
-        </ProductLayout>
-      </>
-    )
-  }
-
   const networks = Object.entries(registry.networks)
   
   // Generate SEO tags based on selected lane
@@ -318,8 +263,8 @@ console.log("Message sent successfully!");`
     : "CCIP — Cross-Chain Interoperability Protocol"
   const seoDescription = laneData
     ? `CCIP lane from ${laneData.source.label} to ${laneData.destination.label}. Router: ${laneData.source.router}, Chain Selector: ${laneData.destination.chain_selector}. Review Solidity examples.`
-    : "Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies and Solidity examples for cross-chain messaging."
-  const seoPath = source && dest ? `/products/ccip/${source}/${dest}` : "/products/ccip"
+    : "Explore CCIP router addresses, chain selectors, RMN proxies and Solidity examples for cross-chain messaging."
+  const seoPath = `/products/ccip/${sourceChain}/${destChain}`
 
   return (
     <>
@@ -335,7 +280,7 @@ console.log("Message sent successfully!");`
       status="live"
       description={
         <>
-          Explore CCIP lanes across {networks.length} mainnets. View router addresses, chain selectors, RMN proxies, and copy Solidity integration snippets for message and token transfers.
+          Explore CCIP lanes across {networks.length} {environment} networks. View router addresses, chain selectors, RMN proxies, and copy Solidity integration examples.
         </>
       }
     >
@@ -357,18 +302,18 @@ console.log("Message sent successfully!");`
                   Source Chain
                 </label>
                 <select
+                  aria-label="Source chain"
                   value={sourceChain}
                   onChange={(e) => {
-                    setSourceChain(e.target.value)
-                    const newSupports = registry.networks[e.target.value]?.supports || []
-                    if (!newSupports.includes(destChain)) {
-                      setDestChain(newSupports[0] || '')
-                    }
+                    const source = e.target.value
+                    const destinations = registry.networks[source].supports
+                    const dest = destinations.includes(destChain) ? destChain : destinations[0]
+                    navigate(`/products/ccip/${source}/${dest}`)
                   }}
                   className="w-full border border-ink-600 bg-ink-800 px-3 py-2 text-xs text-slate-200 outline-none focus:border-accent-500"
                 >
                   {networks.map(([id, n]) => (
-                    <option key={id} value={id}>
+                    <option key={id} value={id} disabled={!n.supports.length}>
                       {n.label}
                     </option>
                   ))}
@@ -381,8 +326,9 @@ console.log("Message sent successfully!");`
                   Destination Chain
                 </label>
                 <select
+                  aria-label="Destination chain"
                   value={destChain}
-                  onChange={(e) => setDestChain(e.target.value)}
+                  onChange={(e) => navigate(`/products/ccip/${sourceChain}/${e.target.value}`)}
                   className="w-full border border-ink-600 bg-ink-800 px-3 py-2 text-xs text-slate-200 outline-none focus:border-accent-500"
                   disabled={availableDestinations.length === 0}
                 >
@@ -543,7 +489,7 @@ console.log("Message sent successfully!");`
                 <div className="border-b border-ink-700 p-4">
                   <h3 className="text-sm font-bold text-white">Integration Snippets</h3>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Production-ready code for sending messages and tokens via CCIP.
+                    Verify both networks, the router and the destination selector before using these examples.
                   </p>
                 </div>
 
