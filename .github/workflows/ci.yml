@@ -29,6 +29,7 @@ jobs:
       - name: Run unit tests
         run: |
           cd backend
+          pytest -q test_health_reader.py
           pytest test_shape_validation.py test_feed_identity.py test_feed_health.py test_svr_matching.py test_shutdown.py test_mutation_killers.py test_request_time_status.py test_regression_pr16_round2.py test_refresh_checks.py test_operators.py test_production_mutations.py test_iso_date_validation.py test_check_data_changes.py test_market_hours.py test_streams_247.py test_streams_safety.py test_stable_stream_names.py test_rolling_pr_logic.py test_agents_catalog.py test_mcp_server.py -v
       
       - name: Start backend server

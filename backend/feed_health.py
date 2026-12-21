@@ -70,6 +70,8 @@ class ReadFailure(StrEnum):
     TIMEOUT = "rpc_timeout"
     RATE_LIMITED = "rpc_rate_limited"
     UNAVAILABLE = "rpc_unavailable"
+    WRONG_CHAIN = "provider_chain_mismatch"
+    BLOCK_CHANGED = "block_changed"
 
 
 @dataclass(frozen=True)

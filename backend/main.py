@@ -490,6 +490,11 @@ def _resolve(network: str, feed: str, environment: str = "mainnet") -> tuple[dic
     return net, feed_meta, resolved_name
 
 
+def _feed_contract(w3: AsyncWeb3, address: str):
+    """Shared read-only interface; callers own provider budgets and cache semantics."""
+    return w3.eth.contract(address=w3.to_checksum_address(address), abi=CHAINLINK_ABI)
+
+
 async def _read_feed(network: str, feed: str, round_id: int | None, environment: str = "mainnet") -> dict:
     """Core read path: micro-cache, then concurrent eth_calls with RPC failover.
     
@@ -512,7 +517,7 @@ async def _read_feed(network: str, feed: str, round_id: int | None, environment:
     last_error: Exception | None = None
     for rpc_url in net["rpc_urls"]:
         w3 = AsyncWeb3(AsyncWeb3.AsyncHTTPProvider(rpc_url, request_kwargs={"timeout": RPC_TIMEOUT_S}))
-        contract = w3.eth.contract(address=w3.to_checksum_address(address), abi=CHAINLINK_ABI)
+        contract = _feed_contract(w3, address)
         round_fn = (
             contract.functions.getRoundData(round_id)
             if round_id is not None
