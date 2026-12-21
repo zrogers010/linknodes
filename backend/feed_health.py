@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from enum import StrEnum
 from typing import Literal
@@ -118,9 +118,17 @@ def _seconds(value: object) -> bool:
     return type(value) is int and 0 < value <= 253402300799
 
 
+def _round_id(value: object) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"[1-9][0-9]{0,24}", value)) and int(value) < 2**80
+
+
 def _timestamp(read: RoundObservation, *, allow_service_clock: bool) -> Timestamp:
     block = read.pinned_block
     if block is not None:
+        if block.block_hash is not None and (
+            not isinstance(block.block_hash, str) or not re.fullmatch(r"0x[0-9a-fA-F]{64}", block.block_hash)
+        ):
+            return Timestamp("unknown", "invalid_block_hash")
         if type(block.number) is not int or block.number < 0 or not _seconds(block.timestamp_s):
             return Timestamp("unknown", "invalid_block_reference")
         if block.timestamp_s > read.observed_at_s:
@@ -199,8 +207,8 @@ def _profile_issue(meta: FeedMetadata, policy: HealthPolicy | None) -> Check | N
         return Check("unknown", "invalid_policy")
     if policy.profile not in ("positive_price", "signed_rate"):
         return Check("not_evaluated", "unsupported_profile")
-    expected = "Price" if policy.profile == "positive_price" else "Rate"
-    if meta.product_type != expected:
+    expected = ("Price",) if policy.profile == "positive_price" else ("Rate", "Rates")
+    if meta.product_type not in expected:
         return Check("unknown", "product_mismatch")
     if not all(isinstance(unit, str) and unit.strip() for unit in (meta.base, meta.quote)):
         return Check("unknown", "missing_units")
@@ -247,17 +255,26 @@ def evaluate_feed_health(
         return skipped(Check("not_evaluated", "not_observed"))
     if isinstance(observation, ReadFailure):
         return skipped(Check("unavailable", observation.value))
-    if observation.target != target:
+    # Keep the provider's display casing in the evidence. Only the 20-byte
+    # address, not the path or revision, is case-insensitive.
+    actual = observation.target
+    if (
+        not isinstance(actual.proxy, str) or actual.proxy.lower() != target.proxy.lower()
+        or type(actual.chain_id) is not int or replace(actual, proxy=target.proxy) != target
+    ):
         return skipped(Check("unknown", "observation_target_mismatch"))
     if type(observation.observed_chain_id) is not int or observation.observed_chain_id != target.chain_id:
         return skipped(Check("unknown", "provider_chain_mismatch"))
     if not _seconds(observation.observed_at_s) or observation.observed_at_s > evaluated_at_s:
         return skipped(Check("unknown", "invalid_observation_time"))
     rid = observation.round_id
-    if not isinstance(rid, str) or not re.fullmatch(r"[1-9][0-9]{0,24}", rid) or int(rid) >= 2**80:
+    if not _round_id(rid):
         return skipped(Check("unknown", "invalid_round_id"))
-    if observation.requested_round_id is not None and observation.requested_round_id != rid:
-        return skipped(Check("unknown", "round_mismatch"))
+    if observation.requested_round_id is not None:
+        if not _round_id(observation.requested_round_id):
+            return skipped(Check("unknown", "invalid_requested_round_id"))
+        if observation.requested_round_id != rid:
+            return skipped(Check("unknown", "round_mismatch"))
 
     issue = _profile_issue(metadata, policy)
     timestamp = _timestamp(

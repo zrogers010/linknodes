@@ -69,6 +69,40 @@ def test_older_than_expectation_by_one_second():
     assert (report.freshness.outcome, report.freshness.reason) == ("attention", "older_than_expectation")
 
 
+def test_address_case_is_insignificant_but_path_case_is_not():
+    mixed = replace(TARGET, proxy="0x" + "aB" * 20)
+    assert evaluate(replace(READ, target=mixed)).value.outcome == "observed"
+    other = replace(mixed, path=TARGET.path.upper())
+    assert evaluate(replace(READ, target=other)).value.reason == "observation_target_mismatch"
+
+
+def test_update_at_reference_has_zero_age():
+    block = PinnedBlock(0, NOW, "0x" + "Ac" * 32)
+    report = evaluate(replace(READ, pinned_block=block, updated_at_s=NOW))
+    assert report.timestamp.age_s == 0
+    assert report.freshness.reason == "within_expectation"
+
+
+@pytest.mark.parametrize("block_hash", ["0x12", "0x" + "zz" * 32, "ab" * 32, 42])
+def test_invalid_block_hash_is_not_a_trusted_reference(block_hash):
+    report = evaluate(replace(READ, pinned_block=PinnedBlock(100, NOW, block_hash)))
+    assert report.timestamp.reason == "invalid_block_hash"
+    assert report.freshness.outcome == "unknown"
+
+
+@pytest.mark.parametrize("rid", ["0", "01", "-2", 42, str(2**80)])
+def test_invalid_historical_request_is_distinct_from_round_mismatch(rid):
+    report = evaluate(replace(READ, requested_round_id=rid))
+    assert report.value.reason == "invalid_requested_round_id"
+
+
+def test_rates_are_signed_but_missing_apr_units_are_not_inferred():
+    policy = replace(POLICY, profile="signed_rate")
+    assert evaluate(replace(READ, raw_integer="-1"), policy=policy, product_type="Rates").value.outcome == "observed"
+    assert evaluate(policy=policy, product_type="Rates", base=None, quote=None).value.reason == "missing_units"
+    assert evaluate(product_type="Rates").value.reason == "product_mismatch"
+
+
 @pytest.mark.parametrize(("updated", "reason"), [
     (None, "missing_updated_at"), (0, "invalid_updated_at"), (-1, "invalid_updated_at"),
     (True, "invalid_updated_at"), (NOW * 1000, "invalid_updated_at"),
@@ -90,6 +124,7 @@ def test_pinned_clock_wins_and_disagreement_cannot_fall_back():
     for block, reason in [
         (PinnedBlock(100, NOW + 1), "clock_disagreement"),
         (PinnedBlock(100, 0), "invalid_block_reference"),
+        (PinnedBlock(-1, NOW), "invalid_block_reference"),
     ]:
         report = evaluate(replace(READ, pinned_block=block), policy=policy)
         assert report.timestamp.reason == reason

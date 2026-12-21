@@ -1,6 +1,6 @@
 # Observation rules and evidence contract
 
-M0 design, not implemented. These proposed v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Only the registry identity portion of `ORACLE_METADATA_MATCH` is proposed for [LN-SEC-002](ROADMAP.md). No source analysis or vulnerability verdicts.
+The [identity resolver and offline evaluator](ROADMAP.md) implement exact registry matching, timestamp, freshness and value checks. These v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Session calendars, sequencer reads, comparisons and monitoring are not covered. No source analysis or vulnerability verdicts.
 
 ## Result contract
 
@@ -15,7 +15,7 @@ For each evaluation retain `schema_version`, `rule_id`, `rule_version`, `policy_
 
 List all applicable, completed, skipped and indeterminate checks with reasons. A partial result stays partial even if some checks returned `observed`. A dated snapshot match supports only a registry fact; an RPC response supports only that observation. A clock estimate or inferred session must be labeled as an estimate; never promote it to direct evidence. No composite score. Change thresholds or semantics only with a version change, reference review, fixture diff and migration note.
 
-## Proposed rules
+## Rule definitions
 
 ### ORACLE_METADATA_MATCH v1 — registry first
 
