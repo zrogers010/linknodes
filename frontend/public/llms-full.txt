@@ -15,19 +15,19 @@ This document describes LinkNodes pages and public API routes. It is not the Cha
 Marketing homepage. Product cards for Data Feeds, CCIP, Functions, VRF, and Automation. CTAs to the live sandboxes, the RWA hub, and the Agents page.
 
 ### /products/data-feeds
-Live Data Feeds sandbox. Query 1,400+ feeds across 13 mainnets (and testnets via the header toggle). Historical `round_id` support. Production snippets. Uses GET /v1/registry, /v1/query/{chain}/{feed}, /v1/compare/{feed}.
+Data Feeds sandbox. Switch between mainnet and testnet in the header. Query current or historical rounds (`round_id`) for supported feeds and review integration examples. Uses GET /v1/registry, /v1/query/{chain}/{feed}, /v1/compare/{feed}.
 
 ### /products/ccip
 CCIP explorer. Source/destination selectors, router addresses, RMN proxies, Solidity ccipSend snippets. Per-lane URLs at /products/ccip/{source}/{dest}. Uses GET /v1/ccip/registry and /v1/ccip/lane/{source}/{dest}.
 
 ### /products/functions, /products/vrf, /products/automation
-Preview / documentation pages. Disallowed in robots.txt until the sandboxes are live.
+Preview and documentation pages, allowed by robots.txt. The interactive sandboxes are not live.
 
 ### /feeds, /feeds/{chain}, /feeds/{chain}/{feed}
-Feed catalog and per-feed pages with proxy addresses, heartbeats and read-only integration examples. A catalog listing is not a live observation.
+The feed catalog lists active and deprecating entries by network. Feed pages show proxy addresses, update settings where known and read-only integration examples when available. A catalog listing is not a live observation.
 
 ### /security, /security/oracles, /security/methodology
-Browse registry coverage, lifecycle and feed types. The list does not poll providers. The methodology explains update expectations, time references and exact values. Observations depend on deployment configuration and supported product metadata. No monitoring, transaction execution or security verdicts.
+The oracle catalog includes all lifecycle states, including shut-down entries. The list does not poll providers. The methodology explains update expectations, time references and exact values. Observations depend on deployment configuration and supported product metadata. No monitoring, transaction execution or security verdicts.
 
 ### /rwa
 Real-world asset hub: on-chain equity/commodity/tokenized feeds plus the list of 24/7 Data Streams. Session badges are calculated by LinkNodes from the NYSE calendar, not an oracle value.

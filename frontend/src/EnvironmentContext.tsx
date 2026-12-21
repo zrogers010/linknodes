@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import { matchPath, useLocation, useSearchParams } from 'react-router-dom'
+import { matchPath, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { defaultLanePath, laneEnvironment } from './ccip'
 import { registryRevision } from './security/feedHealth'
 import type { Environment, ObservationSummary, Registry } from './types'
 
@@ -76,15 +77,20 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
 
   // Resolve synchronously before mounting detail, including old bare testnet links.
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const isCatalog = /^\/(feeds|security)(\/|$)/.test(pathname)
+  const isCcip = !!matchPath('/products/ccip/*', pathname)
+  const lane = matchPath('/products/ccip/:source/:dest', pathname)?.params
+  const laneEnv = lane?.source && lane.dest ? laneEnvironment(lane.source, lane.dest) : null
   const chain = matchPath('/feeds/:chain/*', pathname)?.params.chain
   const inferred = catalogs && chain && Object.hasOwn(catalogs.testnet.registry.networks, chain) &&
     !Object.hasOwn(catalogs.mainnet.registry.networks, chain) ? 'testnet' : 'mainnet'
-  const requested = isCatalog ? params.getAll('environment') : []
+  const requested = isCatalog || isCcip ? params.getAll('environment') : []
   const invalidEnvironment = requested.length > 1 || requested.some(env => env !== 'mainnet' && env !== 'testnet')
-  const environment = !isCatalog ? preferred : requested[0] === 'testnet' || requested[0] === 'mainnet'
-    ? requested[0] : inferred
+    || (!!laneEnv && requested.length === 1 && requested[0] !== laneEnv)
+  const environment = requested[0] === 'testnet' || requested[0] === 'mainnet'
+    ? requested[0] : laneEnv ?? (isCatalog ? inferred : preferred)
   const registry = catalogs?.[environment].registry ?? null
   const revision = catalogs?.[environment].revision ?? null
 
@@ -93,6 +99,11 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
   }, [environment, registry, invalidEnvironment])
 
   function setEnvironment(env: Environment) {
+    if (isCcip) {
+      // Resolving a conflicting query in favor of the URL keeps the named lane.
+      navigate(env === laneEnv ? pathname : defaultLanePath(env))
+      return
+    }
     if (!isCatalog) return setPreferred(env)
     const next = new URLSearchParams(params)
     next.set('environment', env)

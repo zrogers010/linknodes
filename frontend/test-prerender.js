@@ -1,0 +1,71 @@
+// Run with `node test-prerender.js` after the frontend build. No server or RPC needed.
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { isFeedVisible } from './prerender.js'
+
+const dist = fileURLToPath(new URL('./dist/', import.meta.url))
+const read = file => readFileSync(join(dist, file), 'utf8')
+const origin = 'https://www.linknodes.io'
+const overclaim = /\bproduction[- ]ready\b|\bproduction (?:code|snippets)\b|\d\+? live (?:Chainlink )?(?:Data|price) Feeds\b/i
+
+function page(route, expectBody = true) {
+  // Catalog filenames are decoded on disk; canonical and social URLs stay encoded.
+  const html = read(join(decodeURIComponent(route), 'index.html'))
+  assert.ok(html.includes(`rel="canonical" href="${origin}${route}"`), `Canonical: ${route}`)
+  assert.ok(html.includes(`property="og:url" content="${origin}${route}"`), `Open Graph URL: ${route}`)
+  assert.doesNotMatch(html, overclaim, route)
+  if (expectBody) assert.match(html, /<div id="root"><div data-prerender="true"[^>]*>\s*<h1\b/, route)
+  return html
+}
+
+const home = page('/')
+const catalog = page('/feeds')
+for (const route of ['/security', '/security/oracles', '/security/methodology']) page(route)
+for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainlink-247']) page(route, false)
+assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
+
+let checked = 0
+for (const file of ['registry.json', 'registry_testnet.json']) {
+  const { networks } = JSON.parse(read(`data/${file}`))
+  let total = 0
+  let visible = 0
+  for (const [chain, network] of Object.entries(networks)) {
+    const entries = Object.entries(network.feeds)
+    let listed = 0
+    const path = `/feeds/${encodeURIComponent(chain)}`
+
+    for (const [slug, feed] of entries) {
+      const route = `${path}/${encodeURIComponent(slug)}`
+      if (!isFeedVisible(feed)) {
+        assert.ok(!existsSync(join(dist, decodeURIComponent(route), 'index.html')), `Hidden feed: ${route}`)
+        continue
+      }
+      const html = page(route)
+      assert.doesNotMatch(html, /live Chainlink [^<]*price feed|\b(?:null|undefined)(?: seconds|%|<)/i, route)
+      const heartbeat = feed.heartbeat > 0 ? `${feed.heartbeat} seconds` : 'Unknown'
+      assert.equal(html.match(/>Heartbeat<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], heartbeat, `Heartbeat: ${route}`)
+      const data = JSON.parse(html.match(/<script id="jsonld-seo"[^>]*>(.*?)<\/script>/s)?.[1] ?? 'null')
+      assert.equal(data?.['@type'], 'DataFeed', route)
+      assert.equal(data.url, origin + route, route)
+      assert.equal(data.identifier, feed.address, route)
+      listed++
+    }
+    assert.ok(page(path).includes(`${listed} of ${entries.length} catalog entries`), `Coverage: ${path}`)
+    total += entries.length
+    visible += listed
+  }
+  checked += visible
+  if (file === 'registry.json') {
+    const coverage = `${visible.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} catalog entries`
+    assert.ok(home.includes(coverage) && catalog.includes(coverage), `Mainnet coverage: ${coverage}`)
+  }
+}
+assert.ok(checked > 0, 'No visible feed pages checked')
+
+const full = read('llms-full.txt')
+assert.doesNotMatch(full, overclaim)
+assert.doesNotMatch(full, /disallowed in robots\.txt/i)
+assert.doesNotMatch(read('llms.txt'), overclaim)
+console.log(`Prerender checks passed for ${checked} feeds, catalog, security, product and discovery pages.`)

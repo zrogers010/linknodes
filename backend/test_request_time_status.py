@@ -8,6 +8,7 @@ Verifies that:
 4. Cache works correctly within same boundary side
 """
 
+import asyncio
 import json
 import sys
 from datetime import datetime, timezone
@@ -18,12 +19,14 @@ from unittest.mock import patch, MagicMock, AsyncMock
 sys.path.insert(0, str(Path(__file__).parent))
 
 from fastapi.testclient import TestClient
-from main import app, set_test_clock, _response_cache
+from main import app, get_registry, set_test_clock, _response_cache, _resolve
+import mcp_server
 
 
 @pytest.fixture(autouse=False)
-def clear_cache():
-    """Fixture to clear response cache before and after test."""
+def clear_cache(monkeypatch):
+    """Keep mocked responses and contract metadata local to each test."""
+    monkeypatch.setattr("main._static_meta_cache", {})
     _response_cache.clear()
     yield
     _response_cache.clear()
@@ -98,6 +101,73 @@ def mock_rpc():
         mock_contract.functions.version.return_value.call = mock_version
         
         yield mock_web3
+
+
+@pytest.mark.parametrize("env,network,key", [
+    ("mainnet", "arbitrum", "sfrxETH-frxETH"),
+    ("mainnet", "base", "sfrxETH-frxETH"),
+    ("mainnet", "base", "yUSD-USD"),
+    ("mainnet", "optimism", "yUSD-USD"),
+    ("mainnet", "polygon", "AAPL-usd"),
+    ("testnet", "optimism-sepolia", "XMR-usd"),
+    ("testnet", "avalanche-fuji", "USDT-USD"),
+])
+def test_query_mixed_case_registry_keys(clear_cache, mock_rpc, env, network, key):
+    client = TestClient(app)
+    expected = get_registry(env)["networks"][network]["feeds"][key]["address"]
+    for spelling, cache in [(key, "miss"), (key.lower(), "hit"), (key.swapcase(), "hit")]:
+        response = client.get(f"/v1/query/{network}/{spelling}?environment={env}")
+        assert response.status_code == 200
+        meta = response.json()["meta"]
+        assert meta["contract_address"] == expected
+        assert meta["cache"] == cache
+        assert "resolved_to" not in meta
+
+
+def test_compare_and_mcp_mixed_case(clear_cache, mock_rpc):
+    client = TestClient(app)
+    comparison = client.get("/v1/compare/YuSd-uSd").json()
+    mcp_comparison = json.loads(asyncio.run(mcp_server.compare_feed("yUSD-USD")))
+    for result in (comparison, mcp_comparison):
+        assert result["feed"] == "yusd-usd"
+        assert {"base", "optimism", "bnb"} <= {r["network"] for r in result["results"] if r["success"]}
+
+    # Omitting the environment still finds a testnet-only network.
+    lookup = json.loads(asyncio.run(mcp_server.lookup_feed("optimism-sepolia", "XMR-usd")))
+    expected = get_registry("testnet")["networks"]["optimism-sepolia"]["feeds"]["XMR-usd"]
+    assert lookup["meta"]["contract_address"] == expected["address"]
+
+
+def test_mixed_case_alias_priority_and_shutdown(clear_cache, mock_registry_with_mismatched_status, mock_rpc):
+    client = TestClient(app)
+    feeds = mock_registry_with_mismatched_status["networks"]["ethereum"]["feeds"]
+    sample = feeds.pop("future-shutdown-feed")
+    for key in ("XYZ-shared-svr-2", "XYZ-shared-svr", "XYZ-svr"):
+        feeds[key] = dict(sample, path=key, shutdown_date=None)
+    assert client.get("/v1/compare/xyz").status_code == 404  # no alias expansion
+    for key in ("XYZ-svr", "XYZ-shared-svr", "XYZ-shared-svr-2"):
+        assert _resolve("ethereum", "xyz")[2] == key
+        feeds[key]["shutdown_date"] = "2000-01-01"
+
+    feeds["XYZ"] = dict(sample, path="XYZ", shutdown_date=None)
+    del feeds["XYZ-svr"]
+    assert _resolve("ethereum", "xyz-svr")[2] == "XYZ"
+    feeds["XYZ-svr"] = dict(sample, path="XYZ-svr", shutdown_date=None)
+    assert client.get("/v1/query/ethereum/xyz").status_code == 200
+    feeds["XYZ"]["shutdown_date"] = "2000-01-01"
+    assert client.get("/v1/query/ethereum/XYZ").status_code == 404
+    assert client.get("/v1/compare/xyz").status_code == 404
+
+
+def test_case_collision_fails_before_rpc(clear_cache, mock_registry_with_mismatched_status, mock_rpc):
+    client = TestClient(app)
+    feeds = mock_registry_with_mismatched_status["networks"]["ethereum"]["feeds"]
+    sample = feeds.pop("future-shutdown-feed")
+    for key, digit in [("xyz-svr", "1"), ("XYZ-svr", "2")]:
+        feeds[key] = dict(sample, path=key, address="0x" + digit * 40, shutdown_date=None)
+    for path in ("query/ethereum/xyz-svr", "query/ethereum/xyz", "compare/Xyz-svr"):
+        assert client.get(f"/v1/{path}").status_code == 409
+    mock_rpc.eth.contract.assert_not_called()
 
 
 def test_registry_recomputes_status_with_fixture(clear_cache, mock_registry_with_mismatched_status):

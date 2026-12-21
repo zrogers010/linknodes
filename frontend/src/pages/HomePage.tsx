@@ -7,19 +7,19 @@ const PRODUCTS = [
     id: 'data-feeds',
     name: 'Data Feeds',
     icon: ChartBarIcon,
-    tagline: 'Price oracle sandbox',
-    description: 'Query 1,400+ live price feeds across 13 mainnets. Browse crypto, forex, equities, commodities, and economic data with historical rounds and aggregation details.',
+    tagline: 'Oracle sandbox',
+    description: 'Browse crypto, forex, equities, commodities, and economic data. Query current and historical rounds for supported feeds.',
     status: 'live',
-    features: ['1,400+ feeds', '13 mainnets', 'Historical data', 'Live queries'],
+    features: ['Proxy addresses', 'Update settings', 'Historical data', 'Live queries'],
   },
   {
     id: 'ccip',
     name: 'CCIP',
     icon: NetworkIcon,
     tagline: 'Cross-chain messaging',
-    description: 'Explore CCIP lanes across 9 mainnets. View router addresses, chain selectors, RMN proxies, and copy Solidity integration snippets for message and token transfers.',
+    description: 'Explore CCIP lanes, view router addresses, chain selectors and RMN proxies, and copy Solidity examples for message and token transfers.',
     status: 'live',
-    features: ['Router addresses', 'Chain selectors', 'Code snippets', '9 mainnets'],
+    features: ['Router addresses', 'Chain selectors', 'Code snippets', 'RMN proxies'],
   },
   {
     id: 'functions',
@@ -60,7 +60,7 @@ export function HomePage() {
     <main className="min-h-0 flex-1 overflow-y-auto">
       <SEO 
         title="Chainlink Developer Toolkit — LinkNodes"
-        description="Query 1,400+ live Chainlink Data Feeds and explore CCIP lane configuration across 13 mainnets. Free developer toolkit, no wallet required."
+        description="Browse Chainlink Data Feeds, query rounds and explore CCIP lane configuration. Free developer toolkit, no wallet required."
         path="/"
         jsonLd={{
           '@context': 'https://schema.org',
@@ -155,7 +155,7 @@ export function HomePage() {
           <div className="mb-8">
             <h2 className="mb-2 text-xl font-bold text-white">Available Tools</h2>
             <p className="max-w-2xl text-sm text-slate-400">
-              Data Feeds sandbox with 1,400+ feeds across 13 mainnets. CCIP lane explorer with router addresses and Solidity snippets. Additional services in development.
+              Query Data Feeds on mainnets and testnets. Explore CCIP lanes with router addresses and Solidity examples. Additional services in development.
             </p>
           </div>
           
@@ -223,7 +223,7 @@ export function HomePage() {
             <div className="bg-ink-900 p-5">
               <h3 className="mb-2 text-sm font-bold text-white">How it works</h3>
               <p className="text-xs leading-relaxed text-slate-400">
-                All queries run against live mainnet contracts using free public RPC endpoints. No authentication, no wallet signatures, no testnet faucets. Select a feed or CCIP lane, view current data and router addresses, then copy the Solidity or JavaScript snippet for your project.
+                Browse catalog entries and CCIP router addresses without making on-chain requests. Select a supported feed to query a round over RPC. No authentication, wallet signatures or testnet tokens required.
               </p>
             </div>
           </div>
@@ -237,7 +237,7 @@ export function HomePage() {
             <div>
               <h2 className="mb-1 text-lg font-bold text-white">Start with Data Feeds</h2>
               <p className="text-xs text-slate-400">
-                Query 1,400+ price feeds across Ethereum, Arbitrum, Optimism, Base, Polygon, BNB Chain, Avalanche, and 6 other mainnets.
+                Browse feeds on Ethereum, Arbitrum, Optimism, Base, Polygon, BNB Chain, Avalanche, and other networks.
               </p>
             </div>
             <Link
