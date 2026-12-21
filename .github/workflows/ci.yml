@@ -73,6 +73,11 @@ jobs:
           node --experimental-strip-types test-market-hours.js
           node --experimental-strip-types test-feed-health.js
 
+      - name: Test emitted integration examples
+        run: |
+          cd frontend
+          node --experimental-strip-types test-snippets.js
+
       - name: Test LinkNodes MCP client helpers
         run: |
           cd packages/linknodes-mcp
@@ -126,7 +131,7 @@ jobs:
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: nightly
+          version: v1.3.1
       
       - name: Verify forge installation
         run: |
@@ -136,7 +141,7 @@ jobs:
       - name: Install Solidity dependencies
         run: |
           cd backend
-          npm install --no-save --legacy-peer-deps @chainlink/contracts@1.2.0 @chainlink/contracts-ccip@2.0.0 @openzeppelin/contracts
+          npm install --no-save --ignore-scripts --legacy-peer-deps @chainlink/contracts@1.2.0 @chainlink/contracts-ccip@2.0.0 @openzeppelin/contracts@5.4.0
       
       - name: Compile Solidity snippets with forge
         run: |

@@ -22,7 +22,7 @@ export function SnippetColumn({ registry, state }: { registry: Registry; state: 
           Integration Snippets
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-          Production-ready code for your exact selection. Updates live as you change the route.
+          Read-only examples for learning. Verify the proxy, units and update policy before use.
         </p>
       </div>
 

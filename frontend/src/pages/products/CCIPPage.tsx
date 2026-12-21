@@ -292,7 +292,7 @@ console.log("Message sent successfully!");`
       <>
         <SEO 
           title="CCIP — Cross-Chain Interoperability Protocol"
-          description="Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies, and production-ready Solidity snippets for cross-chain messaging."
+          description="Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies and Solidity examples for cross-chain messaging."
           path="/products/ccip"
         />
         <ProductLayout
@@ -317,8 +317,8 @@ console.log("Message sent successfully!");`
     ? `CCIP Lane: ${laneData.source.label} → ${laneData.destination.label}`
     : "CCIP — Cross-Chain Interoperability Protocol"
   const seoDescription = laneData
-    ? `CCIP lane from ${laneData.source.label} to ${laneData.destination.label}. Router: ${laneData.source.router}, Chain Selector: ${laneData.destination.chain_selector}. Get production-ready Solidity snippets.`
-    : "Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies, and production-ready Solidity snippets for cross-chain messaging."
+    ? `CCIP lane from ${laneData.source.label} to ${laneData.destination.label}. Router: ${laneData.source.router}, Chain Selector: ${laneData.destination.chain_selector}. Review Solidity examples.`
+    : "Explore CCIP lanes across 9 mainnets. Get router addresses, chain selectors, RMN proxies and Solidity examples for cross-chain messaging."
   const seoPath = source && dest ? `/products/ccip/${source}/${dest}` : "/products/ccip"
 
   return (

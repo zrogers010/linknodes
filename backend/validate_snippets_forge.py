@@ -1,9 +1,10 @@
 """
 Snippet Validation Script (Forge-based)
 ========================================
-Compiles code snippets using Forge (from Foundry toolchain).
+Compiles emitted Data Feed fixtures and separate static CCIP/VRF samples.
 
-Requires: 
+Requires:
+- Node 22 with --experimental-strip-types for the frontend generator
 - forge (from foundry)
 - node_modules with @chainlink/contracts + @chainlink/contracts-ccip + @openzeppelin/contracts
 - Install with: npm install --no-save --legacy-peer-deps <packages>
@@ -17,6 +18,23 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+def emitted_feed_examples() -> dict[str, str]:
+    """Generate the fixed offline cases through the same function as the UI."""
+    frontend = Path(__file__).resolve().parents[1] / "frontend"
+    result = subprocess.run(
+        ["node", "--experimental-strip-types", "snippet-fixtures.js", "--emit-solidity"],
+        cwd=frontend, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        text=True, check=True, timeout=15,
+    )
+    examples = json.loads(result.stdout)
+    if not isinstance(examples, dict) or examples.keys() != {"l1", "l2", "testnet", "session", "unknown"}:
+        raise ValueError("Missing or unexpected emitted Data Feed fixtures")
+    for name, code in examples.items():
+        if not isinstance(code, str) or "contract FeedReader {" not in code:
+            raise ValueError(f"No Solidity reader emitted for {name}")
+    return examples
 
 
 def check_forge() -> tuple[bool, str]:
@@ -58,6 +76,7 @@ def compile_with_forge(code: str, name: str) -> tuple[bool, str]:
         # Create foundry.toml with absolute path to node_modules
         foundry_toml = tmppath / "foundry.toml"
         foundry_toml.write_text(f"""[profile.default]
+solc_version = "0.8.26"
 src = "src"
 out = "out"
 libs = ["{backend_node_modules}"]
@@ -86,11 +105,7 @@ remappings = [
             
             if result.returncode != 0:
                 stderr = result.stderr or result.stdout
-                # Check for warnings vs errors
-                if 'Error' in stderr or 'error' in stderr.lower():
-                    return False, f"Compilation failed:\n{stderr[:800]}"
-                # Just warnings
-                return True, "OK (with warnings)"
+                return False, f"Compilation failed (exit {result.returncode}):\n{stderr[:800]}"
             
             return True, "OK"
         
@@ -118,7 +133,7 @@ def main():
     node_modules = Path('node_modules')
     if not node_modules.exists():
         print("\n⚠️  node_modules not found. Run:")
-        print("  npm install --no-save @chainlink/contracts@1.2.0 @openzeppelin/contracts@5.0.0")
+        print("  npm install --no-save --ignore-scripts --legacy-peer-deps @chainlink/contracts@1.2.0 @chainlink/contracts-ccip@2.0.0 @openzeppelin/contracts@5.4.0")
         sys.exit(1)
     
     print("\n" + "=" * 60)
@@ -127,118 +142,11 @@ def main():
     
     results = []
     
-    # 1. Data Feeds - L1 (Ethereum)
-    print("\n📊 Data Feeds (Ethereum, no sequencer check)")
-    feeds_l1 = """// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
-
-contract PriceConsumer {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419);
-    
-    function latestPrice() external view returns (int256 price, uint8 decimals) {
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-        uint256 HEARTBEAT = 3600;
-        require(block.timestamp - updatedAt <= HEARTBEAT + 900, "Stale price");
-        return (answer, FEED.decimals());
-    }
-}"""
-    
-    valid, msg = compile_with_forge(feeds_l1, "Data Feeds L1")
-    results.append(valid)
-    print(f"  {'✓' if valid else '✗'} {msg}")
-    
-    # 2. Data Feeds - L2 (Arbitrum, with sequencer)
-    print("\n📊 Data Feeds (Arbitrum, with sequencer check)")
-    feeds_l2 = """// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
-
-contract PriceConsumerL2 {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612);
-    AggregatorV3Interface internal constant SEQUENCER_FEED =
-        AggregatorV3Interface(0xFdB631F5EE196F0ed6FAa767959853A9F217697D);
-    uint256 private constant GRACE_PERIOD_TIME = 3600;
-
-    function _checkSequencer() internal view {
-        (, int256 answer, uint256 startedAt,,) = SEQUENCER_FEED.latestRoundData();
-        require(answer == 0, "Sequencer down");
-        require(block.timestamp - startedAt > GRACE_PERIOD_TIME, "Grace period not over");
-    }
-    
-    function latestPrice() external view returns (int256 price, uint8 decimals) {
-        _checkSequencer();
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-        uint256 HEARTBEAT = 3600;
-        require(block.timestamp - updatedAt <= HEARTBEAT + 900, "Stale price");
-        return (answer, FEED.decimals());
-    }
-}"""
-    
-    valid, msg = compile_with_forge(feeds_l2, "Data Feeds L2")
-    results.append(valid)
-    print(f"  {'✓' if valid else '✗'} {msg}")
-
-    # 2b. 24/5 / NYSE-hours consumer (per-feed heartbeat, restricted mode, jump bounds)
-    print("\n📊 Data Feeds (24/5 equities consumer)")
-    feeds_equities = """// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
-
-/// Docs:
-///   https://docs.chain.link/data-streams/market-hours
-///   https://docs.chain.link/data-streams/rwa-streams/24-5-us-equities-user-guide
-/// marketStatus: 0 Unknown, 1 Pre, 2 Regular, 3 Post, 4 Overnight, 5 Closed
-contract EquitiesHoursConsumer {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(0x8d0CC5f38f9E802475f2CFf4F9fc7000C2E1557c);
-    uint256 public constant HEARTBEAT = 86400;
-    uint256 public constant STALE_BUFFER = 900;
-    uint256 public constant MAX_JUMP_BPS = 2_000;
-    int256 public lastGoodPrice;
-
-    event PriceAccepted(int256 price, uint256 updatedAt, bool restricted);
-
-    function readPrice(bool marketClosed)
-        external
-        returns (int256 price, uint8 decimals, bool restricted)
-    {
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-        if (lastGoodPrice > 0) {
-            uint256 basis = uint256(lastGoodPrice);
-            uint256 latest = uint256(answer);
-            uint256 diff = latest > basis ? latest - basis : basis - latest;
-            require(diff * 10_000 <= basis * MAX_JUMP_BPS, "Implausible jump");
-        }
-        if (marketClosed) {
-            lastGoodPrice = answer;
-            emit PriceAccepted(answer, updatedAt, true);
-            return (answer, FEED.decimals(), true);
-        }
-        require(block.timestamp - updatedAt <= HEARTBEAT + STALE_BUFFER, "Stale price");
-        lastGoodPrice = answer;
-        emit PriceAccepted(answer, updatedAt, false);
-        return (answer, FEED.decimals(), false);
-    }
-}"""
-
-    valid, msg = compile_with_forge(feeds_equities, "Equities 24/5")
-    results.append(valid)
-    print(f"  {'✓' if valid else '✗'} {msg}")
+    for name, code in emitted_feed_examples().items():
+        print(f"\n📊 Data Feeds (emitted: {name})")
+        valid, msg = compile_with_forge(code, name)
+        results.append(valid)
+        print(f"  {'✓' if valid else '✗'} {msg}")
     
     # 3. CCIP Sender (Ethereum -> Arbitrum)
     print("\n🌉 CCIP Sender (Ethereum -> Arbitrum)")
@@ -290,8 +198,6 @@ contract CCIPSender is Ownable {
     print(f"  {'✓' if valid else '✗'} {msg}")
     
     # 4. CCIP Receiver
-    # This snippet is extracted from frontend/src/pages/products/CCIPPage.tsx
-    # to ensure CI tests what users actually see
     print("\n🌉 CCIP Receiver")
     ccip_receiver = """// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
@@ -372,11 +278,10 @@ contract RandomNumberConsumer is VRFConsumerBaseV2Plus {
     
     if passed < total:
         print("\n❌ COMPILATION FAILED")
-        print("All code snippets shown to users MUST compile successfully.")
         print("Fix the failing snippets before merging.")
         sys.exit(1)
     
-    print("\n✅ All snippets are production-ready and compile-tested!")
+    print("\n✅ Selected samples compiled. No runtime behavior or deployment verified.")
     sys.exit(0)
 
 
