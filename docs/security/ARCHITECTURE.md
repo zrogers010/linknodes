@@ -27,10 +27,10 @@ The frontend build generates sitemap and images, runs `tsc -b`, bundles and prer
 
 ## Integration guidance that needs context
 
-- `frontend/src/snippets.ts` already provides price examples with sign, timestamp, freshness and scale assumptions. L2 selection relies on labels and an Arbitrum mainnet uptime example with a sample 3,600 s grace period. This is not a network directory. Session examples depend on a separate calendar decision. Do not transplant addresses, grace periods, a positive-only domain or an 18-decimal target to every product.
-- JavaScript uses `formatUnits` in the sandbox; detail has independent Solidity/JS templates including `Number(answer)`. Python uses floating-point display and a previous-round example; round IDs need not be contiguous across phases. cURL includes an eight-decimal assumption. Preserve integer strings, show units and avoid presenting examples as production guarantees.
+- The sandbox and feed detail pages share `frontend/src/snippets.ts`. Supported positive-price examples require an application-specific age limit. Session calendars and L2 sequencer recovery checks remain the integrator’s responsibility.
+- JavaScript and Python format the raw integer using the proxy’s decimals without converting the answer to floating point. The cURL example returns raw RPC results and leaves validation to the caller.
 - `backend/market_hours.py` and `frontend/src/marketHours.ts` estimate sessions and use heartbeat + 900 s, substituting 3,600 s for a missing heartbeat. `Terminal` also has a legacy 1.2× fallback. Detail and sandbox guidance should disclose policy, not silently turn display defaults into authoritative configuration.
-- `backend/validate_snippets_forge.py` compiles separately maintained samples. The [CI workflow](../../.github/workflows/ci.yml) uses nightly Foundry, Chainlink contracts 1.2.0 and CCIP 2.0.0; an unpinned dependency or example compilation is not deployed-version evidence. Test the actual emitted templates with reviewed pinned dependencies before changing claims.
+- `backend/validate_snippets_forge.py` compiles emitted Data Feed examples and separate CCIP and VRF samples with Solidity 0.8.26. The [CI workflow](../../.github/workflows/ci.yml) pins Foundry 1.3.1, Chainlink contracts 1.2.0, CCIP 2.0.0 and OpenZeppelin contracts 5.4.0. Compilation does not verify runtime behavior or deployed versions.
 
 ## Proposed M1: keep the existing deployment boundary
 

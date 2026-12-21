@@ -86,14 +86,12 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
               {chain ? `${networkData?.label} Data Feeds` : 'Chainlink Data Feeds'}
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              {chain
-                ? `${networkData?.feed_count} catalog entries on ${networkData?.label}`
-                : `${feeds.length} catalog entries across ${Object.keys(registry.networks).length} networks`}
-              {' · '}Includes inactive feeds. Categories describe pricing risk, not observations.
+              Showing {filteredFeeds.length} of {feeds.length} catalog entries · Active and deprecating feeds only.
+              Categories describe pricing risk, not observations.
             </p>
             <Link className="mt-2 inline-block text-sm text-accent-300 hover:underline"
               to={{ pathname: '/security/oracles', search: new URLSearchParams({ environment, ...(chain && { network: chain }) }).toString() }}>
-              Filter by lifecycle and observation →
+              View all lifecycle states in the oracle catalog →
             </Link>
           </div>
 
@@ -120,7 +118,7 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
                   className="rounded-xl border border-ink-700 bg-ink-900 p-4 transition-colors hover:border-accent-500/50 hover:bg-ink-800"
                 >
                   <div className="mb-1 font-medium text-white">{network.label}</div>
-                  <div className="text-sm text-slate-400">{network.feed_count} feeds</div>
+                  <div className="text-sm text-slate-400">{network.feed_count} total catalog entries</div>
                 </Link>
               ))}
             </div>

@@ -19,7 +19,7 @@ List all applicable, completed, skipped and indeterminate checks with reasons. A
 
 ### ORACLE_METADATA_MATCH v1 — registry first
 
-Given an explicit environment, chain ID, network, feed path, proxy and snapshot, require one exact, visible record. Verify chain mapping, record path and address, not the pair label. A match yields `exact_registry_match` with category, variant, lifecycle and snapshot. A deprecating record retains its warning. A past shutdown returns `inactive`, not an alternate. Invalid dates, missing context, differing snapshots, ambiguous aliases and identity conflicts have distinct reasons. Do not issue a read for an unresolved target.
+Given an explicit environment, chain ID, network, feed path, proxy and snapshot, require one exact, visible record. Verify chain mapping, record path and address, not the pair label. A match yields `exact_registry_match` with category, optional `base_path`, lifecycle and snapshot. A deprecating record retains its warning. A past shutdown returns `inactive`, not an alternate. Invalid dates, missing context, differing snapshots, ambiguous aliases and identity conflicts have distinct reasons. Do not issue a read for an unresolved target.
 
 Runtime chain and interface confirmation are separate coverage items, **not evaluated** by the registry-only stage. A future mismatch must stop interpretation. Test identical symbols across chains, opposite environments, duplicate records, base/SVR siblings, mismatched proxy, missing interface evidence and UTC date boundaries. Reference: [proxy API](https://docs.chain.link/data-feeds/api-reference).
 

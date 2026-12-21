@@ -174,14 +174,6 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
             </a>. It may resolve a different variant; verify the returned proxy.
           </p>
         )}
-        {!healthEnabled && (
-          <section className={panel}>
-            <h2 className="mb-2 font-bold text-white">Health &amp; integration checks</h2>
-            <p>Not observed. Health reports are disabled here. A standard lookup can resolve a different variant or environment. Confirm the chain, proxy and units, then set your own update limit and fallback behavior.{' '}
-              <Link className={link} to={catalogLink('/security/methodology', environment)}>Methodology →</Link>
-            </p>
-          </section>
-        )}
         {url && (
           <section className={panel}>
             <h2 className="mb-2 text-xs text-slate-400">{healthEnabled ? 'Exact health request' : 'Standard lookup'} · GET</h2>
@@ -189,6 +181,12 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
               <code className="min-w-0 flex-1 break-all text-xs">{url}</code>
               <CopyButton text={url} className={copy} />
             </div>
+            {!healthEnabled && (
+              <p className="mt-3 text-slate-400">
+                A standard lookup can return a different feed or network. Verify the chain, proxy and units, then set your own age limit and fallback.{' '}
+                <Link className={link} to={catalogLink('/security/methodology', environment)}>Methodology →</Link>
+              </p>
+            )}
           </section>
         )}
         {canShowExamples && <Examples registry={registry} state={{ network: chain, feed: slug }} />}

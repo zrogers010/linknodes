@@ -93,8 +93,8 @@ export function MethodologyPage() {
           <p className="mt-2">Verify assumptions independently. A heartbeat is not a delivery guarantee or a recommended limit for your application.</p>
         </section>
         <section>
-          <h2>Corrections</h2>
-          <p>Compare the <Link to={catalogLink('/security/oracles', environment)}>oracle catalog</Link> with the source and explorer. <a href="https://github.com/zrogers010/linknodes/issues/new">Report a discrepancy</a> with the public feed path, network, revision and UTC time. Never include private code, keys or RPC URLs.</p>
+          <h2>Checking discrepancies</h2>
+          <p>Compare the network, feed path and proxy in the <Link to={catalogLink('/security/oracles', environment)}>oracle catalog</Link> with the Chainlink directory and block explorer. If they differ, record the catalog revision and UTC time. Never share private code, keys or RPC URLs.</p>
         </section>
       </article>
     </PageLayout>
