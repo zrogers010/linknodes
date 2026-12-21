@@ -193,7 +193,7 @@ export function RwaHubPage({ registry }: { registry: Registry }) {
     <PageLayout>
       <SEO
         title="RWA and Chainlink 24/7 feeds"
-        description="Live stock, commodity, and tokenized-asset Chainlink Data Feeds by chain, plus the 17 Arbitrum 24/7 Data Streams. Session badges are calculated by LinkNodes, not an oracle value."
+        description="Browse stock, commodity, and tokenized-asset Chainlink Data Feeds by chain, plus the Arbitrum 24/7 Data Streams catalog. Session badges are calculated by LinkNodes, not an oracle value."
         path="/rwa"
         ogImage="https://www.linknodes.io/og-rwa.png"
       />

@@ -236,10 +236,9 @@ const mainnetNetworks = Object.keys(feedsRegistry.networks);
 const testnetNetworks = Object.keys(feedsRegistryTestnet.networks);
 const totalMainnetNetworks = mainnetNetworks.length;
 
-const visibleMainnetFeeds = mainnetNetworks.reduce((total, chainId) => {
-  const network = feedsRegistry.networks[chainId];
-  return total + Object.values(network.feeds).filter(isFeedVisible).length;
-}, 0);
+const mainnetEntries = mainnetNetworks.flatMap(chainId => Object.values(feedsRegistry.networks[chainId].feeds));
+const visibleMainnetFeeds = mainnetEntries.filter(isFeedVisible).length;
+const mainnetCoverage = `${visibleMainnetFeeds.toLocaleString('en-US')} of ${mainnetEntries.length.toLocaleString('en-US')} catalog entries across ${totalMainnetNetworks} mainnets are active or deprecating`;
 
 const visibleTestnetFeeds = testnetNetworks.reduce((total, chainId) => {
   const network = feedsRegistryTestnet.networks[chainId];
@@ -254,20 +253,20 @@ console.log(`Stats: ${visibleMainnetFeeds} mainnet feeds (${totalVisibleFeeds} t
 // 0. Homepage with derived mainnet-only numbers
 const homepageBodyContent = `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
   <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Chainlink oracle sandbox and integration tools</h1>
-  <p style="margin-bottom: 16px;">Query ${visibleMainnetFeeds.toLocaleString()}+ live Data Feeds across ${totalMainnetNetworks} mainnets, explore CCIP router configuration for ${ccipMainnetNetworks} chains, and copy production-ready integration snippets. No wallet or testnet tokens required.</p>
+  <p style="margin-bottom: 16px;">Query Chainlink Data Feeds, explore CCIP router configuration, and copy integration examples. No wallet or testnet tokens required.</p>
   <h2 style="font-size: 20px; font-weight: 600; margin: 24px 0 12px; color: #fff;">Available Tools</h2>
   <ul style="margin: 0; padding-left: 24px;">
-    <li style="margin-bottom: 8px;"><strong>Data Feeds</strong> - Query ${visibleMainnetFeeds.toLocaleString()}+ live price feeds across ${totalMainnetNetworks} mainnets. Browse crypto, forex, equities, commodities, and economic data.</li>
+    <li style="margin-bottom: 8px;"><strong>Data Feeds</strong> - ${mainnetCoverage}. Browse crypto, forex, equities, commodities, and economic data.</li>
     <li style="margin-bottom: 8px;"><strong>CCIP</strong> - Explore CCIP lanes across ${ccipMainnetNetworks} mainnets. View router addresses, chain selectors, and copy Solidity integration snippets.</li>
-    <li style="margin-bottom: 8px;"><strong>Functions</strong> - Execute custom JavaScript on Chainlink DON. Fetch external APIs and connect off-chain data.</li>
-    <li style="margin-bottom: 8px;"><strong>VRF</strong> - Generate cryptographically provable random numbers on-chain.</li>
-    <li style="margin-bottom: 8px;"><strong>Automation</strong> - Trigger smart contract functions automatically based on time or custom conditions.</li>
+    <li style="margin-bottom: 8px;"><strong>Functions</strong> (preview) - Learn how to run custom JavaScript and fetch external data.</li>
+    <li style="margin-bottom: 8px;"><strong>VRF</strong> (preview) - Learn how to generate verifiable random numbers on-chain.</li>
+    <li style="margin-bottom: 8px;"><strong>Automation</strong> (preview) - Explore time-based and custom triggers for smart contracts.</li>
   </ul>
 </div>`;
 
 const homepageHtml = injectMetaTags(template, {
   title: 'LinkNodes.io — The Developer Toolkit for Chainlink',
-  description: `Query ${visibleMainnetFeeds.toLocaleString()}+ live Chainlink Data Feeds and explore CCIP lane configuration across ${totalMainnetNetworks} mainnets. Free developer toolkit, no wallet required.`,
+  description: `Browse Chainlink Data Feeds across ${totalMainnetNetworks} mainnets, query rounds and explore CCIP lane configuration. Free developer toolkit, no wallet required.`,
   canonical: `${SITE_URL}/`,
   jsonLd: {
     '@context': 'https://schema.org',
@@ -303,13 +302,13 @@ fileCount++;
 const productPages = [
   {
     path: 'products/data-feeds',
-    title: 'Data Feeds — Live Chainlink Price Oracles | LinkNodes.io',
+    title: 'Data Feeds — Chainlink Oracle Sandbox | LinkNodes.io',
     description: 'Query Chainlink Data Feeds by network. Inspect round values, contract addresses and example code in the free developer sandbox.'
   },
   {
     path: 'products/ccip',
     title: 'CCIP — Cross-Chain Interoperability Protocol | LinkNodes.io',
-    description: 'Explore Chainlink CCIP configuration across 49 supported lanes. Generate example code for cross-chain transfers with contract addresses and fee estimators.'
+    description: 'Explore Chainlink CCIP lanes, router addresses and chain selectors. View example code for cross-chain transfers.'
   },
   {
     path: 'products/vrf',
@@ -329,12 +328,12 @@ const productPages = [
   {
     path: 'rwa',
     title: 'RWA and Chainlink 24/7 feeds | LinkNodes.io',
-    description: 'Live stock, commodity, and tokenized-asset Chainlink Data Feeds by chain, plus the 17 Arbitrum 24/7 Data Streams. Session badges are calculated by LinkNodes, not an oracle value.'
+    description: 'Browse stock, commodity, and tokenized-asset Chainlink Data Feeds by chain, plus the Arbitrum 24/7 Data Streams catalog. Session badges are calculated by LinkNodes, not an oracle value.'
   },
   {
     path: 'chainlink-247',
     title: 'Chainlink 24/7 explained | LinkNodes.io',
-    description: 'What Chainlink 24/7 is, how Data Feeds differ from Data Streams, what is live today (17 Arbitrum streams and tGLD), what is not on-chain yet, and how access works.'
+    description: 'What Chainlink 24/7 is, how Data Feeds differ from Data Streams, which assets are available on-chain, and how access works.'
   },
   {
     path: 'agents',
@@ -381,11 +380,11 @@ for (const lane of ccipLanes) {
 
   const html = injectMetaTags(template, {
     title: `${sourceName} → ${destName} CCIP Lane | LinkNodes.io`,
-    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
+    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and example code for cross-chain messaging.`,
     canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`,
     bodyContent: prerenderBody({
       heading: `${sourceName} → ${destName} CCIP Lane`,
-      intro: `Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
+      intro: `Configure Chainlink CCIP transfers from ${escapeHtml(sourceName)} to ${escapeHtml(destName)}. Get router addresses, chain selectors, and example code for cross-chain messaging.`,
       facts: [
         [`Source Router (${sourceName})`, sourceRouter],
         [`Destination Router (${destName})`, destRouter],
@@ -424,32 +423,34 @@ for (const page of Object.values(securityPages)) {
 writeCatalogPage(
   catalogMetadata(),
   prerenderBody({
-    heading: `${visibleMainnetFeeds.toLocaleString()}+ Chainlink Data Feeds — All Networks`,
-    intro: `Browse all Chainlink Data Feeds across ${totalMainnetNetworks} mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.`,
+    heading: 'Chainlink Data Feeds — All Networks',
+    intro: `${mainnetCoverage}. These counts describe catalog coverage, not live observations. Browse proxy addresses, update settings and integration examples.`,
   }),
 );
 
 for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
   for (const [chainId, network] of Object.entries(registry.networks)) {
+    const entries = Object.entries(network.feeds);
+    const visible = entries.filter(([, feed]) => isFeedVisible(feed));
     writeCatalogPage(
       catalogMetadata(chainId, network.label),
       prerenderBody({
         heading: `${network.label} Data Feeds`,
-        intro: escapeHtml(`Browse ${network.feed_count} Chainlink price feeds on ${network.label}. Get proxy addresses, heartbeats, decimals, and copy-ready Solidity/JS code.`),
+        intro: escapeHtml(`Showing ${visible.length} of ${entries.length} catalog entries on ${network.label}. Browse active and deprecating Chainlink Data Feeds, proxy addresses, update settings and integration examples.`),
       }),
     );
-    for (const [slug, feed] of Object.entries(network.feeds)) {
-      if (!isFeedVisible(feed)) continue;
+    for (const [slug, feed] of visible) {
       writeCatalogPage(
         feedMetadata(chainId, slug, network.label, feed),
         prerenderBody({
           heading: `${feed.name} on ${network.label}`,
-          intro: escapeHtml(`Live Chainlink ${feed.name} price feed on ${network.label}.`),
+          intro: escapeHtml(`Chainlink Data Feed catalog entry for ${feed.name} on ${network.label}. These settings are not a live observation.`),
           facts: [
+            ['Product Type', feed.product_type || 'Unknown'],
             ['Proxy Address', feed.address],
-            ['Decimals', feed.decimals],
-            ['Heartbeat', `${feed.heartbeat} seconds`],
-            ['Deviation Threshold', `${feed.deviation_threshold_pct}%`],
+            ['Decimals', feed.decimals ?? 'Unknown'],
+            ['Heartbeat', feed.heartbeat > 0 ? `${feed.heartbeat} seconds` : 'Unknown'],
+            ['Deviation Threshold', feed.deviation_threshold_pct == null ? 'Unknown' : `${feed.deviation_threshold_pct}%`],
           ],
         }),
       );
@@ -481,12 +482,7 @@ fileCount++;
   console.log(`   - ${ccipLanes.length} CCIP lane pages`);
   console.log(`   - ${Object.keys(securityPages).length} security pages`);
   console.log(`   - ${Object.keys(feedsRegistry.networks).length + Object.keys(feedsRegistryTestnet.networks).length + 1} feed index pages`);
-  // Count filtered feeds (mainnet + testnet)
-  const mainnetFilteredCount = Object.values(feedsRegistry.networks).reduce((sum, n) => 
-    sum + Object.values(n.feeds).filter(isFeedVisible).length, 0);
-  const testnetFilteredCount = Object.values(feedsRegistryTestnet.networks).reduce((sum, n) => 
-    sum + Object.values(n.feeds).filter(isFeedVisible).length, 0);
-  console.log(`   - ${mainnetFilteredCount + testnetFilteredCount} individual feed pages`);
+  console.log(`   - ${totalVisibleFeeds} individual feed pages`);
   console.log(`   - 1 operators page`);
   console.log(`   - 1 404 page`);
 }
