@@ -425,6 +425,14 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
+def _feed_key(feeds: dict, feed_lower: str) -> str | None:
+    """REST and MCP normalize requests, so even a lowercase key must be unique."""
+    matches = [key for key in feeds if key.lower() == feed_lower]
+    if len(matches) > 1:
+        raise HTTPException(status_code=409, detail=f"Ambiguous feed '{feed_lower}'.")
+    return matches[0] if matches else None
+
+
 def _resolve(network: str, feed: str, environment: str = "mainnet") -> tuple[dict, dict, str | None]:
     """
     Resolve network and feed, returning (network_data, feed_data, resolved_name).
@@ -444,52 +452,31 @@ def _resolve(network: str, feed: str, environment: str = "mainnet") -> tuple[dic
     if not net:
         raise HTTPException(status_code=400, detail=f"Unknown network '{network}'.")
     
-    # Try exact match first (check if feed exists, even if shut down)
     feed_lower = feed.lower()
     all_feeds = net["feeds"]
-    
-    # If the requested feed exists but is shut down, return 404 immediately
-    # Do NOT fall back to SVR variants or base feeds
-    if feed_lower in all_feeds and not is_feed_visible(all_feeds[feed_lower]):
-        raise HTTPException(status_code=404, detail=f"Feed '{feed}' not found on {net['label']}.")
-    
-    # Filter visible feeds at request time
-    visible_feeds = filter_visible_feeds(all_feeds)
-    
-    feed_meta = visible_feeds.get(feed_lower)
-    resolved_name = None
-    
-    # If not found, try SVR (Smart Value Recapture) variants
-    # Prefer plain -svr, then -shared-svr, then -shared-svr-2
-    if not feed_meta:
-        for suffix in ['-svr', '-shared-svr', '-shared-svr-2']:
-            variant = f"{feed_lower}{suffix}"
-            if variant in visible_feeds:
-                feed_meta = visible_feeds[variant]
-                resolved_name = variant
-                break
-        
-        # If still not found, try removing -svr suffix (reverse direction)
-        if not feed_meta and feed_lower.endswith('-svr'):
-            base_name = feed_lower.replace('-svr', '').replace('-shared', '')
-            if base_name in visible_feeds:
-                feed_meta = visible_feeds[base_name]
-                resolved_name = base_name
-    
-    if not feed_meta:
-        # Provide helpful error with close matches from visible feeds
-        available_feeds = list(visible_feeds.keys())
-        close_matches = [f for f in available_feeds if feed_lower in f or f in feed_lower][:5]
-        
-        error_msg = f"Feed '{feed}' not found on {net['label']}."
-        if close_matches:
-            error_msg += f" Did you mean: {', '.join(close_matches)}?"
-        else:
-            error_msg += f" Available feeds: {len(available_feeds)} total. Try /v1/registry to see all feeds."
-        
-        raise HTTPException(status_code=404, detail=error_msg)
-    
-    return net, feed_meta, resolved_name
+    error_msg = f"Feed '{feed}' not found on {net['label']}."
+    key = _feed_key(all_feeds, feed_lower)
+    if key is not None:
+        # A shut-down direct match must not redirect to a variant.
+        if not is_feed_visible(all_feeds[key]):
+            raise HTTPException(status_code=404, detail=error_msg)
+        return net, all_feeds[key], None
+
+    variants = [feed_lower + suffix for suffix in ("-svr", "-shared-svr", "-shared-svr-2")]
+    if feed_lower.endswith("-svr"):
+        variants.append(feed_lower.replace("-svr", "").replace("-shared", ""))
+    for variant in variants:
+        key = _feed_key(all_feeds, variant)
+        if key is not None and is_feed_visible(all_feeds[key]):
+            return net, all_feeds[key], key
+
+    available_feeds = filter_visible_feeds(all_feeds)
+    close_matches = [f for f in available_feeds if feed_lower in f.lower() or f.lower() in feed_lower][:5]
+    if close_matches:
+        error_msg += f" Did you mean: {', '.join(close_matches)}?"
+    else:
+        error_msg += f" Available feeds: {len(available_feeds)} total. Try /v1/registry to see all feeds."
+    raise HTTPException(status_code=404, detail=error_msg)
 
 
 def _feed_contract(w3: AsyncWeb3, address: str):
@@ -508,7 +495,7 @@ async def _read_feed(network: str, feed: str, round_id: int | None, environment:
     """Core read path: micro-cache, then concurrent eth_calls with RPC failover.
     
     Note: _resolve() must be called BEFORE the cache lookup. It filters out shut-down
-    feeds via filter_visible_feeds(), ensuring they 404 immediately at request time
+    feeds via is_feed_visible(), ensuring they 404 immediately at request time
     rather than being served from cache.
     """
     # Resolve feed first - this 404s shut-down feeds before cache lookup
@@ -697,11 +684,12 @@ async def compare_feed(
     feed = feed.lower()
     registry = get_registry(env)
     
-    # Only include networks where the feed is visible
-    networks = [
-        key for key, net in registry["networks"].items()
-        if feed in filter_visible_feeds(net["feeds"])
-    ]
+    # Compare only direct, visible matches; query-only SVR aliases do not qualify.
+    networks = []
+    for network, net in registry["networks"].items():
+        key = _feed_key(net["feeds"], feed)
+        if key is not None and is_feed_visible(net["feeds"][key]):
+            networks.append(network)
     
     if not networks:
         raise HTTPException(status_code=404, detail=f"No chain publishes a '{feed}' feed.")
