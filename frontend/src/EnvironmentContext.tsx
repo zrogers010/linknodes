@@ -1,12 +1,26 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useCallback, useContext, useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
-import type { Registry } from './types'
+import { matchPath, useLocation, useSearchParams } from 'react-router-dom'
+import { registryRevision } from './security/feedHealth'
+import type { Environment, ObservationSummary, Registry } from './types'
+
+const healthEnabled = import.meta.env.VITE_FEED_HEALTH === '1'
+
+interface Catalog {
+  registry: Registry
+  revision: string | null
+}
 
 interface EnvironmentContextType {
-  environment: 'mainnet' | 'testnet'
-  setEnvironment: (env: 'mainnet' | 'testnet') => void
+  environment: Environment
+  setEnvironment: (env: Environment) => void
+  invalidEnvironment: boolean
   registry: Registry | null
   registryError: string | null
+  healthEnabled: boolean
+  revision: string | null
+  observations: ReadonlyMap<string, ObservationSummary>
+  recordObservation: (key: string, summary: ObservationSummary | null) => void
 }
 
 const EnvironmentContext = createContext<EnvironmentContextType | null>(null)
@@ -19,37 +33,79 @@ export function useEnvironment() {
   return context
 }
 
-async function loadRegistry(url: string): Promise<Registry> {
-  const response = await fetch(url)
+async function loadRegistry(environment: Environment, signal: AbortSignal): Promise<Catalog> {
+  const url = environment === 'mainnet' ? '/data/registry.json' : '/data/registry_testnet.json'
+  const response = await fetch(url, { signal, cache: healthEnabled ? 'no-cache' : 'default' })
   if (!response.ok) {
     throw new Error(`${url} failed: HTTP ${response.status}`)
   }
-  return response.json()
+  const bytes = await response.arrayBuffer()
+  const registry: Registry = JSON.parse(new TextDecoder().decode(bytes))
+  if (registry.environment !== environment || !registry.networks) throw new Error(`Invalid ${environment} catalog`)
+  return { registry, revision: healthEnabled ? await registryRevision(bytes) : null }
 }
 
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
-  const [environment, setEnvironment] = useState<'mainnet' | 'testnet'>('mainnet')
-  const [registryMainnet, setRegistryMainnet] = useState<Registry | null>(null)
-  const [registryTestnet, setRegistryTestnet] = useState<Registry | null>(null)
+  const [preferred, setPreferred] = useState<Environment>('mainnet')
+  const [catalogs, setCatalogs] = useState<Record<Environment, Catalog> | null>(null)
   const [registryError, setRegistryError] = useState<string | null>(null)
-
-  useEffect(() => {
-    Promise.all([
-      loadRegistry('/data/registry.json'),
-      loadRegistry('/data/registry_testnet.json'),
-    ])
-      .then(([mainnet, testnet]) => {
-        setRegistryMainnet(mainnet)
-        setRegistryTestnet(testnet)
-        setRegistryError(null)
-      })
-      .catch((e) => setRegistryError(String(e)))
+  const [observations, setObservations] = useState(new Map<string, ObservationSummary>())
+  const recordObservation = useCallback((key: string, summary: ObservationSummary | null) => {
+    setObservations(previous => {
+      const next = new Map(previous)
+      if (summary) next.set(key, summary)
+      else next.delete(key)
+      return next
+    })
   }, [])
 
-  const registry = environment === 'testnet' ? registryTestnet : registryMainnet
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([
+      loadRegistry('mainnet', controller.signal),
+      loadRegistry('testnet', controller.signal),
+    ])
+      .then(([mainnet, testnet]) => {
+        if (!controller.signal.aborted) setCatalogs({ mainnet, testnet })
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setRegistryError(String(e))
+      })
+    return () => controller.abort()
+  }, [])
+
+  // Resolve synchronously before mounting detail, including old bare testnet links.
+  const { pathname } = useLocation()
+  const [params, setParams] = useSearchParams()
+  const isCatalog = /^\/(feeds|security)(\/|$)/.test(pathname)
+  const chain = matchPath('/feeds/:chain/*', pathname)?.params.chain
+  const inferred = catalogs && chain && Object.hasOwn(catalogs.testnet.registry.networks, chain) &&
+    !Object.hasOwn(catalogs.mainnet.registry.networks, chain) ? 'testnet' : 'mainnet'
+  const requested = isCatalog ? params.getAll('environment') : []
+  const invalidEnvironment = requested.length > 1 || requested.some(env => env !== 'mainnet' && env !== 'testnet')
+  const environment = !isCatalog ? preferred : requested[0] === 'testnet' || requested[0] === 'mainnet'
+    ? requested[0] : inferred
+  const registry = catalogs?.[environment].registry ?? null
+  const revision = catalogs?.[environment].revision ?? null
+
+  useEffect(() => {
+    if (registry && !invalidEnvironment) setPreferred(environment)
+  }, [environment, registry, invalidEnvironment])
+
+  function setEnvironment(env: Environment) {
+    if (!isCatalog) return setPreferred(env)
+    const next = new URLSearchParams(params)
+    next.set('environment', env)
+    next.delete('network')
+    next.delete('page')
+    setParams(next)
+  }
 
   return (
-    <EnvironmentContext.Provider value={{ environment, setEnvironment, registry, registryError }}>
+    <EnvironmentContext.Provider value={{
+      environment, setEnvironment, invalidEnvironment, registry, registryError,
+      healthEnabled, revision, observations, recordObservation,
+    }}>
       {children}
     </EnvironmentContext.Provider>
   )

@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { FeedIndexPage } from './pages/FeedIndexPage'
 import { FeedDetailPage } from './pages/FeedDetailPage'
+import { SecurityPage, MethodologyPage } from './pages/SecurityPage'
+import { catalogLink } from './security/feedHealth'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OperatorsPage } from './pages/OperatorsPage'
@@ -28,6 +30,7 @@ const PRODUCT_NAV = [
 
 const SECONDARY_NAV = [
   { to: '/feeds', label: 'Feed Catalog', end: false },
+  { to: '/security', label: 'Security', end: false },
   { to: '/rwa', label: 'RWA / 24/7', end: false },
   { to: '/agents', label: 'Agents', end: false },
   { to: '/operators', label: 'Node Operators', end: false },
@@ -45,7 +48,7 @@ function Navigation({ registry }: { registry: Registry }) {
 
   return (
     <header className="shrink-0 border-b border-ink-700 bg-ink-900">
-      <div className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-5">
         <Link
           to="/"
           aria-label="LinkNodes home"
@@ -55,9 +58,9 @@ function Navigation({ registry }: { registry: Registry }) {
         </Link>
         <div className="min-w-0">
           <Link to="/" className="group">
-            <h1 className="text-sm font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-accent-300">
+            <span className="block text-sm font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-accent-300">
               LinkNodes<span className="text-slate-500">.io</span>
-            </h1>
+            </span>
           </Link>
           <p className="hidden text-[10px] leading-tight text-slate-500 sm:block">
             Chainlink developer toolkit
@@ -65,14 +68,14 @@ function Navigation({ registry }: { registry: Registry }) {
         </div>
 
         {!isProductPage && (
-          <nav className="ml-2 hidden items-center gap-1 sm:ml-8 sm:flex">
+          <nav aria-label="Main" className="order-last grid w-full grid-cols-5 items-center border-t border-ink-700 pt-1 sm:flex sm:justify-center lg:order-none lg:ml-4 lg:w-auto lg:border-0 lg:pt-0">
             {SECONDARY_NAV.map((item) => (
               <NavLink
                 key={item.to}
-                to={item.to}
+                to={catalogLink(item.to, environment)}
                 end={item.end}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 text-xs font-medium transition-colors ${
+                  `flex min-h-10 items-center justify-center px-1 text-center text-xs font-medium transition-colors sm:px-3 lg:min-h-8 ${
                     isActive
                       ? 'text-accent-400'
                       : 'text-slate-400 hover:text-slate-200'
@@ -86,6 +89,9 @@ function Navigation({ registry }: { registry: Registry }) {
         )}
 
         <div className="ml-auto flex items-center gap-2">
+          {isProductPage && (
+            <Link to={catalogLink('/security', environment)} className="p-2 text-xs text-accent-300 hover:underline">Security</Link>
+          )}
           <button
             type="button"
             onClick={() => setEnvironment(environment === 'mainnet' ? 'testnet' : 'mainnet')}
@@ -97,7 +103,7 @@ function Navigation({ registry }: { registry: Registry }) {
             {environment === 'mainnet' ? 'Mainnet' : 'Testnet'}
           </button>
           <span className="hidden border border-ink-600 bg-ink-800 px-2.5 py-1 font-mono text-[10px] text-slate-400 lg:inline">
-            {totalFeeds.toLocaleString()} feeds · {Object.keys(registry.networks).length} chains
+            {totalFeeds.toLocaleString()} entries · {Object.keys(registry.networks).length} chains
           </span>
         </div>
       </div>
@@ -126,34 +132,24 @@ function Navigation({ registry }: { registry: Registry }) {
           })}
         </nav>
       )}
-      
-      {/* Mobile secondary nav row */}
-      {!isProductPage && (
-        <nav className="flex items-center gap-1 border-t border-ink-700 px-3 py-1.5 sm:hidden">
-          {SECONDARY_NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `flex-1 px-3 py-1.5 text-center text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'text-accent-400'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      )}
     </header>
   )
 }
 
 function AppShell() {
-  const { registry, registryError } = useEnvironment()
+  const { registry, registryError, invalidEnvironment, setEnvironment } = useEnvironment()
+
+  if (invalidEnvironment) {
+    return (
+      <main className="mx-auto max-w-xl space-y-4 p-8">
+        <h1 className="font-bold text-white">Choose one environment</h1>
+        <p>Unsupported or ambiguous environment. No feed was requested.</p>
+        {(['mainnet', 'testnet'] as const).map(env => (
+          <button key={env} className="mr-4 text-accent-300 underline" onClick={() => setEnvironment(env)}>{env}</button>
+        ))}
+      </main>
+    )
+  }
 
   if (registryError) {
     return (
@@ -161,9 +157,7 @@ function AppShell() {
         <div className="max-w-md rounded-xl border border-rose-500/30 bg-ink-900 p-6 text-center">
           <p className="text-sm font-semibold text-rose-400">Catalog unavailable</p>
           <p className="mt-2 font-mono text-[12px] text-slate-400">{registryError}</p>
-          <p className="mt-3 text-[12px] text-slate-400">
-            The mainnet/testnet registries are served from <code className="text-slate-300">/data/registry.json</code>.
-          </p>
+          <button className="mt-3 text-sm text-accent-300 underline" onClick={() => window.location.reload()}>Retry catalog</button>
         </div>
       </div>
     )
@@ -178,37 +172,40 @@ function AppShell() {
   }
 
   return (
-    <BrowserRouter>
-      <div className="flex h-full flex-col">
-        <Navigation registry={registry} />
-        <SiteBanner />
+    <div className="flex h-full min-w-0 flex-col">
+      <Navigation registry={registry} />
+      <SiteBanner />
 
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/products/data-feeds" element={<DataFeedsPage registry={registry} />} />
-          <Route path="/products/ccip" element={<CCIPPage />} />
-          <Route path="/products/ccip/:source/:dest" element={<CCIPPage />} />
-          <Route path="/products/functions" element={<FunctionsPage />} />
-          <Route path="/products/vrf" element={<VRFPage />} />
-          <Route path="/products/automation" element={<AutomationPage />} />
-          <Route path="/feeds" element={<FeedIndexPage />} />
-          <Route path="/feeds/:chain" element={<FeedIndexPage />} />
-          <Route path="/feeds/:chain/:feed" element={<FeedDetailPage />} />
-          <Route path="/rwa" element={<RwaHubPage registry={registry} />} />
-          <Route path="/chainlink-247" element={<Chainlink247Page />} />
-          <Route path="/agents" element={<AgentsHubPage />} />
-          <Route path="/operators" element={<OperatorsPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products/data-feeds" element={<DataFeedsPage registry={registry} />} />
+        <Route path="/products/ccip" element={<CCIPPage />} />
+        <Route path="/products/ccip/:source/:dest" element={<CCIPPage />} />
+        <Route path="/products/functions" element={<FunctionsPage />} />
+        <Route path="/products/vrf" element={<VRFPage />} />
+        <Route path="/products/automation" element={<AutomationPage />} />
+        <Route path="/feeds" element={<FeedIndexPage />} />
+        <Route path="/feeds/:chain" element={<FeedIndexPage />} />
+        <Route path="/feeds/:chain/:feed" element={<FeedDetailPage />} />
+        <Route path="/security" element={<SecurityPage />} />
+        <Route path="/security/oracles" element={<FeedIndexPage security />} />
+        <Route path="/security/methodology" element={<MethodologyPage />} />
+        <Route path="/rwa" element={<RwaHubPage registry={registry} />} />
+        <Route path="/chainlink-247" element={<Chainlink247Page />} />
+        <Route path="/agents" element={<AgentsHubPage />} />
+        <Route path="/operators" element={<OperatorsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </div>
   )
 }
 
 export default function App() {
   return (
-    <EnvironmentProvider>
-      <AppShell />
-    </EnvironmentProvider>
+    <BrowserRouter>
+      <EnvironmentProvider>
+        <AppShell />
+      </EnvironmentProvider>
+    </BrowserRouter>
   )
 }

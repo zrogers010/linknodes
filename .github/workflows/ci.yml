@@ -71,6 +71,7 @@ jobs:
         run: |
           cd frontend
           node --experimental-strip-types test-market-hours.js
+          node --experimental-strip-types test-feed-health.js
 
       - name: Test LinkNodes MCP client helpers
         run: |
@@ -236,6 +237,11 @@ jobs:
           cd frontend/dist
           # Check key prerendered files
           test -f feeds/ethereum/eth-usd/index.html || { echo "❌ Missing feeds/ethereum/eth-usd/index.html"; exit 1; }
+          for route in security security/oracles security/methodology; do
+            test -f "$route/index.html"
+            grep -Fq "rel=\"canonical\" href=\"https://www.linknodes.io/$route\"" "$route/index.html"
+            grep -Fq "<loc>https://www.linknodes.io/$route</loc>" sitemap.xml
+          done
           test -f feeds/base/index.html || { echo "❌ Missing feeds/base/index.html"; exit 1; }
           test -f products/ccip/ethereum/arbitrum/index.html || { echo "❌ Missing products/ccip/ethereum/arbitrum/index.html"; exit 1; }
           test -f 404.html || { echo "❌ Missing 404.html"; exit 1; }

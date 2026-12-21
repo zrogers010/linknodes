@@ -3,53 +3,26 @@ import { useParams, Link } from 'react-router-dom'
 import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
 import { useEnvironment } from '../EnvironmentContext'
+import { catalogLink, catalogRows, lifecycle, searchRows } from '../security/feedHealth'
+import { catalogMetadata } from '../security/metadata.js'
+import { OracleCatalog } from '../components/OracleCatalog'
 
-export function FeedIndexPage() {
+export function FeedIndexPage({ security = false }: { security?: boolean }) {
   const { chain } = useParams<{ chain?: string }>()
   const { registry } = useEnvironment()
+  const feeds = useMemo(() => registry ? catalogRows(registry, chain) : [], [registry, chain])
+  if (security) return <OracleCatalog rows={feeds} />
+  return <FeedCatalog key={chain} feeds={feeds} />
+}
+
+function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
+  const { chain } = useParams()
+  const { registry, environment } = useEnvironment()
   const [searchQuery, setSearchQuery] = useState('')
-  const loading = !registry
-
-  const networkData = chain && registry ? registry.networks[chain] : null
-
-  // All feeds for selected chain or all chains
-  const feeds = useMemo(() => {
-    if (!registry) return []
-    
-    if (chain && networkData) {
-      return Object.entries(networkData.feeds).map(([slug, feed]) => ({
-        slug,
-        chain,
-        chainLabel: networkData.label,
-        ...feed
-      }))
-    }
-
-    // All feeds across all chains
-    const allFeeds: any[] = []
-    Object.entries(registry.networks).forEach(([chainKey, network]) => {
-      Object.entries(network.feeds).forEach(([slug, feed]) => {
-        allFeeds.push({
-          slug,
-          chain: chainKey,
-          chainLabel: network.label,
-          ...feed
-        })
-      })
-    })
-    return allFeeds
-  }, [registry, chain, networkData])
-
-  // Filtered feeds based on search
-  const filteredFeeds = useMemo(() => {
-    if (!searchQuery) return feeds
-    const query = searchQuery.toLowerCase()
-    return feeds.filter(f =>
-      f.slug.toLowerCase().includes(query) ||
-      f.name.toLowerCase().includes(query) ||
-      f.chainLabel.toLowerCase().includes(query)
-    )
-  }, [feeds, searchQuery])
+  const networkData = chain && registry && Object.hasOwn(registry.networks, chain) ? registry.networks[chain] : null
+  const today = new Date().toISOString().slice(0, 10)
+  const filteredFeeds = useMemo(() => searchRows(feeds, searchQuery)
+    .filter(feed => ['active', 'deprecating'].includes(lifecycle(feed, today))), [feeds, searchQuery, today])
 
   // Group by category
   const groupedFeeds = useMemo(() => {
@@ -62,7 +35,7 @@ export function FeedIndexPage() {
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b))
   }, [filteredFeeds])
 
-  if (loading) {
+  if (!registry) {
     return (
       <PageLayout>
         <div className="flex items-center justify-center py-20">
@@ -76,16 +49,16 @@ export function FeedIndexPage() {
     return (
       <PageLayout>
         <SEO
-          title="Network Not Found - LinkNodes.io"
+          title="Network Not Found"
           description={`The network ${chain} was not found.`}
           path={`/feeds/${chain}`}
         />
         <div className="mx-auto max-w-3xl py-10">
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-6">
             <h2 className="mb-2 text-lg font-bold text-rose-400">Network Not Found</h2>
-            <p className="mb-4 text-sm text-slate-300">The network "{chain}" does not exist.</p>
+            <p className="mb-4 text-sm text-slate-300 wrap-anywhere">The network "{chain}" is not in the {environment} catalog.</p>
             <Link
-              to="/feeds"
+              to={catalogLink('/feeds', environment)}
               className="inline-block rounded-lg bg-ink-700 px-4 py-2 text-sm font-medium text-white hover:bg-ink-600"
             >
               View all feeds
@@ -96,29 +69,16 @@ export function FeedIndexPage() {
     )
   }
 
-  const pageTitle = chain
-    ? `${networkData?.label} Data Feeds - ${networkData?.feed_count} Chainlink Feeds`
-    : `1,400+ Chainlink Data Feeds - All Networks`
-  
-  const pageDescription = chain
-    ? `Browse ${networkData?.feed_count} live Chainlink price feeds on ${networkData?.label}. Get proxy addresses, heartbeats, and production-ready code snippets for ${networkData?.label} data feeds.`
-    : `Browse 1,400+ live Chainlink Data Feeds across 13 mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code snippets for any feed.`
-
   return (
     <PageLayout>
-      <SEO
-        title={pageTitle}
-        description={pageDescription}
-        path={chain ? `/feeds/${chain}` : '/feeds'}
-        ogImage="https://www.linknodes.io/og-feeds.png"
-      />
+      <SEO {...catalogMetadata(chain, networkData?.label)} />
 
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div className="mb-6">
           <div className="mb-4">
             {chain && (
-              <Link to="/feeds" className="mb-2 inline-flex items-center text-sm text-slate-400 hover:text-accent-300">
+              <Link to={catalogLink('/feeds', environment)} className="mb-2 inline-flex items-center text-sm text-slate-400 hover:text-accent-300">
                 ← All Networks
               </Link>
             )}
@@ -127,9 +87,14 @@ export function FeedIndexPage() {
             </h1>
             <p className="mt-1 text-sm text-slate-400">
               {chain
-                ? `${networkData?.feed_count} feeds on ${networkData?.label}`
-                : `${feeds.length} feeds across ${Object.keys(registry?.networks || {}).length} networks`}
+                ? `${networkData?.feed_count} catalog entries on ${networkData?.label}`
+                : `${feeds.length} catalog entries across ${Object.keys(registry.networks).length} networks`}
+              {' · '}Includes inactive feeds. Categories describe pricing risk, not observations.
             </p>
+            <Link className="mt-2 inline-block text-sm text-accent-300 hover:underline"
+              to={{ pathname: '/security/oracles', search: new URLSearchParams({ environment, ...(chain && { network: chain }) }).toString() }}>
+              Filter by lifecycle and observation →
+            </Link>
           </div>
 
           {/* Search */}
@@ -151,7 +116,7 @@ export function FeedIndexPage() {
               {Object.entries(registry.networks).map(([key, network]) => (
                 <Link
                   key={key}
-                  to={`/feeds/${key}`}
+                  to={catalogLink(`/feeds/${key}`, environment)}
                   className="rounded-xl border border-ink-700 bg-ink-900 p-4 transition-colors hover:border-accent-500/50 hover:bg-ink-800"
                 >
                   <div className="mb-1 font-medium text-white">{network.label}</div>
@@ -178,8 +143,8 @@ export function FeedIndexPage() {
                   {categoryFeeds.map((feed) => (
                     <Link
                       key={`${feed.chain}-${feed.slug}`}
-                      to={`/feeds/${feed.chain}/${feed.slug}`}
-                      className="rounded-xl border border-ink-700 bg-ink-900 p-4 transition-colors hover:border-accent-500/50 hover:bg-ink-800"
+                      to={catalogLink(`/feeds/${encodeURIComponent(feed.chain)}/${encodeURIComponent(feed.slug)}`, environment)}
+                      className="min-w-0 rounded-xl border border-ink-700 bg-ink-900 p-4 wrap-anywhere transition-colors hover:border-accent-500/50 hover:bg-ink-800"
                     >
                       <div className="mb-2 flex items-start justify-between">
                         <div className="font-medium text-white">{feed.name}</div>

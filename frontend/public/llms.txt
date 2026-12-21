@@ -8,6 +8,9 @@ This file lists public human pages and the read-only `/v1` API. No API keys. 120
 - [Data Feeds sandbox](https://www.linknodes.io/products/data-feeds): Query 1,400+ mainnet feeds
 - [CCIP explorer](https://www.linknodes.io/products/ccip): Routers, selectors, Solidity snippets
 - [Feed catalog](https://www.linknodes.io/feeds): All feeds as sortable cards
+- [Security](https://www.linknodes.io/security): Catalog coverage and integration guidance
+- [Oracle catalog](https://www.linknodes.io/security/oracles): Filter by chain, product and lifecycle, without bulk RPC reads
+- [Feed health methodology](https://www.linknodes.io/security/methodology): Evidence, time policies and limitations
 - [RWA / 24/7 hub](https://www.linknodes.io/rwa): Equities, commodities, 24/7 streams list
 - [Chainlink 24/7 explained](https://www.linknodes.io/chainlink-247): Feeds vs Streams, what is live
 - [Chainlink for Agents](https://www.linknodes.io/agents): Beta setup guide and live gateway catalog
