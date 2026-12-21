@@ -74,7 +74,7 @@ export function HomePage() {
               Chainlink oracle sandbox and integration tools
             </h1>
             <p className="mb-6 max-w-2xl text-base leading-relaxed text-slate-400">
-              Query 1,400+ live Data Feeds across 13 mainnets, explore CCIP router configuration for 9 chains, and copy production-ready integration snippets. No wallet or testnet tokens required.
+              Query Chainlink Data Feeds, inspect update settings, explore CCIP routers and copy integration examples. No wallet or testnet tokens required.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Link

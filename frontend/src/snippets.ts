@@ -1,291 +1,194 @@
-import { isSessionBasedHours } from './marketHours'
-import type { FeedMeta, Registry, SandboxState } from './types'
+import { isAlwaysOnHours, isSessionBasedHours } from './marketHours.ts'
+import type { Registry, SandboxState } from './types'
 
 export type Lang = 'solidity' | 'javascript' | 'python' | 'curl'
 
-const STALE_BUFFER = 900
-
-function heartbeatSeconds(feed: Pick<FeedMeta, 'heartbeat'>): number {
-  return feed.heartbeat && feed.heartbeat > 0 ? feed.heartbeat : 3600
+// Match catalog keys and chain IDs, never display labels. No uptime mappings assumed.
+const networks: Record<string, [number, 'mainnet' | 'testnet', 'L2'?]> = {
+  ethereum: [1, 'mainnet'],
+  arbitrum: [42161, 'mainnet', 'L2'],
+  base: [8453, 'mainnet', 'L2'],
+  optimism: [10, 'mainnet', 'L2'],
+  polygon: [137, 'mainnet'],
+  avalanche: [43114, 'mainnet'],
+  bnb: [56, 'mainnet'],
+  gnosis: [100, 'mainnet'],
+  scroll: [534352, 'mainnet', 'L2'],
+  linea: [59144, 'mainnet', 'L2'],
+  celo: [42220, 'mainnet', 'L2'],
+  sonic: [146, 'mainnet'],
+  zksync: [324, 'mainnet', 'L2'],
+  sepolia: [11155111, 'testnet'],
+  'arbitrum-sepolia': [421614, 'testnet', 'L2'],
+  'base-sepolia': [84532, 'testnet', 'L2'],
+  'optimism-sepolia': [11155420, 'testnet', 'L2'],
+  'polygon-amoy': [80002, 'testnet'],
+  'avalanche-fuji': [43113, 'testnet'],
+  'bnb-testnet': [97, 'testnet'],
 }
 
-function l2Flags(network: string): { hasSequencer: boolean; showSequencerNote: boolean } {
-  const l2Chains = ['arbitrum', 'base', 'optimism', 'scroll', 'linea', 'zksync']
-  const chainKey = network.toLowerCase().split(' ')[0]
-  const isTestnet =
-    network.toLowerCase().includes('sepolia') ||
-    network.toLowerCase().includes('amoy') ||
-    network.toLowerCase().includes('fuji') ||
-    network.toLowerCase().includes('testnet')
-  const hasSequencer = l2Chains.some((l2) => chainKey.includes(l2))
-  return { hasSequencer, showSequencerNote: hasSequencer && isTestnet }
+type Example = {
+  chainId: number
+  address: string
+  decimals: number | null
+  positivePrice: boolean
 }
 
-function sequencerBlock(network: string): string {
-  const { hasSequencer, showSequencerNote } = l2Flags(network)
-  if (!hasSequencer) return ''
-  return `
-    // L2 Sequencer uptime check (only for L2 chains like Arbitrum, Base, OP, etc.)
-    // Sequencer feed: 0 = up, 1 = down. Revert if down or grace period not elapsed.${showSequencerNote ? `
-    // NOTE: ${network} may not have a published sequencer uptime feed.` : ''}
-    // Find sequencer feed addresses: https://docs.chain.link/data-feeds/l2-sequencer-feeds
-    AggregatorV3Interface internal constant SEQUENCER_FEED =
-        AggregatorV3Interface(0xFdB631F5EE196F0ed6FAa767959853A9F217697D); // Example: Arbitrum mainnet
-    uint256 private constant GRACE_PERIOD_TIME = 3600;
-
-    function _checkSequencer() internal view {
-        (, int256 answer, uint256 startedAt,,) = SEQUENCER_FEED.latestRoundData();
-        require(answer == 0, "Sequencer down");
-        require(block.timestamp - startedAt > GRACE_PERIOD_TIME, "Grace period not over");
-    }
-`
-}
-
-function solidityCrypto(address: string, name: string, network: string, heartbeat: number): string {
-  const { hasSequencer } = l2Flags(network)
-  const sequencerCheck = sequencerBlock(network)
-
-  return `// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+function solidity({ chainId, address, decimals, positivePrice }: Example): string {
+  return `pragma solidity ^0.8.20;
 
 import {AggregatorV3Interface} from
     "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 
-/// ${name} Chainlink feed on ${network}
-/// Safe integration: per-feed heartbeat, answer validation, decimals handling
-contract PriceConsumer {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(${address});
-    /// Heartbeat from this feed's reference-data-directory metadata (seconds).
-    uint256 public constant HEARTBEAT = ${heartbeat};
-    uint256 public constant STALE_BUFFER = ${STALE_BUFFER};
-    ${sequencerCheck}
-    /// Returns latest price with safety checks
-    function latestPrice() external view returns (int256 price, uint8 decimals) {${hasSequencer ? '\n        _checkSequencer();' : ''}
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        
-        // Safety checks
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-        
-        // Staleness: this feed's heartbeat + 900s buffer (not a hardcoded 3600).
-        require(block.timestamp - updatedAt <= HEARTBEAT + STALE_BUFFER, "Stale price");
-        
-        return (answer, FEED.decimals());
-    }
-
-    /// Historical lookup -- pass a roundId from a previous latestRoundData()
-    function priceAtRound(uint80 roundId) external view returns (int256 answer) {
-        (, answer,, uint256 updatedAt,) = FEED.getRoundData(roundId);
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-    }
-
-    /// Get human-readable price (scaled by decimals)
-    function getScaledPrice() external view returns (uint256) {
-        (int256 price, uint8 decimals) = this.latestPrice();
-        // Example: convert to 18 decimals for DeFi integrations
-        return uint256(price) * 10**(18 - decimals);
+contract FeedReader {
+    // Keep raw and decimals together; updatedAt is Unix seconds.
+    function read(${positivePrice ? 'uint256 maxAgeSeconds' : ''}) external view returns (int256 raw, uint8 decimals, uint256 updatedAt) {
+        require(block.chainid == ${chainId}, "Wrong chain");
+        address proxy = address(bytes20(hex"${address.slice(2)}"));
+        AggregatorV3Interface feed = AggregatorV3Interface(proxy);
+        (, raw,, updatedAt,) = feed.latestRoundData();
+        require(updatedAt > 0 && updatedAt <= block.timestamp, "Invalid update");
+        decimals = feed.decimals();${decimals === null ? '' : `
+        require(decimals == ${decimals}, "Unexpected decimals");`}${positivePrice ? `
+        require(raw > 0, "Expected positive price");
+        require(maxAgeSeconds > 0 && block.timestamp - updatedAt <= maxAgeSeconds, "Stale price");` : ''}
     }
 }`
 }
 
-function solidityEquities(address: string, name: string, network: string, heartbeat: number): string {
-  const { hasSequencer } = l2Flags(network)
-  const sequencerCheck = sequencerBlock(network)
-
-  return `// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import {AggregatorV3Interface} from
-    "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
-
-/// ${name} — 24/5 / NYSE-hours consumer on ${network}
-/// Docs:
-///   https://docs.chain.link/data-streams/market-hours
-///   https://docs.chain.link/data-streams/rwa-streams/24-5-us-equities-user-guide
-///   https://docs.chain.link/data-feeds/24-7-extended-hours-data-feeds
-/// Streams marketStatus (use the report field, never timestamps):
-///   0 Unknown, 1 Pre, 2 Regular, 3 Post, 4 Overnight, 5 Closed
-/// On-chain Data Feeds do not expose marketStatus. Pass marketClosed from
-/// an off-chain NYSE calendar (or from a Streams marketStatus == 5).
-/// When the cash market is closed, 24/5 feeds pause — that gap is not stale.
-contract EquitiesHoursConsumer {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(${address});
-    /// Per-feed heartbeat from the reference-data directory (seconds).
-    uint256 public constant HEARTBEAT = ${heartbeat};
-    uint256 public constant STALE_BUFFER = ${STALE_BUFFER};
-    /// Reject zero/negative answers and moves larger than 20% vs last accepted.
-    uint256 public constant MAX_JUMP_BPS = 2_000;
-
-    int256 public lastGoodPrice;
-    ${sequencerCheck}
-    event PriceAccepted(int256 price, uint256 updatedAt, bool restricted);
-
-    /// @param marketClosed true when the cash session is Closed (or marketStatus == 5).
-    /// Restricted mode returns the last published tick without a staleness revert.
-    function readPrice(bool marketClosed)
-        external
-        returns (int256 price, uint8 decimals, bool restricted)
-    {${hasSequencer ? '\n        _checkSequencer();' : ''}
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        require(answer > 0, "Invalid price"); // reject zero / negative
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-
-        if (lastGoodPrice > 0) {
-            uint256 basis = uint256(lastGoodPrice);
-            uint256 latest = uint256(answer);
-            uint256 diff = latest > basis ? latest - basis : basis - latest;
-            require(diff * 10_000 <= basis * MAX_JUMP_BPS, "Implausible jump");
-        }
-
-        if (marketClosed) {
-            lastGoodPrice = answer;
-            emit PriceAccepted(answer, updatedAt, true);
-            return (answer, FEED.decimals(), true);
-        }
-
-        require(block.timestamp - updatedAt <= HEARTBEAT + STALE_BUFFER, "Stale price");
-        lastGoodPrice = answer;
-        emit PriceAccepted(answer, updatedAt, false);
-        return (answer, FEED.decimals(), false);
-    }
-}`
-}
-
-function solidity(feed: FeedMeta, network: string): string {
-  const heartbeat = heartbeatSeconds(feed)
-  if (isSessionBasedHours(feed.market_hours)) {
-    return solidityEquities(feed.address, feed.name, network, heartbeat)
-  }
-  return solidityCrypto(feed.address, feed.name, network, heartbeat)
-}
-
-function javascript(feed: FeedMeta, rpc: string): string {
-  const heartbeat = heartbeatSeconds(feed)
-  const hoursAware = isSessionBasedHours(feed.market_hours)
-  const hoursNote = hoursAware
-    ? `
-// 24/5 / NYSE hours: do not treat the weekend/holiday gap as stale.
-// Docs: https://docs.chain.link/data-streams/rwa-streams/24-5-us-equities-user-guide
-// marketStatus (Streams only): 0 Unknown, 1 Pre, 2 Regular, 3 Post, 4 Overnight, 5 Closed
-// Use marketStatus from the report when you have Streams access; never timestamps.
-const marketClosed = false; // set from an NYSE calendar or marketStatus === 5
-if (marketClosed) {
-  console.log(\`Market closed, last update \${new Date(Number(updatedAt) * 1000).toISOString()}\`);
-} else if (age > HEARTBEAT + ${STALE_BUFFER}) {
-  console.warn(\`Price is stale (\${age}s old; heartbeat \${HEARTBEAT}s)\`);
-}`
-    : `
-if (age > HEARTBEAT + ${STALE_BUFFER}) {
-  console.warn(\`Price is stale (\${age}s old; heartbeat \${HEARTBEAT}s)\`);
-}`
-
-  return `// Save as feed-query.mjs (note .mjs extension for ES modules)
-// npm install ethers
+function javascript({ chainId, address, decimals, positivePrice }: Example): string {
+  return `// Node .mjs, ethers v6. Supply a trusted RPC_URL.
 import { ethers } from "ethers";
 
-const FEED = "${feed.address}"; // ${feed.name}
-const ABI = [
+if (!process.env.RPC_URL) throw Error("Set RPC_URL");
+const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+if ((await provider.getNetwork()).chainId !== ${chainId}n) throw Error("Wrong chain");
+const feed = new ethers.Contract("${address}", [
   "function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)",
-  "function getRoundData(uint80) view returns (uint80, int256, uint256, uint256, uint80)",
   "function decimals() view returns (uint8)",
-];
+], provider);
+const block = await provider.getBlock("latest");
+if (!block) throw Error("Missing block");
+const at = { blockTag: block.number };
+const [, raw, , updatedAt] = await feed.latestRoundData(at);
+if (updatedAt === 0n || updatedAt > BigInt(block.timestamp)) throw Error("Invalid update");
+const d = Number(await feed.decimals(at)); // uint8 only${decimals === null ? '' : `
+if (d !== ${decimals}) throw Error("Unexpected decimals");`}${positivePrice ? `
+if (raw <= 0n) throw Error("Expected positive price");
+const maxAge = BigInt(process.env.MAX_AGE_SECONDS ?? "0");
+if (maxAge <= 0n || BigInt(block.timestamp) - updatedAt > maxAge) throw Error("Stale price");` : ''}
 
-const provider = new ethers.JsonRpcProvider("${rpc}");
-const feed = new ethers.Contract(FEED, ABI, provider);
-
-const [decimals, [roundId, answer, , updatedAt]] = await Promise.all([
-  feed.decimals(),
-  feed.latestRoundData(),
-]);
-
-console.log("price:", ethers.formatUnits(answer, decimals));
-console.log("updated:", new Date(Number(updatedAt) * 1000).toISOString());
-
-// Per-feed heartbeat from the catalog (not a hardcoded 3600 / 86400).
-const HEARTBEAT = ${heartbeat};
-const age = Math.floor(Date.now() / 1000) - Number(updatedAt);${hoursNote}
-
-// Historical round (roundIds encode the proxy phase in the upper 16 bits):
-const [, prevAnswer] = await feed.getRoundData(roundId - 1n);
-console.log("previous round:", ethers.formatUnits(prevAnswer, decimals));`
+const digits = (raw < 0n ? -raw : raw).toString().padStart(d + 1, "0");
+const text = (raw < 0n ? "-" : "") + (d ? digits.slice(0, -d) + "." + digits.slice(-d) : digits);
+console.log({ raw: raw.toString(), decimals: d, text, updatedUnixSeconds: updatedAt.toString() });`
 }
 
-function python(feed: FeedMeta, rpc: string): string {
-  const heartbeat = heartbeatSeconds(feed)
-  return `# pip install web3
+function python({ chainId, address, decimals, positivePrice }: Example): string {
+  return `# web3.py. Supply a trusted RPC_URL.
+import os
 from web3 import Web3
 
-FEED = "${feed.address}"  # ${feed.name}
-ABI = [
+w3 = Web3(Web3.HTTPProvider(os.environ["RPC_URL"]))
+if w3.eth.chain_id != ${chainId}:
+    raise ValueError("Wrong chain")
+feed = w3.eth.contract(address=Web3.to_checksum_address("${address}"), abi=[
     {"name": "latestRoundData", "inputs": [], "stateMutability": "view", "type": "function",
      "outputs": [{"type": "uint80"}, {"type": "int256"}, {"type": "uint256"},
                  {"type": "uint256"}, {"type": "uint80"}]},
-    {"name": "getRoundData", "stateMutability": "view", "type": "function",
-     "inputs": [{"type": "uint80"}],
-     "outputs": [{"type": "uint80"}, {"type": "int256"}, {"type": "uint256"},
-                 {"type": "uint80"}]},
     {"name": "decimals", "inputs": [], "stateMutability": "view", "type": "function",
      "outputs": [{"type": "uint8"}]},
-]
+])
+block = w3.eth.get_block("latest")
+_, raw, _, updated, _ = feed.functions.latestRoundData().call(block_identifier=block.number)
+if not 0 < updated <= block.timestamp:
+    raise ValueError("Invalid update")
+d = feed.functions.decimals().call(block_identifier=block.number)${decimals === null ? '' : `
+if d != ${decimals}:
+    raise ValueError("Unexpected decimals")`}${positivePrice ? `
+if raw <= 0:
+    raise ValueError("Expected positive price")
+max_age = int(os.environ["MAX_AGE_SECONDS"])
+if max_age <= 0 or block.timestamp - updated > max_age:
+    raise ValueError("Stale price")` : ''}
 
-w3 = Web3(Web3.HTTPProvider("${rpc}"))
-feed = w3.eth.contract(address=FEED, abi=ABI)
-
-decimals = feed.functions.decimals().call()
-round_id, answer, _, updated_at, _ = feed.functions.latestRoundData().call()
-
-print(f"price: {answer / 10**decimals}")
-print(f"updated_at (unix): {updated_at}")
-
-# Per-feed heartbeat from the catalog
-HEARTBEAT = ${heartbeat}
-age = __import__("time").time() - updated_at
-if age > HEARTBEAT + ${STALE_BUFFER}:
-    print(f"stale: {int(age)}s old (heartbeat {HEARTBEAT}s)")
-
-# Historical round (round IDs encode the proxy phase in the upper 16 bits):
-_, prev_answer, _, _, _ = feed.functions.getRoundData(round_id - 1).call()
-print(f"previous round: {prev_answer / 10**decimals}")`
+digits = str(abs(raw)).zfill(d + 1)
+text = ("-" if raw < 0 else "") + (digits[:-d] + "." + digits[-d:] if d else digits)
+print("raw:", str(raw), "decimals:", d, "text:", text, "updated Unix seconds:", updated)`
 }
 
-function curl(address: string, name: string, rpc: string, decimals: number | null): string {
-  return `# Raw JSON-RPC eth_call -- no libraries, no keys, works anywhere.
-# ${name}
-# 0xfeaf968c = first 4 bytes of keccak256("latestRoundData()")
-
-curl -s ${rpc} \\
-  -H 'Content-Type: application/json' \\
-  -d '{
-    "jsonrpc": "2.0", "id": 1, "method": "eth_call",
-    "params": [
-      {"to": "${address}", "data": "0xfeaf968c"},
-      "latest"
-    ]
-  }'
-
-# The result is five ABI-encoded 32-byte words:
-#   roundId | answer | startedAt | updatedAt | answeredInRound
-# price = int(answer_hex, 16) / 10**${decimals ?? '<decimals>'}
-#
-# Decode inline with python:
-#   ... | python3 -c 'import sys,json; r=json.load(sys.stdin)["result"][2:]; \\
-#       print(int(r[64:128],16)/10**${decimals ?? 8})'`
+function curl({ chainId, address, decimals }: Example): string {
+  return `# Raw batch only. Match responses by id; reject RPC errors.
+# 1: verify chain ID 0x${chainId.toString(16)}. 2: decimals() uint8${decimals === null ? '' : ` (expect ${decimals})`}.
+# 3: latestRoundData() words: roundId, signed int256 raw (two's complement),
+# startedAt, updatedAt (Unix seconds), answeredInRound.
+# No automatic checks. "latest" can change; pin a block for consistent reads.
+curl -q -fsS --globoff --proto '=https' --url "\${RPC_URL:?Set trusted RPC_URL}" \\
+  -H 'Content-Type: application/json' --data '[
+    {"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]},
+    {"jsonrpc":"2.0","id":2,"method":"eth_call",
+     "params":[{"to":"${address}","data":"0x313ce567"},"latest"]},
+    {"jsonrpc":"2.0","id":3,"method":"eth_call",
+     "params":[{"to":"${address}","data":"0xfeaf968c"},"latest"]}
+  ]'`
 }
 
 export function buildSnippet(registry: Registry, state: SandboxState, lang: Lang): string {
-  const net = registry.networks[state.network]
-  const feed = net?.feeds[state.feed]
-  if (!net || !feed) {
-    return `// '${state.feed}' is not published on ${net?.label ?? state.network}.\n// Pick a feed from the catalog on the left -- coverage differs per chain.`
+  const prefix = lang === 'python' || lang === 'curl' ? '# ' : '// '
+  const profile = Object.hasOwn(networks, state.network) && networks[state.network]
+  const net = registry.networks?.[state.network]
+  if (!profile || !net || net.chain_id !== profile[0] ||
+      !('environment' in registry) || registry.environment !== profile[1]) {
+    return prefix + 'Unsupported network or inconsistent chain ID/environment. Verify the registry.'
   }
-  const rpc = net.rpc_urls[0]
-  if (lang === 'solidity') return solidity(feed, net.label)
-  if (lang === 'javascript') return javascript(feed, rpc)
-  if (lang === 'curl') return curl(feed.address, feed.name, rpc, feed.decimals)
-  return python(feed, rpc)
+  const [chainId, environment, layer] = profile
+  const feed = net.feeds?.[state.feed]
+  // Only restricted ASCII identifiers enter comments. Never embed labels, names or RPC URLs.
+  if (!feed || feed.path !== state.feed || !/^[a-zA-Z0-9_.+[\] -]{1,128}$/.test(state.feed) ||
+      typeof feed.address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(feed.address) ||
+      /^0x0{40}$/.test(feed.address)) {
+    return prefix + 'Missing or inconsistent feed path or proxy. Verify the catalog selection.'
+  }
+  if (feed.status !== 'active' || feed.shutdown_date != null || feed.category === 'deprecating') {
+    return prefix + 'Example withheld: verify feed lifecycle and migration guidance first.'
+  }
+  const hours = typeof feed.market_hours === 'string' ? feed.market_hours : null
+  const unit = (s: unknown) => typeof s === 'string' && /^[a-zA-Z0-9_.+-]{1,32}$/.test(s)
+  const pair = unit(feed.base) && unit(feed.quote)
+  const decimals = feed.decimals
+  if (decimals != null && (!Number.isInteger(decimals) || decimals < 0 || decimals > 255)) {
+    return prefix + 'Invalid catalog decimals. Verify the feed scale first.'
+  }
+  // "Price" alone also covers exchange rates and realized volatility in the directory.
+  const positivePrice = feed.product_type === 'Price' && feed.feed_type === 'Crypto' &&
+    feed.attribute_type === 'cex_price' && feed.product_type_code === 'RefPrice' &&
+    isAlwaysOnHours(hours) && pair
+  const heartbeat = feed.heartbeat
+  const interval = heartbeat && Number.isSafeInteger(heartbeat) && heartbeat > 0 ? `${heartbeat}s` : 'unknown'
+  const generated = Number.isSafeInteger(registry.generated_at) && registry.generated_at > 0 && registry.generated_at <= 253402300799
+    ? new Date(registry.generated_at * 1000).toISOString() : 'unknown'
+  const notes = [
+    `Educational read only: ${environment} ${state.network} (${chainId}) / ${state.feed}`,
+    `LinkNodes catalog / Chainlink Reference Data Directory. Generated: ${generated}.`,
+    'Verify the proxy, lifecycle and AggregatorV3 interface independently.',
+    positivePrice ? `Assumes a positive crypto price in ${feed.quote} per ${feed.base}.`
+      : 'Signed observation only. Product rules and economic units not evaluated.',
+    'Exact value: move the decimal point in raw left by decimals() places.',
+    `Catalog heartbeat: ${interval}. Not an application limit.`,
+  ]
+  if (positivePrice && lang !== 'curl') {
+    const parameter = lang === 'solidity' ? 'maxAgeSeconds' : 'MAX_AGE_SECONDS'
+    notes.push(`Set ${parameter} from trusted application policy. Define your own price bounds and fallback.`)
+  } else notes.push('No freshness limit enforced.')
+  if (pair && !positivePrice) notes.push(`Catalog labels only: base ${feed.base}, quote ${feed.quote}.`)
+  if (decimals == null) notes.push('Catalog decimals unknown; verify on-chain scale before use.')
+  if (isSessionBasedHours(hours)) notes.push('Session calendar unsupported. Do not infer market status from timestamps.')
+  else if (!isAlwaysOnHours(hours)) notes.push('Market schedule unknown; verify update conditions.')
+  if (layer === 'L2') notes.push(
+    'L2 sequencer uptime and recovery grace not checked. Do not use for valuation without a network-specific guard.',
+    'Verify the uptime feed and recovery policy: https://docs.chain.link/data-feeds/l2-sequencer-feeds',
+  )
+  const example = { chainId, address: feed.address.toLowerCase(), decimals: decimals ?? null, positivePrice }
+  const license = lang === 'solidity' ? '// SPDX-License-Identifier: MIT\n' : ''
+  return license + notes.map(note => prefix + note).join('\n') + '\n\n' +
+    ({ solidity, javascript, python, curl })[lang](example)
 }

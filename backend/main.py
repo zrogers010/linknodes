@@ -42,6 +42,8 @@ from build_agents_catalog import (
     load_selector_labels,
     should_keep_last_good,
 )
+from health_api import load_registry, register_health
+from health_reader import HealthReader
 from market_hours import assess_freshness
 from mcp_server import create_mcp_http_app, mcp as linknodes_mcp
 
@@ -65,10 +67,10 @@ class _McpHttpHolder:
 MCP_HTTP = _McpHttpHolder()
 
 REGISTRY_MAINNET_PATH = Path(__file__).parent / "registry.json"
-REGISTRY_MAINNET: dict = json.loads(REGISTRY_MAINNET_PATH.read_text())
+REGISTRY_MAINNET, MAINNET_REVISION = load_registry(REGISTRY_MAINNET_PATH)
 
 REGISTRY_TESTNET_PATH = Path(__file__).parent / "registry_testnet.json"
-REGISTRY_TESTNET: dict = json.loads(REGISTRY_TESTNET_PATH.read_text())
+REGISTRY_TESTNET, TESTNET_REVISION = load_registry(REGISTRY_TESTNET_PATH)
 
 OPERATORS_PATH = Path(__file__).parent / "operators.json"
 OPERATORS: dict = json.loads(OPERATORS_PATH.read_text())
@@ -490,6 +492,18 @@ def _resolve(network: str, feed: str, environment: str = "mainnet") -> tuple[dic
     return net, feed_meta, resolved_name
 
 
+def _feed_contract(w3: AsyncWeb3, address: str):
+    """Shared read-only interface; callers own provider budgets and cache semantics."""
+    return w3.eth.contract(address=w3.to_checksum_address(address), abi=CHAINLINK_ABI)
+
+
+register_health(
+    app,
+    {"mainnet": (REGISTRY_MAINNET, MAINNET_REVISION), "testnet": (REGISTRY_TESTNET, TESTNET_REVISION)},
+    HealthReader(_feed_contract), os.environ, get_current_time,
+)
+
+
 async def _read_feed(network: str, feed: str, round_id: int | None, environment: str = "mainnet") -> dict:
     """Core read path: micro-cache, then concurrent eth_calls with RPC failover.
     
@@ -512,7 +526,7 @@ async def _read_feed(network: str, feed: str, round_id: int | None, environment:
     last_error: Exception | None = None
     for rpc_url in net["rpc_urls"]:
         w3 = AsyncWeb3(AsyncWeb3.AsyncHTTPProvider(rpc_url, request_kwargs={"timeout": RPC_TIMEOUT_S}))
-        contract = w3.eth.contract(address=w3.to_checksum_address(address), abi=CHAINLINK_ABI)
+        contract = _feed_contract(w3, address)
         round_fn = (
             contract.functions.getRoundData(round_id)
             if round_id is not None

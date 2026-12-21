@@ -24,7 +24,10 @@ CCIP explorer. Source/destination selectors, router addresses, RMN proxies, Soli
 Preview / documentation pages. Disallowed in robots.txt until the sandboxes are live.
 
 ### /feeds, /feeds/{chain}, /feeds/{chain}/{feed}
-Feed catalog and per-feed pages with proxy addresses, heartbeats, and a live latest-round read.
+Feed catalog and per-feed pages with proxy addresses, heartbeats and read-only integration examples. A catalog listing is not a live observation.
+
+### /security, /security/oracles, /security/methodology
+Browse registry coverage, lifecycle and feed types. The list does not poll providers. The methodology explains update expectations, time references and exact values. Observations depend on deployment configuration and supported product metadata. No monitoring, transaction execution or security verdicts.
 
 ### /rwa
 Real-world asset hub: on-chain equity/commodity/tokenized feeds plus the list of 24/7 Data Streams. Session badges are calculated by LinkNodes from the NYSE calendar, not an oracle value.

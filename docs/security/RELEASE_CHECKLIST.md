@@ -78,7 +78,7 @@ Local captures supplied with the M0 handoff, not committed as production assets:
 
 ## Before approving any feature release
 
-At baseline GitHub reported `protected: false` for `main`. The checked-in CI workflow runs on PRs and pushes to `main`; it does not show dedicated dependency or secret checks. Managed settings beyond that are unverified. Proposed owner decision: require a reviewed PR, passing required checks on the candidate, resolved review comments and separate production approval. Confirm existing managed checks or approve suitable dependency and secret checks before changing CI or repository settings. Until then apply these gates manually and record gaps.
+Require a reviewed PR, passing checks on the candidate, resolved review comments and separate production approval. Confirm dependency and secret checks with the owner. Record exceptions privately and obtain approval before changing repository settings.
 
 - [ ] PR description includes summary, before/after evidence, tests and failures, screenshots for UI changes, migration/configuration impact, privacy and security implications, known limitations and rollback. No direct push, automatic merge or deployment.
 - [ ] Manager records base/candidate revisions, approved [task](ROADMAP.md), owner, exclusions, changed files and any overlapping changes. Confirm CI includes new tests by name where lists are explicit. Review dependency, data rights, logging and [threat controls](THREAT_MODEL.md). Independent reviewer signs off or owner records exception.

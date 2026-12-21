@@ -1,13 +1,13 @@
 # Delivery plan and owner decisions
 
-2026-12-20 · [M0 brief](PRODUCT_BRIEF.md). Only LN-SEC-001 is in scope now. Proposed PR groups below are local planning labels, not GitHub issues or approvals. Estimates are engineering days for one contributor including tests, excluding review waits, procurement and rollout. Re-estimate after each gate.
+2026-12-20 · [M0 brief](PRODUCT_BRIEF.md). [PR #52](https://github.com/zrogers010/linknodes/pull/52) merged LN-SEC-001, 002 and the offline portion of 003. Current development covers bounded observations, an additive API, the web experience and feed examples (003 part 2, 009, 004, 005). Deployment and live enablement require separate approval. Estimates are engineering days, excluding review and rollout.
 
-## First code PR for approval
+## Identity foundation (merged)
 
-**LN-SEC-002 · B · proposed · 1–2 days · low risk · depends on accepted 001.** Suggested branch `feat/ln-sec-002-feed-identity`. Goal: answer “does this exact selection exist in this dated registry?” without changing any existing lookup.
+**LN-SEC-002 · B · merged.** Goal: answer “does this exact selection exist in this dated registry?” without changing any existing lookup.
 
 1. Freeze small synthetic registry fixtures in `backend/test_feed_identity.py`. Pin UTC date and snapshot identity. Cover two networks with the same symbol, base vs SVR, same slug on different environments, wrong chain ID, wrong proxy, path/key conflict, missing source fields, ambiguity and unknown paths. Include past/today/future shutdown, malformed dates and category-only deprecation.
-2. Add `backend/feed_identity.py` with typed immutable request, snapshot and result records. Require environment, network slug, chain ID, exact feed path and expected proxy. Validate against the supplied snapshot; carry source, revision, generation time, lifecycle and explicit reason. Missing retrieval time stays unknown. Use `build_registry.compute_feed_status` with an injected UTC date where appropriate. Never import `main`, guess an alias, mutate the snapshot or perform I/O.
+2. Add `backend/feed_identity.py` with typed immutable request, snapshot and result records. Require environment, network slug, chain ID, exact feed path and expected proxy. Validate against the supplied snapshot; carry source, revision, generation time, lifecycle and explicit reason. If retrieval time is unknown, return `retrieved_at: null` rather than substituting generation time. Use `build_registry.compute_feed_status` with an injected UTC date where appropriate. Never import `main`, guess an alias, mutate the snapshot or perform I/O.
 3. Add the test file to the explicit backend pytest list in `.github/workflows/ci.yml` without changing permissions or triggers. Run `python -m pytest -q test_feed_identity.py test_shutdown.py test_svr_matching.py test_request_time_status.py` from `backend/`, then the [baseline suite](RELEASE_CHECKLIST.md). Attach a sample exact result and a mismatch with no resolved target, fixture matrix and diff summary.
 
 Acceptance: same inputs yield the same result without network or wall clock; an exact SVR path matches only itself; a mismatched environment cannot fall through; inactive and indeterminate are distinguishable. Registry match must not imply live chain/interface verification. No changes to `_resolve`, `_read_feed`, public schema, UI, builders, generated datasets, image, dependencies or deployment. Revert this isolated commit to remove the module and test registration.
@@ -18,7 +18,7 @@ Each entry owns only the named scope. Split substeps into independently reviewab
 
 ### M0 — repository baseline
 
-**LN-SEC-001 · manager · ready for review · 0.5–1 day · low · no dependencies.** Seven files in `docs/security/` only. Record observed product, source limitations, [architecture](ARCHITECTURE.md), [risks](THREAT_MODEL.md), tests, public samples and decisions. Acceptance: links resolve, diff stays documentation-only, commands and gaps are recorded and 002 is independently reviewable. Evidence: [baseline](RELEASE_CHECKLIST.md) and local screenshot handoff. No application or deployment changes. Rollback: revert documentation commit.
+**LN-SEC-001 · manager · merged.** Seven files in `docs/security/` only. Record observed product, source limitations, [architecture](ARCHITECTURE.md), [risks](THREAT_MODEL.md), tests, public samples and decisions. Evidence: [baseline](RELEASE_CHECKLIST.md) and local screenshot handoff. No application or deployment changes. Rollback: revert documentation commit.
 
 ### M1 — exact, bounded feed health
 

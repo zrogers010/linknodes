@@ -1,18 +1,19 @@
-import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { PageLayout } from '../components/PageLayout'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
+import { FeedHealth } from '../components/FeedHealth'
+import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
 import { apiUrl, withQuery } from '../config'
 import { useEnvironment } from '../EnvironmentContext'
+import {
+  catalogLink, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey, readError, summarize, utc,
+} from '../security/feedHealth'
+import { feedMetadata } from '../security/metadata.js'
+import { buildSnippet } from '../snippets'
+import type { HealthReport, Registry, SandboxState } from '../types'
 
-interface FeedData {
-  success: boolean
-  payload: {
-    price: number
-    unix_timestamp: number
-    staleness_seconds: number
-  }
+interface LegacyResult {
   meta: {
     network: string
     chain_id: number
@@ -20,297 +21,223 @@ interface FeedData {
     contract_address: string
     explorer_url: string
     decimals: number
-    heartbeat_seconds: number
-    deviation_threshold_pct: number
-    feed_type: string
-    risk_category: string
-    market_hours?: string
-    freshness?: {
-      status: string
-      message: string
-    }
-    resolved_from?: string
+    heartbeat_seconds: number | null
+    deviation_threshold_pct: number | null
+    freshness?: { status: string; message: string }
     resolved_to?: string
     resolution_note?: string
   }
+  payload: { price: number; unix_timestamp: number; staleness_seconds: number; raw_integer?: string }
 }
 
+type Result = { report: HealthReport } | { legacy: LegacyResult } | { error: string; status: number }
+const panel = 'rounded-2xl border border-ink-700 bg-ink-900 p-4 sm:p-6'
+const link = 'text-accent-300 hover:underline'
+const copy = 'min-h-9 min-w-9 shrink-0 justify-center rounded-lg border border-ink-600'
+
 export function FeedDetailPage() {
-  const { chain, feed } = useParams<{ chain: string; feed: string }>()
-  const { environment } = useEnvironment()
-  const [data, setData] = useState<FeedData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const queryPath = withQuery(`/v1/query/${chain}/${feed}`, { environment })
+  const { chain = '', feed = '' } = useParams()
+  const { registry, revision } = useEnvironment()
+  if (!registry) return null
+  // Remount on selection changes so even the first paint cannot show an old value.
+  return <FeedDetail key={JSON.stringify([registry.environment, revision, chain, feed])}
+    registry={registry} chain={chain} slug={feed} />
+}
+
+function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: string; slug: string }) {
+  const { environment, healthEnabled, revision, recordObservation } = useEnvironment()
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<Result | null>(null)
+  const selection = useMemo(() => catalogSelection(registry, chain, slug), [registry, chain, slug])
+  const target = useMemo(() => healthEnabled && selection && revision ? {
+    environment, network: chain, path: slug, chain_id: selection.net.chain_id, proxy: selection.feed.address, revision,
+  } : null, [healthEnabled, selection, revision, environment, chain, slug])
+  const route = `${encodeURIComponent(chain)}/${encodeURIComponent(slug)}`
+  const path = healthEnabled ? target && healthPath(target) : withQuery(`/v1/query/${route}`, { environment })
+  const url = path && apiUrl(path)
 
   useEffect(() => {
-    if (!chain || !feed) return
-
-    setLoading(true)
-    setError(null)
-
-    fetch(apiUrl(queryPath))
-      .then(async (r) => {
-        const json = await r.json()
-        if (!r.ok) {
-          setError(json.detail || 'Feed not found')
-          setData(null)
-        } else {
-          setData(json)
-          setError(null)
+    if (!url) return
+    const controller = new AbortController()
+    const { signal } = controller
+    const load = async (): Promise<Result> => {
+      const response = await fetch(url, { signal, cache: 'no-store' })
+      if (!response.ok) return { status: response.status, error: readError(response.status) }
+      const data = await response.json()
+      if (target) {
+        if (!matchesReport(data, target)) {
+          return { status: 0, error: 'Unconfirmed report. Check the identity, provider chain and report version before retrying.' }
         }
-      })
-      .catch((e) => {
-        setError(String(e))
-        setData(null)
-      })
-      .finally(() => setLoading(false))
-  }, [chain, feed, queryPath])
-
-  if (loading) {
-    return (
-      <PageLayout>
-        <div className="flex items-center justify-center py-20">
-          <div className="text-slate-400">Loading feed data...</div>
-        </div>
-      </PageLayout>
-    )
-  }
-
-  if (error || !data) {
-    return (
-      <PageLayout>
-        <SEO
-          title={`Feed Not Found - LinkNodes.io`}
-          description={`The feed ${feed} on ${chain} was not found.`}
-          path={`/feeds/${chain}/${feed}`}
-        />
-        <div className="mx-auto max-w-3xl py-10">
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-6">
-            <h2 className="mb-2 text-lg font-bold text-rose-400">Feed Not Found</h2>
-            <p className="mb-4 text-sm text-slate-300">{error || 'This feed does not exist.'}</p>
-            <div className="flex gap-2">
-              <Link
-                to={`/feeds/${chain}`}
-                className="rounded-lg bg-ink-700 px-4 py-2 text-sm font-medium text-white hover:bg-ink-600"
-              >
-                View {chain} feeds
-              </Link>
-              <Link
-                to="/feeds"
-                className="rounded-lg bg-ink-700 px-4 py-2 text-sm font-medium text-white hover:bg-ink-600"
-              >
-                All feeds
-              </Link>
-            </div>
-          </div>
-        </div>
-      </PageLayout>
-    )
-  }
-
-  const { meta, payload } = data
-  const networkLabel = meta.network.charAt(0).toUpperCase() + meta.network.slice(1)
-
-  // Solidity snippet
-  const soliditySnippet = `// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
-
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
-
-contract PriceConsumer {
-    AggregatorV3Interface internal constant FEED =
-        AggregatorV3Interface(${meta.contract_address});
-    
-    function latestPrice() external view returns (int256 price, uint8 decimals) {
-        (uint80 roundId, int256 answer,, uint256 updatedAt,) = FEED.latestRoundData();
-        require(answer > 0, "Invalid price");
-        require(updatedAt > 0, "Round not complete");
-        require(roundId > 0, "Invalid round");
-        
-        uint256 HEARTBEAT = ${meta.heartbeat_seconds}; // this feed's catalog heartbeat
-        require(block.timestamp - updatedAt <= HEARTBEAT + 900, "Stale price");
-        
-        return (answer, FEED.decimals());
+        return { report: data }
+      }
+      if (!data?.success || !data.meta?.contract_address || typeof data.payload?.price !== 'number') {
+        return { status: 0, error: 'Incomplete lookup response. Retry later.' }
+      }
+      return { legacy: data }
     }
-}`
+    // A discarded StrictMode mount must not start a second oracle request.
+    queueMicrotask(async () => {
+      if (signal.aborted) return
+      const next: Result = await load().catch(() => ({ error: readError(0), status: 0 }))
+      if (signal.aborted) return
+      if (target) {
+        recordObservation(observationKey(target.revision, chain, slug), 'report' in next ? summarize(next.report) : null)
+      }
+      setResult(next)
+    })
+    return () => controller.abort()
+  }, [url, attempt, target, recordObservation, chain, slug])
 
-  // JavaScript snippet
-  const jsSnippet = `// npm install ethers
-import { ethers } from "ethers";
-
-const FEED_ADDRESS = "${meta.contract_address}";
-const FEED_ABI = [
-  "function latestRoundData() view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
-  "function decimals() view returns (uint8)"
-];
-
-const provider = new ethers.JsonRpcProvider("YOUR_RPC_URL");
-const feed = new ethers.Contract(FEED_ADDRESS, FEED_ABI, provider);
-
-const [roundId, answer, startedAt, updatedAt, answeredInRound] = await feed.latestRoundData();
-const decimals = await feed.decimals();
-
-const price = Number(answer) / Math.pow(10, decimals);
-console.log("${meta.feed_name}:", price);`
-
-  const seoTitle = `${meta.feed_name} on ${networkLabel} - Live Chainlink Price Feed`
-  const seoDescription = `Get ${meta.feed_name} price data from Chainlink on ${networkLabel}. Proxy: ${meta.contract_address}. Heartbeat: ${meta.heartbeat_seconds}s. ${meta.resolution_note ? 'SVR feed with Smart Value Recapture. ' : ''}Free, production-ready code snippets.`
+  function retry() {
+    setResult(null)
+    setAttempt(n => n + 1)
+  }
+  const report = result && 'report' in result ? result.report : null
+  const legacy = result && 'legacy' in result ? result.legacy : null
+  const meta = legacy?.meta
+  const feed = selection?.feed
+  const net = selection?.net
+  const today = report?.identity.utc_date ?? new Date().toISOString().slice(0, 10)
+  const state = report?.identity.lifecycle ?? (feed ? lifecycle(feed, today) : 'unknown')
+  const legacyMatch = !!meta && !!selection && meta.network === chain && meta.chain_id === selection.net.chain_id &&
+    (!meta.resolved_to || meta.resolved_to === slug) && meta.contract_address.toLowerCase() === selection.feed.address.toLowerCase()
+  const canShowExamples = (legacyMatch || !!report?.identity.target) && (state === 'active' || state === 'deprecating')
+  const missing = !selection && healthEnabled
+  const label = net?.label ?? chain
 
   return (
     <PageLayout>
-      <SEO
-        title={seoTitle}
-        description={seoDescription}
-        path={`/feeds/${chain}/${feed}`}
-        jsonLd={{
-          '@context': 'https://schema.org',
-          '@type': 'DataFeed',
-          name: meta.feed_name,
-          description: `Chainlink ${meta.feed_name} price feed on ${networkLabel}`,
-          provider: {
-            '@type': 'Organization',
-            name: 'Chainlink',
-            url: 'https://chain.link'
-          },
-          url: `https://www.linknodes.io/feeds/${chain}/${feed}`,
-          identifier: meta.contract_address
-        }}
-      />
-
-      <div className="mx-auto max-w-5xl">
-        {/* Breadcrumbs */}
-        <div className="mb-4 flex items-center gap-2 text-sm">
-          <Link to="/feeds" className="text-slate-400 hover:text-accent-300">
-            All Feeds
-          </Link>
-          <span className="text-slate-600">/</span>
-          <Link to={`/feeds/${chain}`} className="text-slate-400 hover:text-accent-300">
-            {networkLabel}
-          </Link>
-          <span className="text-slate-600">/</span>
-          <span className="text-slate-200">{feed}</span>
-        </div>
-
-        {/* Feed header */}
-        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-6">
-          <div className="mb-4 flex items-start justify-between">
-            <div>
-              <h1 className="mb-2 text-2xl font-bold text-white">{meta.feed_name}</h1>
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-slate-400">{networkLabel}</span>
-                <span className="rounded-full bg-ink-700 px-2 py-0.5 text-xs font-medium text-slate-300">
-                  {meta.feed_type}
-                </span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                  meta.risk_category === 'low' ? 'bg-emerald-500/10 text-emerald-400' :
-                  meta.risk_category === 'medium' ? 'bg-yellow-500/10 text-yellow-400' :
-                  'bg-slate-700 text-slate-300'
-                }`}>
-                  {meta.risk_category}
-                </span>
+      {feed ? <SEO {...feedMetadata(chain, slug, label, feed)} /> : (
+        <SEO title={missing || (result && 'status' in result && result.status === 404) ? 'Feed not found' : 'Feed lookup'}
+          description={`Look up ${slug} on ${chain}.`} path={`/feeds/${route}`} />
+      )}
+      <div className="mx-auto max-w-5xl space-y-5 text-sm wrap-anywhere">
+        <nav aria-label="Feed navigation" className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Link className={link} to={catalogLink('/feeds', environment)}>All feeds</Link>
+          {net && <Link className={link} to={catalogLink(`/feeds/${encodeURIComponent(chain)}`, environment)}>{label}</Link>}
+          <Link className={`${link} sm:ml-auto`} to={catalogLink('/security/oracles', environment)}>Oracle catalog →</Link>
+        </nav>
+        <header className={panel}>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-accent-300">{environment} · {label}{net && ` · Chain ID ${net.chain_id}`}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">{feed?.name ?? meta?.feed_name ?? slug}</h1>
+          <code className="text-xs text-slate-400">{chain}/{slug}</code>
+          {feed && net && (
+            <>
+              <div className="my-4 flex flex-wrap gap-2 text-xs [&>span]:rounded-md [&>span]:bg-ink-800 [&>span]:px-2 [&>span]:py-1">
+                <span>{feed.feed_type} · {feed.product_type || 'Unknown product'}</span>
+                <span>Pricing risk: {feed.category}</span>
+                <span className={state === 'active' ? 'text-slate-200' : 'text-amber-300'}>Lifecycle: {state.replaceAll('_', ' ')}{feed.shutdown_date && ` · Shutdown ${feed.shutdown_date} UTC`}</span>
+                {feed.base_path && <span>Base path: {feed.base_path}</span>}
               </div>
-            </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-white">
-                ${payload.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })}
+              <p className="text-xs text-slate-400">Catalog proxy</p>
+              <div className="flex items-center gap-3">
+                <code className="min-w-0 break-all text-slate-100">{feed.address}</code>
+                <CopyButton text={feed.address} className={copy} />
               </div>
-              <div className="text-xs text-slate-400">
-                {meta.freshness?.status === 'market_closed'
-                  ? meta.freshness.message
-                  : `Updated ${payload.staleness_seconds}s ago`}
-              </div>
-            </div>
-          </div>
-
-          {/* Resolution note for SVR feeds */}
-          {meta.resolution_note && (
-            <div className="rounded-lg border border-accent-500/30 bg-accent-500/5 p-3">
-              <p className="text-sm text-accent-200">
-                <strong>Note:</strong> {meta.resolution_note}
-              </p>
-              {meta.resolved_from && (
-                <p className="mt-1 text-xs text-slate-400">
-                  Resolved from <code className="rounded bg-ink-800 px-1">{meta.resolved_from}</code> to{' '}
-                  <code className="rounded bg-ink-800 px-1">{meta.resolved_to}</code>
-                </p>
-              )}
-            </div>
+              <a href={`${net.explorer}/address/${feed.address}`} target="_blank" rel="noopener noreferrer" className={link}>View on block explorer ↗</a>
+              <dl className="my-5 grid grid-cols-2 gap-4 border-t border-ink-700 pt-4 sm:grid-cols-3 [&_dt]:text-xs [&_dt]:text-slate-400">
+                <div><dt>Base / quote</dt><dd>{feed.base || 'Unknown'} / {feed.quote || 'Unknown'}</dd></div>
+                <div><dt>Catalog decimals</dt><dd>{feed.decimals ?? 'Unknown'}</dd></div>
+                <div><dt>Market hours</dt><dd>{feed.market_hours || 'Unknown'}</dd></div>
+                <div><dt>Heartbeat</dt><dd>{feed.heartbeat && feed.heartbeat > 0 ? `${feed.heartbeat} s` : 'Unknown'}</dd></div>
+                <div><dt>Deviation threshold</dt><dd>{feed.deviation_threshold_pct == null ? 'Unknown' : `${feed.deviation_threshold_pct}%`}</dd></div>
+                <div><dt>Lifecycle date</dt><dd>{today} UTC</dd></div>
+              </dl>
+              <details className="text-xs leading-5 text-slate-400">
+                <summary className="cursor-pointer text-slate-300">Catalog source · Generated {utc(registry.generated_at)}</summary>
+                <p>{registry.source} v{registry.version} · Retrieved: {utc(report?.identity.snapshot?.retrieved_at)}</p>
+                {revision && <p>SHA-256: <code>{revision}</code></p>}
+              </details>
+            </>
           )}
-        </div>
-
-        {/* Contract details */}
-        <div className="mb-6 rounded-2xl border border-ink-700 bg-ink-900 p-6">
-          <h2 className="mb-4 text-base font-bold text-white">Contract Details</h2>
-          <dl className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-slate-400">Proxy Address</dt>
-              <dd className="mt-1 flex items-center gap-2">
-                <code className="text-sm text-slate-200">{meta.contract_address}</code>
-                <CopyButton text={meta.contract_address} />
-              </dd>
+        </header>
+        {missing ? (
+          <p role="alert" className={panel}>Exact feed not found in the {environment} catalog, or the proxy is invalid. Check the environment and case-sensitive path. No alternative feed was queried.</p>
+        ) : !url ? (
+          <p role="alert" className={panel}>Health unavailable: the browser could not verify the catalog revision. Open this page over HTTPS with Web Crypto enabled.</p>
+        ) : !result ? (
+          <p role="status" className={panel}>{healthEnabled ? 'Requesting a latest-round report…' : 'Looking up the latest round…'}</p>
+        ) : 'error' in result ? (
+          <section role="alert" className={`${panel} space-y-3`}>
+            <p className="text-amber-200">{result.error}</p>
+            {result.status === 409 ? <button className={link} onClick={() => window.location.reload()}>Reload catalog</button>
+              : result.status !== 404 && <button className={link} onClick={retry}>Retry read</button>}
+          </section>
+        ) : report ? <FeedHealth report={report} retry={retry} /> : legacy && (
+          <LegacyLookup data={legacy} matched={legacyMatch} />
+        )}
+        {report?.identity.target && !report.policy && (
+          <p className={panel}>
+            This profile has no health policy.{' '}
+            <a className={link} href={apiUrl(withQuery(`/v1/query/${route}`, { environment }))} target="_blank" rel="noopener noreferrer">
+              Open the standard lookup (JSON)
+            </a>. It may resolve a different variant; verify the returned proxy.
+          </p>
+        )}
+        {url && (
+          <section className={panel}>
+            <h2 className="mb-2 text-xs text-slate-400">{healthEnabled ? 'Exact health request' : 'Standard lookup'} · GET</h2>
+            <div className="flex items-start gap-3">
+              <code className="min-w-0 flex-1 break-all text-xs">{url}</code>
+              <CopyButton text={url} className={copy} />
             </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-400">Decimals</dt>
-              <dd className="mt-1 text-sm text-slate-200">{meta.decimals}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-400">Heartbeat</dt>
-              <dd className="mt-1 text-sm text-slate-200">{meta.heartbeat_seconds}s ({(meta.heartbeat_seconds / 60).toFixed(0)} minutes)</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-400">Deviation Threshold</dt>
-              <dd className="mt-1 text-sm text-slate-200">{meta.deviation_threshold_pct}%</dd>
-            </div>
-          </dl>
-          <div className="mt-4">
-            <a
-              href={meta.explorer_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-accent-400 hover:text-accent-300"
-            >
-              View on block explorer →
-            </a>
-          </div>
-        </div>
-
-        {/* Code snippets */}
-        <div className="space-y-4">
-          {/* Solidity */}
-          <div className="rounded-2xl border border-ink-700 bg-ink-900">
-            <div className="flex items-center justify-between border-b border-ink-700 p-4">
-              <h3 className="text-sm font-bold text-white">Solidity</h3>
-              <CopyButton text={soliditySnippet} />
-            </div>
-            <pre className="overflow-x-auto p-4 text-xs leading-relaxed text-slate-300">
-              <code>{soliditySnippet}</code>
-            </pre>
-          </div>
-
-          {/* JavaScript */}
-          <div className="rounded-2xl border border-ink-700 bg-ink-900">
-            <div className="flex items-center justify-between border-b border-ink-700 p-4">
-              <h3 className="text-sm font-bold text-white">JavaScript (ethers.js)</h3>
-              <CopyButton text={jsSnippet} />
-            </div>
-            <pre className="overflow-x-auto p-4 text-xs leading-relaxed text-slate-300">
-              <code>{jsSnippet}</code>
-            </pre>
-          </div>
-        </div>
-
-        {/* API example */}
-        <div className="mt-6 rounded-xl border border-ink-700 bg-ink-900 p-4">
-          <p className="mb-2 text-sm text-slate-400">Query this feed via API:</p>
-          <div className="flex items-center gap-2">
-            <code className="flex-1 rounded bg-ink-800 px-3 py-2 text-xs text-slate-300">
-              {apiUrl(queryPath)}
-            </code>
-            <CopyButton text={apiUrl(queryPath)} />
-          </div>
-        </div>
+            {!healthEnabled && (
+              <p className="mt-3 text-slate-400">
+                A standard lookup can return a different feed or network. Verify the chain, proxy and units, then set your own age limit and fallback.{' '}
+                <Link className={link} to={catalogLink('/security/methodology', environment)}>Methodology →</Link>
+              </p>
+            )}
+          </section>
+        )}
+        {canShowExamples && <Examples registry={registry} state={{ network: chain, feed: slug }} />}
       </div>
     </PageLayout>
+  )
+}
+
+function LegacyLookup({ data: { meta, payload }, matched }: { data: LegacyResult; matched: boolean }) {
+  const { environment } = useEnvironment()
+  return (
+    <section className={`${panel} space-y-2`}>
+      <h2 className="font-semibold text-white">Latest round · Standard lookup</h2>
+      {!matched && (
+        <div className="space-y-2 text-amber-200">
+          <p>Not an exact catalog match. The following result is for {meta.feed_name} on {meta.network} (chain ID {meta.chain_id}). Examples are withheld.</p>
+          {meta.resolved_to && <Link className={link} to={catalogLink(`/feeds/${encodeURIComponent(meta.network)}/${encodeURIComponent(meta.resolved_to)}`, environment)}>Open resolved path: {meta.resolved_to} →</Link>}
+          {meta.resolution_note && <p>{meta.resolution_note}</p>}
+          <div className="flex items-center gap-3"><a className={`${link} min-w-0 break-all font-mono`} href={meta.explorer_url} rel="noopener noreferrer" target="_blank">{meta.contract_address}</a>
+            <CopyButton text={meta.contract_address} className={copy} />
+          </div>
+          <p>Heartbeat: {meta.heartbeat_seconds ?? 'Unknown'} s · Deviation: {meta.deviation_threshold_pct ?? 'Unknown'}%</p>
+        </div>
+      )}
+      <p className="font-mono text-2xl font-semibold text-white">
+        {legacyAnswer(payload.raw_integer, meta.decimals) ?? `≈ ${payload.price.toLocaleString(undefined, { maximumSignificantDigits: 15 })}`}
+      </p>
+      {payload.raw_integer && <p className="text-xs">Raw integer: <code>{payload.raw_integer}</code> · Read decimals: {meta.decimals}</p>}
+      <p className="text-slate-400">Updated {utc(payload.unix_timestamp)} · Age at lookup: {payload.staleness_seconds} s</p>
+      {meta.freshness?.status === 'market_closed' && <p>Legacy session estimate: {meta.freshness.message}</p>}
+    </section>
+  )
+}
+
+function Examples({ registry, state }: { registry: Registry; state: SandboxState }) {
+  const [lang, setLang] = useState<'solidity' | 'javascript'>('solidity')
+  const code = buildSnippet(registry, state, lang)
+  return (
+    <section className={panel}>
+      <h2 className="mb-1 font-bold text-white">Integration examples</h2>
+      <p className="text-slate-400">Review assumptions, configure limits for your application and test before use. Examples do not inherit a health report’s policy.</p>
+      <div className="my-3 flex items-center gap-2">
+        {(['solidity', 'javascript'] as const).map(id => (
+          <button key={id} aria-pressed={id === lang} onClick={() => setLang(id)}
+            className="rounded-lg px-3 py-2 aria-pressed:bg-ink-700 aria-pressed:text-accent-300">
+            {id === 'solidity' ? 'Solidity' : 'JavaScript'}
+          </button>
+        ))}
+        <CopyButton key={lang} text={code} className={`${copy} ml-auto`} />
+      </div>
+      <pre tabIndex={0} aria-label={`${lang} example`} className="max-h-96 overflow-auto rounded-lg bg-ink-950 p-3 text-xs leading-relaxed"><code>{code}</code></pre>
+    </section>
   )
 }

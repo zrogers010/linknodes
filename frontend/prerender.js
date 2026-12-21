@@ -8,7 +8,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { DEFAULT_OG_IMAGE, SITE_URL, TWITTER_SITE, ogImageForPath } from './src/seo-config.js';
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TWITTER_SITE, ogImageForPath } from './src/seo-config.js';
+import { catalogMetadata, feedMetadata, securityPages } from './src/security/metadata.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,6 +100,8 @@ function injectMetaTags(html, {
   jsonLd = null
 }) {
   const resolvedOg = ogImage || ogImageForPath(new URL(canonical).pathname) || DEFAULT_OG_IMAGE;
+  title = escapeHtml(title);
+  description = escapeHtml(description);
   // Replace title
   html = html.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
   
@@ -164,8 +167,8 @@ function injectMetaTags(html, {
   
   // Add JSON-LD if provided
   if (jsonLd) {
-    const jsonLdTag = `\n    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
-    html = html.replace('</head>', `${jsonLdTag}\n  </head>`);
+    const data = JSON.stringify(jsonLd).replaceAll('<', '\\u003c');
+    html = html.replace('</head>', () => `\n    <script id="jsonld-seo" type="application/ld+json">${data}</script>\n  </head>`);
   }
   
   return html;
@@ -190,6 +193,7 @@ function writeHtmlFile(relativePath, html) {
 function escapeHtml(text) {
   return text
     .replace(/&/g, '&amp;')
+    .replace(/\$/g, '&#36;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
@@ -205,17 +209,17 @@ const productPages = [
   {
     path: 'products/data-feeds',
     title: 'Data Feeds — Live Chainlink Price Oracles | LinkNodes.io',
-    description: 'Query 1,400+ live Chainlink Data Feeds across 13 mainnets. Get real-time prices, contract addresses, and production code snippets. Free developer toolkit.'
+    description: 'Query Chainlink Data Feeds by network. Inspect round values, contract addresses and example code in the free developer sandbox.'
   },
   {
     path: 'products/ccip',
     title: 'CCIP — Cross-Chain Interoperability Protocol | LinkNodes.io',
-    description: 'Explore Chainlink CCIP configuration across 49 supported lanes. Generate production code for cross-chain transfers with real contract addresses and fee estimators.'
+    description: 'Explore Chainlink CCIP configuration across 49 supported lanes. Generate example code for cross-chain transfers with contract addresses and fee estimators.'
   },
   {
     path: 'products/vrf',
     title: 'VRF — Verifiable Random Function | LinkNodes.io',
-    description: 'Integrate Chainlink VRF for provably fair random numbers. Get subscription IDs, key hashes, and production-ready smart contracts for on-chain randomness.'
+    description: 'Integrate Chainlink VRF for provably fair random numbers. Explore subscription IDs, key hashes and sample smart contracts for on-chain randomness.'
   },
   {
     path: 'products/functions',
@@ -280,7 +284,7 @@ for (const lane of ccipLanes) {
   
   const html = injectMetaTags(template, {
     title: `${sourceName} → ${destName} CCIP Lane | LinkNodes.io`,
-    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and production code for cross-chain messaging.`,
+    description: `Configure Chainlink CCIP transfers from ${sourceName} to ${destName}. Get router addresses, chain selectors, and example code for cross-chain messaging.`,
     canonical: `${SITE_URL}/products/ccip/${lane.source}/${lane.dest}`
   });
   
@@ -288,102 +292,26 @@ for (const lane of ccipLanes) {
   fileCount++;
 }
 
-// 3. Feed index pages
-const feedIndexHtml = injectMetaTags(template, {
-  title: '1,400+ Chainlink Data Feeds — All Networks | LinkNodes.io',
-  description: 'Browse all Chainlink Data Feeds across 13 mainnet networks. Get proxy addresses, latest prices, heartbeats, and production-ready code for any price feed.',
-  canonical: `${SITE_URL}/feeds`
-});
-writeHtmlFile('feeds', feedIndexHtml);
-fileCount++;
-
-// 4. Per-chain feed index pages (mainnet + testnet)
-for (const [chainId, network] of Object.entries(feedsRegistry.networks)) {
+// 3–5. Match the client SEO component on every catalog and security route.
+function writeCatalogPage(page) {
   const html = injectMetaTags(template, {
-    title: `${network.label} Data Feeds — ${network.feed_count} Chainlink Oracles | LinkNodes.io`,
-    description: `Browse ${network.feed_count} Chainlink price feeds on ${network.label}. Get proxy addresses, heartbeats, decimals, and copy-ready Solidity/JS code for ${network.label} data feeds.`,
-    canonical: `${SITE_URL}/feeds/${chainId}`
+    ...page,
+    title: `${page.title} | ${SITE_NAME}`,
+    canonical: `${SITE_URL}${page.path}`,
   });
-  
-  writeHtmlFile(`feeds/${chainId}`, html);
+  // Nginx looks up the decoded path (some catalog slugs contain spaces or '+').
+  writeHtmlFile(page.path.slice(1).split('/').map(decodeURIComponent).join('/'), html);
   fileCount++;
 }
 
-for (const [chainId, network] of Object.entries(feedsRegistryTestnet.networks)) {
-  const html = injectMetaTags(template, {
-    title: `${network.label} Data Feeds — ${network.feed_count} Chainlink Oracles | LinkNodes.io`,
-    description: `Browse ${network.feed_count} Chainlink price feeds on ${network.label}. Get proxy addresses, heartbeats, decimals, and copy-ready Solidity/JS code for ${network.label} data feeds.`,
-    canonical: `${SITE_URL}/feeds/${chainId}`
-  });
-  
-  writeHtmlFile(`feeds/${chainId}`, html);
-  fileCount++;
-}
-
-// 5. Individual feed pages (mainnet + testnet)
-for (const [chainId, network] of Object.entries(feedsRegistry.networks)) {
-  for (const [feedSlug, feed] of Object.entries(network.feeds)) {
-    // Skip shut_down feeds (past shutdown dates)
-    if (!isFeedVisible(feed)) {
-      continue;
+for (const page of Object.values(securityPages)) writeCatalogPage(page);
+writeCatalogPage(catalogMetadata());
+for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
+  for (const [chainId, network] of Object.entries(registry.networks)) {
+    writeCatalogPage(catalogMetadata(chainId, network.label));
+    for (const [slug, feed] of Object.entries(network.feeds)) {
+      if (isFeedVisible(feed)) writeCatalogPage(feedMetadata(chainId, slug, network.label, feed));
     }
-    
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'DataFeed',
-      name: feed.name,
-      description: `Chainlink ${feed.name} price feed on ${network.label}`,
-      provider: {
-        '@type': 'Organization',
-        name: 'Chainlink',
-        url: 'https://chain.link'
-      },
-      url: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      identifier: feed.address
-    };
-    
-    const html = injectMetaTags(template, {
-      title: `${feed.name} on ${network.label} — Live Chainlink Price Feed | LinkNodes.io`,
-      description: `Get ${feed.name} price data from Chainlink on ${network.label}. Proxy: ${feed.address}. Heartbeat: ${feed.heartbeat}s. Decimals: ${feed.decimals}. Free production code snippets.`,
-      canonical: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      jsonLd
-    });
-    
-    writeHtmlFile(`feeds/${chainId}/${feedSlug}`, html);
-    fileCount++;
-  }
-}
-
-for (const [chainId, network] of Object.entries(feedsRegistryTestnet.networks)) {
-  for (const [feedSlug, feed] of Object.entries(network.feeds)) {
-    // Skip shut_down feeds (past shutdown dates)
-    if (!isFeedVisible(feed)) {
-      continue;
-    }
-    
-    const jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'DataFeed',
-      name: feed.name,
-      description: `Chainlink ${feed.name} price feed on ${network.label}`,
-      provider: {
-        '@type': 'Organization',
-        name: 'Chainlink',
-        url: 'https://chain.link'
-      },
-      url: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      identifier: feed.address
-    };
-    
-    const html = injectMetaTags(template, {
-      title: `${feed.name} on ${network.label} — Live Chainlink Price Feed | LinkNodes.io`,
-      description: `Get ${feed.name} price data from Chainlink on ${network.label}. Proxy: ${feed.address}. Heartbeat: ${feed.heartbeat}s. Decimals: ${feed.decimals}. Free production code snippets.`,
-      canonical: `${SITE_URL}/feeds/${chainId}/${feedSlug}`,
-      jsonLd
-    });
-    
-    writeHtmlFile(`feeds/${chainId}/${feedSlug}`, html);
-    fileCount++;
   }
 }
 
@@ -408,7 +336,8 @@ fileCount++;
   console.log(`✅ Prerendered ${fileCount} HTML files`);
   console.log(`   - ${productPages.length} product pages`);
   console.log(`   - ${ccipLanes.length} CCIP lane pages`);
-  console.log(`   - ${Object.keys(feedsRegistry.networks).length + 1} feed index pages`);
+  console.log(`   - ${Object.keys(securityPages).length} security pages`);
+  console.log(`   - ${Object.keys(feedsRegistry.networks).length + Object.keys(feedsRegistryTestnet.networks).length + 1} feed index pages`);
   // Count filtered feeds (mainnet + testnet)
   const mainnetFilteredCount = Object.values(feedsRegistry.networks).reduce((sum, n) => 
     sum + Object.values(n.feeds).filter(isFeedVisible).length, 0);

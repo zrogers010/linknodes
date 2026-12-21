@@ -7,7 +7,10 @@ This file lists public human pages and the read-only `/v1` API. No API keys. 120
 - [Home](https://www.linknodes.io/): Product suite landing
 - [Data Feeds sandbox](https://www.linknodes.io/products/data-feeds): Query 1,400+ mainnet feeds
 - [CCIP explorer](https://www.linknodes.io/products/ccip): Routers, selectors, Solidity snippets
-- [Feed catalog](https://www.linknodes.io/feeds): All feeds as sortable cards
+- [Feed catalog](https://www.linknodes.io/feeds): Search active and deprecating feeds by network
+- [Security](https://www.linknodes.io/security): Catalog coverage and integration guidance
+- [Oracle catalog](https://www.linknodes.io/security/oracles): Filter by chain, product and lifecycle, without bulk RPC reads
+- [Feed health methodology](https://www.linknodes.io/security/methodology): Evidence, time policies and limitations
 - [RWA / 24/7 hub](https://www.linknodes.io/rwa): Equities, commodities, 24/7 streams list
 - [Chainlink 24/7 explained](https://www.linknodes.io/chainlink-247): Feeds vs Streams, what is live
 - [Chainlink for Agents](https://www.linknodes.io/agents): Beta setup guide and live gateway catalog
@@ -24,7 +27,6 @@ This file lists public human pages and the read-only `/v1` API. No API keys. 120
 - [GET /v1/operators](https://www.linknodes.io/v1/operators): Curated operators
 - [GET /v1/agents/catalog](https://www.linknodes.io/v1/agents/catalog): Cached Chainlink for Agents catalog
 - [GET /healthz](https://www.linknodes.io/healthz): Liveness
-- [MCP stdio package](https://github.com/zrogers010/linknodes/tree/main/packages/linknodes-mcp): `npx` / local `node` server (not published yet)
 - [POST /mcp](https://www.linknodes.io/mcp): Optional Streamable HTTP MCP on the existing backend
 
 ## Optional

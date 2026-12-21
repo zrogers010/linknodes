@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import { ProductLayout } from '../../components/ProductLayout'
+import { catalogLink } from '../../security/feedHealth'
 import { SandboxPage } from '../SandboxPage'
 import { SEO } from '../../components/SEO'
 import { ChartBarIcon } from '../../components/icons/Icon'
@@ -9,7 +11,7 @@ export function DataFeedsPage({ registry }: { registry: Registry }) {
     <>
       <SEO 
         title="Data Feeds — Live Chainlink Price Oracle Sandbox"
-        description="Query 1,400+ live Chainlink Data Feeds across 13 mainnets. Test price feeds for crypto, forex, equities, commodities, and macro data with sub-minute updates."
+        description="Query Chainlink Data Feeds, inspect historical rounds and compare update settings across networks."
         path="/products/data-feeds"
       />
       <ProductLayout
@@ -19,7 +21,8 @@ export function DataFeedsPage({ registry }: { registry: Registry }) {
         status="live"
         description={
           <>
-            Query 1,400+ live price feeds across 13 mainnets. Browse crypto, forex, equities, commodities, and economic data with historical rounds and aggregation details.
+            Browse feed metadata and query current or historical rounds.{' '}
+            <Link className="text-accent-300 hover:underline" to={catalogLink('/security/oracles', registry.environment)}>Explore feed health</Link>
           </>
         }
       >

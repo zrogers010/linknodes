@@ -1,6 +1,6 @@
 # Observation rules and evidence contract
 
-M0 design, not implemented. These proposed v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Only the registry identity portion of `ORACLE_METADATA_MATCH` is proposed for [LN-SEC-002](ROADMAP.md). No source analysis or vulnerability verdicts.
+The [identity resolver and offline evaluator](ROADMAP.md) implement exact registry matching, timestamp, freshness and value checks. These v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Session calendars, sequencer reads, comparisons and monitoring are not covered. No source analysis or vulnerability verdicts.
 
 ## Result contract
 
@@ -15,11 +15,11 @@ For each evaluation retain `schema_version`, `rule_id`, `rule_version`, `policy_
 
 List all applicable, completed, skipped and indeterminate checks with reasons. A partial result stays partial even if some checks returned `observed`. A dated snapshot match supports only a registry fact; an RPC response supports only that observation. A clock estimate or inferred session must be labeled as an estimate; never promote it to direct evidence. No composite score. Change thresholds or semantics only with a version change, reference review, fixture diff and migration note.
 
-## Proposed rules
+## Rule definitions
 
 ### ORACLE_METADATA_MATCH v1 — registry first
 
-Given an explicit environment, chain ID, network, feed path, proxy and snapshot, require one exact, visible record. Verify chain mapping, record path and address, not the pair label. A match yields `exact_registry_match` with category, variant, lifecycle and snapshot. A deprecating record retains its warning. A past shutdown returns `inactive`, not an alternate. Invalid dates, missing context, differing snapshots, ambiguous aliases and identity conflicts have distinct reasons. Do not issue a read for an unresolved target.
+Given an explicit environment, chain ID, network, feed path, proxy and snapshot, require one exact, visible record. Verify chain mapping, record path and address, not the pair label. A match yields `exact_registry_match` with category, optional `base_path`, lifecycle and snapshot. A deprecating record retains its warning. A past shutdown returns `inactive`, not an alternate. Invalid dates, missing context, differing snapshots, ambiguous aliases and identity conflicts have distinct reasons. Do not issue a read for an unresolved target.
 
 Runtime chain and interface confirmation are separate coverage items, **not evaluated** by the registry-only stage. A future mismatch must stop interpretation. Test identical symbols across chains, opposite environments, duplicate records, base/SVR siblings, mismatched proxy, missing interface evidence and UTC date boundaries. Reference: [proxy API](https://docs.chain.link/data-feeds/api-reference).
 

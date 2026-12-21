@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { securityPages } from './src/security/metadata.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -112,7 +113,7 @@ for (const [chainId, network] of Object.entries(feedsRegistry.networks)) {
   for (const [feedSlug, feedMeta] of Object.entries(network.feeds)) {
     if (isFeedVisible(feedMeta)) {
       feedPages.push({
-        url: `/feeds/${chainId}/${feedSlug}`,
+        url: `/feeds/${encodeURIComponent(chainId)}/${encodeURIComponent(feedSlug)}`,
         priority: 0.7,
         changefreq: 'daily'
       });
@@ -132,7 +133,7 @@ for (const [chainId, network] of Object.entries(feedsRegistryTestnet.networks)) 
   for (const [feedSlug, feedMeta] of Object.entries(network.feeds)) {
     if (isFeedVisible(feedMeta)) {
       feedPages.push({
-        url: `/feeds/${chainId}/${feedSlug}`,
+        url: `/feeds/${encodeURIComponent(chainId)}/${encodeURIComponent(feedSlug)}`,
         priority: 0.7,
         changefreq: 'daily'
       });
@@ -201,6 +202,11 @@ ${lanes.map(lane => `  <url>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
+${Object.values(securityPages).map(page => `  <url>
+    <loc>https://www.linknodes.io${page.path}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`).join('\n')}
 ${feedPages.map(page => `  <url>
     <loc>https://www.linknodes.io${page.url}</loc>
     <changefreq>${page.changefreq}</changefreq>
@@ -218,6 +224,6 @@ ${feedPages.map(page => `  <url>
   const outputPath = path.join(__dirname, 'public/sitemap.xml');
   fs.writeFileSync(outputPath, sitemap);
   console.log(`Sitemap generated: ${outputPath}`);
-  console.log(`Total URLs: ${lanes.length + feedPages.length + 11}`);
+  console.log(`Total URLs: ${lanes.length + feedPages.length + Object.keys(securityPages).length + 11}`);
 }
 

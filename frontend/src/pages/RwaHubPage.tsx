@@ -5,6 +5,7 @@ import { SEO } from '../components/SEO'
 import { BuildingBankIcon, CalendarIcon, ChevronRightIcon, ExternalLinkIcon, InfoCircleIcon } from '../components/icons/Icon'
 import { apiUrl, withQuery } from '../config'
 import { useEnvironment } from '../EnvironmentContext'
+import { catalogLink } from '../security/feedHealth'
 import {
   SESSION_LABEL,
   SESSION_STYLE,
@@ -209,7 +210,8 @@ export function RwaHubPage({ registry }: { registry: Registry }) {
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
               On-chain Data Feeds for equities, commodities, and tokenized assets, with live prices from the same reads as the sandbox.
-              Chainlink 24/7 Data Streams are listed separately — they have no proxy address and are not queried here.
+              Chainlink 24/7 Data Streams are listed separately — they have no proxy address and are not queried here.{' '}
+              <Link className="text-accent-300 hover:underline" to={catalogLink('/security/methodology', environment)}>How sessions affect freshness</Link>
             </p>
           </div>
           <Link

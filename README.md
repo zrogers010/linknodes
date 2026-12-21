@@ -97,6 +97,8 @@ Open http://localhost:5173.
 
 ## API
 
+The [opt-in feed health API](docs/security/FEED_HEALTH.md) is separate from the standard query and MCP tools. It is disabled by default; consult the running instance's `/v1/openapi.json` before using it.
+
 ### Data Feeds
 
 | Endpoint | Description |

@@ -78,11 +78,80 @@ export interface NetworkMeta {
   feeds: Record<string, FeedMeta>
 }
 
+export type Environment = 'mainnet' | 'testnet'
+
 export interface Registry {
+  environment: Environment
   version: string
   source: string
   generated_at: number
   networks: Record<string, NetworkMeta>
+}
+
+export interface FeedIdentity {
+  environment: Environment
+  network: string
+  chain_id: number
+  path: string
+  proxy: string
+  revision: string
+}
+
+export interface HealthCheck {
+  rule_id: string
+  rule_version: number
+  outcome: 'observed' | 'attention' | 'unknown' | 'unavailable' | 'not_applicable' | 'not_evaluated'
+  reason: string
+}
+
+export interface HealthReport {
+  schema_version: 1
+  identity: {
+    request: FeedIdentity
+    target: FeedIdentity | null
+    snapshot: Pick<Registry, 'environment' | 'source' | 'generated_at' | 'version'> & {
+      revision: string
+      retrieved_at: number | null
+    } | null
+    reason: string
+    lifecycle: string | null
+    utc_date: string
+  }
+  metadata: { heartbeat_s: number | null } | null
+  observation: 'rpc_timeout' | 'rpc_rate_limited' | 'rpc_unavailable' | null | {
+    target: FeedIdentity
+    provider_id: string
+    observed_chain_id: number
+    observed_at_s: number
+    round_id: string
+    requested_round_id: string | null
+    raw_integer: string
+    decimals: number | null
+    started_at_s: number | null
+    updated_at_s: number | null
+    pinned_block: { number: number; timestamp_s: number } | null
+  }
+  policy: {
+    policy_id: string
+    version: number
+    profile: string
+    base: string
+    quote: string
+    tolerance_s: number
+    max_observation_age_s: number
+  } | null
+  evaluated_at_s: number
+  cache_age_s: number | null
+  timestamp: HealthCheck & { clock: string | null; reference_s: number | null; age_s: number | null }
+  freshness: HealthCheck & { limit_s: number | null }
+  value: HealthCheck & { decimal_text: string | null }
+}
+
+export interface ObservationSummary {
+  status: 'observed' | 'unavailable' | 'unknown'
+  time: number
+  value?: string
+  freshness?: string
 }
 
 export interface QueryResult {
