@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 Allow: /products/data-feeds
 Allow: /products/ccip
+Allow: /products/functions
+Allow: /products/vrf
+Allow: /products/automation
 Allow: /feeds
 Allow: /operators
 Allow: /agents
@@ -11,10 +14,6 @@ Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /.well-known/agent.json
 Allow: /v1/openapi.json
-
-Disallow: /products/functions
-Disallow: /products/vrf
-Disallow: /products/automation
 
 Sitemap: https://www.linknodes.io/sitemap.xml
 
