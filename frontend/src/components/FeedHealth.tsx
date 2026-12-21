@@ -95,7 +95,11 @@ export function FeedHealth({ report, retry }: { report: HealthReport; retry: () 
         {policy ? (
           <>
             <p>{policy.policy_id} v{policy.version} · {policy.profile.replaceAll('_', ' ')} · {policy.base} / {policy.quote}</p>
-            <p className="text-slate-300">Freshness limit: {seconds(freshness.limit_s)} ({seconds(report.metadata?.heartbeat_s ?? null)} heartbeat + {seconds(policy.tolerance_s)} configured tolerance). Maximum observation age: {seconds(policy.max_observation_age_s)}.</p>
+            <p className="text-slate-300">
+              {freshness.limit_s === null ? 'Freshness not evaluated.' : `Freshness limit: ${seconds(freshness.limit_s)}.`}
+              {' '}Catalog heartbeat: {seconds(report.metadata?.heartbeat_s ?? null)}. Configured tolerance: {seconds(policy.tolerance_s)}.
+              {' '}Maximum observation age: {seconds(policy.max_observation_age_s)}.
+            </p>
           </>
         ) : <p>No applicable policy. Only confirmed always-on positive prices are covered.</p>}
       </div>
