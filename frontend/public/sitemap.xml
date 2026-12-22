@@ -521,6 +521,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.linknodes.io/security/review</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.linknodes.io/feeds/ethereum</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -862,6 +867,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/ethereum/fdusd-usd</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/ethereum/figre-class-a-ylds-exchange-rate</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1391,6 +1401,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.linknodes.io/feeds/ethereum/spiro-oil-nav</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/ethereum/spiro-oil-por</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.linknodes.io/feeds/ethereum/spy-usd-kalman-24-5</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -1477,6 +1497,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/ethereum/sushi-usd</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/ethereum/svbtc-por</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1757,6 +1782,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/ethereum/wlfi-usd</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/ethereum/wnvdax-usd-shared-svr</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2341,11 +2371,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.linknodes.io/feeds/arbitrum/lusd-usd-svr</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.linknodes.io/feeds/arbitrum/m-nav-arbitrum</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -2612,6 +2637,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/arbitrum/snx-usd</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/arbitrum/sofrai-30d</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -3786,6 +3816,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.linknodes.io/feeds/base/usd3-usdc-exchange-rate</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.linknodes.io/feeds/base/usdai-usd</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -3972,6 +4007,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/base/ynethx-eth-exchange-rate</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/base/yzusd-usd-exchange-rate</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
@@ -5717,6 +5757,11 @@
   </url>
   <url>
     <loc>https://www.linknodes.io/feeds/avalanche/uni-usd</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.linknodes.io/feeds/avalanche/usat-usd</loc>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>

@@ -23,6 +23,15 @@ function page(route, expectBody = true) {
 const home = page('/')
 const catalog = page('/feeds')
 for (const route of ['/security', '/security/oracles', '/security/methodology']) page(route)
+const worksheet = page('/security/review')
+assert.match(worksheet, /Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"/)
+assert.doesNotMatch(worksheet, /googletagmanager|gtag\(|dataLayer|style=|<form\b/i)
+assert.equal(worksheet.match(/<script\b/g)?.length, 1)
+assert.match(worksheet, /<script type="module"[^>]* src="\/assets\/review-[\w-]+\.js"/)
+for (const [, file] of worksheet.matchAll(/(?:src|href)="\/(assets\/[\w-]+\.js)"/g)) {
+  assert.doesNotMatch(read(file), /googletagmanager|gtag\(|dataLayer|localStorage|sessionStorage|sendBeacon|indexedDB/)
+}
+assert.ok(read('sitemap.xml').includes(`<loc>${origin}/security/review</loc>`))
 for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainlink-247']) page(route, false)
 assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
 

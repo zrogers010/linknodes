@@ -2,15 +2,10 @@ import { createContext, useCallback, useContext, useState, useEffect } from 'rea
 import type { ReactNode } from 'react'
 import { matchPath, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { defaultLanePath, laneEnvironment } from './ccip'
-import { registryRevision } from './security/feedHealth'
+import { loadCatalogs, type Catalog } from './security/catalog'
 import type { Environment, ObservationSummary, Registry } from './types'
 
 const healthEnabled = import.meta.env.VITE_FEED_HEALTH === '1'
-
-interface Catalog {
-  registry: Registry
-  revision: string | null
-}
 
 interface EnvironmentContextType {
   environment: Environment
@@ -34,18 +29,6 @@ export function useEnvironment() {
   return context
 }
 
-async function loadRegistry(environment: Environment, signal: AbortSignal): Promise<Catalog> {
-  const url = environment === 'mainnet' ? '/data/registry.json' : '/data/registry_testnet.json'
-  const response = await fetch(url, { signal, cache: healthEnabled ? 'no-cache' : 'default' })
-  if (!response.ok) {
-    throw new Error(`${url} failed: HTTP ${response.status}`)
-  }
-  const bytes = await response.arrayBuffer()
-  const registry: Registry = JSON.parse(new TextDecoder().decode(bytes))
-  if (registry.environment !== environment || !registry.networks) throw new Error(`Invalid ${environment} catalog`)
-  return { registry, revision: healthEnabled ? await registryRevision(bytes) : null }
-}
-
 export function EnvironmentProvider({ children }: { children: ReactNode }) {
   const [preferred, setPreferred] = useState<Environment>('mainnet')
   const [catalogs, setCatalogs] = useState<Record<Environment, Catalog> | null>(null)
@@ -62,12 +45,9 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    Promise.all([
-      loadRegistry('mainnet', controller.signal),
-      loadRegistry('testnet', controller.signal),
-    ])
-      .then(([mainnet, testnet]) => {
-        if (!controller.signal.aborted) setCatalogs({ mainnet, testnet })
+    loadCatalogs(controller.signal, healthEnabled)
+      .then(result => {
+        if (!controller.signal.aborted) setCatalogs(result)
       })
       .catch((e) => {
         if (!controller.signal.aborted) setRegistryError(String(e))

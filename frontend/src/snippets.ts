@@ -1,31 +1,8 @@
 import { isAlwaysOnHours, isSessionBasedHours } from './marketHours.ts'
+import { hasUnits, isCryptoPrice, networks } from './security/profiles.ts'
 import type { Registry, SandboxState } from './types'
 
 export type Lang = 'solidity' | 'javascript' | 'python' | 'curl'
-
-// Match catalog keys and chain IDs, never display labels. No uptime mappings assumed.
-const networks: Record<string, [number, 'mainnet' | 'testnet', 'L2'?]> = {
-  ethereum: [1, 'mainnet'],
-  arbitrum: [42161, 'mainnet', 'L2'],
-  base: [8453, 'mainnet', 'L2'],
-  optimism: [10, 'mainnet', 'L2'],
-  polygon: [137, 'mainnet'],
-  avalanche: [43114, 'mainnet'],
-  bnb: [56, 'mainnet'],
-  gnosis: [100, 'mainnet'],
-  scroll: [534352, 'mainnet', 'L2'],
-  linea: [59144, 'mainnet', 'L2'],
-  celo: [42220, 'mainnet', 'L2'],
-  sonic: [146, 'mainnet'],
-  zksync: [324, 'mainnet', 'L2'],
-  sepolia: [11155111, 'testnet'],
-  'arbitrum-sepolia': [421614, 'testnet', 'L2'],
-  'base-sepolia': [84532, 'testnet', 'L2'],
-  'optimism-sepolia': [11155420, 'testnet', 'L2'],
-  'polygon-amoy': [80002, 'testnet'],
-  'avalanche-fuji': [43113, 'testnet'],
-  'bnb-testnet': [97, 'testnet'],
-}
 
 type Example = {
   chainId: number
@@ -152,16 +129,12 @@ export function buildSnippet(registry: Registry, state: SandboxState, lang: Lang
     return prefix + 'Example withheld: verify feed lifecycle and migration guidance first.'
   }
   const hours = typeof feed.market_hours === 'string' ? feed.market_hours : null
-  const unit = (s: unknown) => typeof s === 'string' && /^[a-zA-Z0-9_.+-]{1,32}$/.test(s)
-  const pair = unit(feed.base) && unit(feed.quote)
+  const pair = hasUnits(feed)
   const decimals = feed.decimals
   if (decimals != null && (!Number.isInteger(decimals) || decimals < 0 || decimals > 255)) {
     return prefix + 'Invalid catalog decimals. Verify the feed scale first.'
   }
-  // "Price" alone also covers exchange rates and realized volatility in the directory.
-  const positivePrice = feed.product_type === 'Price' && feed.feed_type === 'Crypto' &&
-    feed.attribute_type === 'cex_price' && feed.product_type_code === 'RefPrice' &&
-    isAlwaysOnHours(hours) && pair
+  const positivePrice = isCryptoPrice(feed)
   const heartbeat = feed.heartbeat
   const interval = heartbeat && Number.isSafeInteger(heartbeat) && heartbeat > 0 ? `${heartbeat}s` : 'unknown'
   const generated = Number.isSafeInteger(registry.generated_at) && registry.generated_at > 0 && registry.generated_at <= 253402300799

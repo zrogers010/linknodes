@@ -72,6 +72,7 @@ jobs:
           cd frontend
           node --experimental-strip-types test-market-hours.js
           node --experimental-strip-types test-feed-health.js
+          node --experimental-strip-types test-review.js
           node --experimental-strip-types test-ccip.js
 
       - name: Test emitted integration examples
@@ -254,7 +255,7 @@ jobs:
           cd frontend/dist
           # Check key prerendered files
           test -f feeds/ethereum/eth-usd/index.html || { echo "❌ Missing feeds/ethereum/eth-usd/index.html"; exit 1; }
-          for route in security security/oracles security/methodology; do
+          for route in security security/oracles security/methodology security/review; do
             test -f "$route/index.html"
             grep -Fq "rel=\"canonical\" href=\"https://www.linknodes.io/$route\"" "$route/index.html"
             grep -Fq "<loc>https://www.linknodes.io/$route</loc>" sitemap.xml
@@ -294,6 +295,9 @@ jobs:
           curl -fsS "$origin/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
             -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -e '.result.tools | length == 8'
       
+      - name: Verify page revalidation without disabling asset caching
+        run: node frontend/test-cache.mjs http://localhost:8080
+
       - name: Test valid routes return 200 with unique meta tags
         run: |
           echo "Testing valid routes..."
@@ -596,6 +600,9 @@ jobs:
           
           echo "✅ Frontend container started"
       
+      - name: Verify production cache policies
+        run: node frontend/test-cache.mjs http://localhost:8080
+
       - name: Test prerendered routes
         run: |
           echo "Testing prerendered routes in Docker image..."
