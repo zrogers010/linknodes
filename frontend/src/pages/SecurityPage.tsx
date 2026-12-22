@@ -10,9 +10,10 @@ export function SecurityNav() {
   return (
     <nav aria-label="Security" className="mb-6 flex flex-wrap gap-x-5 border-b border-ink-700 text-sm">
       {Object.values(securityPages).map(({ path }, i) => (
-        <NavLink key={path} end to={catalogLink(path, environment)}
+        <NavLink key={path} end reloadDocument={path === securityPages.review.path}
+          to={path === securityPages.review.path ? path : catalogLink(path, environment)}
           className={({ isActive }) => `border-b-2 py-3 ${isActive ? 'border-accent-400 text-accent-300' : 'border-transparent text-slate-400 hover:text-white'}`}>
-          {['Overview', 'Oracles', 'Methodology'][i]}
+          {['Overview', 'Oracles', 'Methodology', 'Worksheet'][i]}
         </NavLink>
       ))}
     </nav>
@@ -57,6 +58,7 @@ export function SecurityPage() {
           <section>
             <h2 className="mb-2 text-base font-semibold text-white">What still needs review?</h2>
             <p>One observation cannot verify your consumer. Choose application limits, check L2 sequencer requirements and test failure handling.</p>
+            <a className="mt-2 block text-accent-300 hover:underline" href={securityPages.review.path}>Start a local integration worksheet →</a>
             <Link className="mt-2 inline-block text-accent-300 hover:underline" to={catalogLink('/security/methodology', environment)}>Read the methodology →</Link>
           </section>
         </div>

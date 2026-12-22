@@ -109,7 +109,7 @@ test('only a known round counts as observed, even after a failed read or inactiv
 })
 
 test('shared static and client metadata have distinct canonical paths and no repeated brand', () => {
-  assert.deepEqual(Object.values(securityPages).map(p => p.path), ['/security', '/security/oracles', '/security/methodology'])
+  assert.deepEqual(Object.values(securityPages).map(p => p.path), ['/security', '/security/oracles', '/security/methodology', '/security/review'])
   const page = feedMetadata('chain', 'a+b c', 'Chain', { name: 'A / B', address: target.proxy })
   assert.equal(page.path, '/feeds/chain/a%2Bb%20c')
   assert.equal(page.jsonLd.url, `https://www.linknodes.io${page.path}`)

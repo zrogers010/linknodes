@@ -17,6 +17,11 @@ export const securityPages = {
     title: 'Feed health methodology',
     description: 'How LinkNodes interprets registry metadata, timestamps, heartbeat, tolerance and raw answers, including limits and corrections.',
   },
+  review: {
+    path: '/security/review',
+    title: 'Feed integration worksheet',
+    description: 'Choose a public Chainlink feed, work through a local checklist and preview a JSON record of your review. No uploads or live reads.',
+  },
 }
 
 export function catalogMetadata(chain = '', label = '') {

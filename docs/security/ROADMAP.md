@@ -28,13 +28,13 @@ Each entry owns only the named scope. Split substeps into independently reviewab
 
 **LN-SEC-005 · A with B review · proposed · 2–4 days · high · after 002 and approved product profiles.** Coordinate `frontend/src/snippets.ts`, `pages/FeedDetailPage.tsx`, related copy and `backend/validate_snippets_forge.py`. Separate emitted-template fixture tests from guidance changes. Show explicit units, time policy, unsupported cases and reviewed per-chain assumptions. Exercise L1/L2, testnet, session, missing configuration and precision examples. Attach emitted examples, pinned build versions, controlled compile/test results and limitations. No transaction execution or coverage claim for unrelated templates. Risk: incorrect copyable guidance. Rollback: withdraw affected template or restore reviewed version; do not restore unsupported guarantees.
 
-### M2 — hold for scope decision
+### M2 — local integration worksheet (implementation for review)
 
-The original scanner tasks are **not approved or delivered**. The following estimates apply only to a proposed local configuration worksheet. It does not analyze source or establish code safety. If the owner does not accept this substitution, leave these IDs blocked; do not count M2 complete.
+The 2026-12-22 scope decision covers a local worksheet only. The original scanner tasks are **not approved or delivered**. The worksheet does not analyze source or establish code safety. Release and live observations remain separate decisions.
 
-- **LN-SEC-006 · A · held · 1–2 days · medium · after owner approval and privacy review.** Proposed `frontend/src/security/config.ts` and tests: bounded enumerated selections and public catalog identity only. Verify invalid/oversized settings are rejected, reset clears state and no submission or persistence occurs. Evidence: limits and privacy trace. Risk: data exposure. Rollback: remove the input surface.
-- **LN-SEC-007 · B · held · 1–2 days · medium · after 006 and 003.** Own proposed `frontend/src/security/checklist.ts` and fixtures. Map supported public product profiles and chosen policy to reviewed educational references; consume 003 evidence without recomputing health. No automated findings. Test missing context, unsupported profiles and source links. Evidence: reviewed fixture outputs. Risk: overstatement. Rollback: withdraw unreviewed guidance.
-- **LN-SEC-008 · A · held · 2–3 days · medium · after 006–007.** Proposed `frontend/src/pages/ReviewPage.tsx` and local export formatter. Show coverage, omissions, references and preview before explicit JSON download. Verify keyboard operation, reset, redaction, no telemetry/storage or private URLs, and output schema with synthetic markers. Attach screenshots and example file. No uploads or report service. Risk: private values in exports. Rollback: disable entry point and export.
+- **LN-SEC-006.** `frontend/src/security/config.ts` accepts an exact catalog selection and enumerated purpose and fallback. Test oversize values, mismatches, unknown keys and reset. See the [privacy boundary](ARCHITECTURE.md#local-integration-worksheet).
+- **LN-SEC-007.** `frontend/src/security/checklist.ts` maps product and policy to educational prompts. In this isolated document no 003 evidence is available: record `not_observed`, never recalculate health. `frontend/test-review.js` covers profiles, missing context, fixed references and export redaction.
+- **LN-SEC-008.** `/security/review` previews the actual JSON string before explicit download. Verify keyboard, reset, network, history and file contents in preview before release. No uploads or report service. Rollback: revert the worksheet entry, navigation, discovery and assets together; the HTML cache fix can remain.
 
 ### Shared contract and release gates
 

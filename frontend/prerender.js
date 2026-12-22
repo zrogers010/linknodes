@@ -399,7 +399,14 @@ for (const lane of ccipLanes) {
 // 3–5. Match the client SEO component on every catalog and security route,
 // with visible #root body content for crawlers.
 function writeCatalogPage(page, bodyContent) {
-  const html = injectMetaTags(template, {
+  // Keep the worksheet in its own document, without the main site's analytics.
+  const entry = page === securityPages.review
+    ? fs.readFileSync(path.join(distPath, 'security/review/index.html'), 'utf8').replace(
+        '<head>',
+        `<head>\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />`,
+      )
+    : template;
+  const html = injectMetaTags(entry, {
     ...page,
     title: `${page.title} | ${SITE_NAME}`,
     canonical: `${SITE_URL}${page.path}`,
@@ -413,10 +420,12 @@ function writeCatalogPage(page, bodyContent) {
 for (const page of Object.values(securityPages)) {
   writeCatalogPage(
     page,
-    prerenderBody({
-      heading: page.title,
-      intro: escapeHtml(page.description),
-    }),
+    page === securityPages.review
+      ? `<div data-prerender="true" class="mx-auto max-w-6xl p-8"><h1 class="text-2xl font-bold">${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></div>`
+      : prerenderBody({
+          heading: page.title,
+          intro: escapeHtml(page.description),
+        }),
   );
 }
 

@@ -72,6 +72,7 @@ jobs:
           cd frontend
           node --experimental-strip-types test-market-hours.js
           node --experimental-strip-types test-feed-health.js
+          node --experimental-strip-types test-review.js
           node --experimental-strip-types test-ccip.js
 
       - name: Test emitted integration examples
@@ -254,7 +255,7 @@ jobs:
           cd frontend/dist
           # Check key prerendered files
           test -f feeds/ethereum/eth-usd/index.html || { echo "❌ Missing feeds/ethereum/eth-usd/index.html"; exit 1; }
-          for route in security security/oracles security/methodology; do
+          for route in security security/oracles security/methodology security/review; do
             test -f "$route/index.html"
             grep -Fq "rel=\"canonical\" href=\"https://www.linknodes.io/$route\"" "$route/index.html"
             grep -Fq "<loc>https://www.linknodes.io/$route</loc>" sitemap.xml
