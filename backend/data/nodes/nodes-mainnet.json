@@ -33,38 +33,6 @@
   "forwarderAddress": "0x585B3e95EEdd03AF221F724557D03384864Da3ca"
  },
  {
-  "id": "artifact",
-  "website": "http://artifact-staking.io/",
-  "name": "Artifact",
-  "status": "active",
-  "nodeAddress": [
-   "0xF585A4aE338bC165D96E8126e8BBcAcAE725d79E",
-   "0xb0582f24a4281995C8d1b6d20d37497c70dd5a2b"
-  ],
-  "oracleAddress": "0x0000000000000000000000000000000000000000",
-  "csaKeys": [
-   {
-    "nodeName": "Artifact Ethereum Mainnet OCR",
-    "nodeAddress": "0xF585A4aE338bC165D96E8126e8BBcAcAE725d79E",
-    "publicKey": "d77d64a1c363fb4f880d73ca41fac00f29dfeb548accc8d2cf6e4871537317fd"
-   }
-  ],
-  "peerId": [
-   "12D3KooWNngj8JKQZCCsomKZ8y1uSAsAbrBJPq8UbHjTrBxd4GSt"
-  ],
-  "ocr2ConfigPublicKey": [
-   "ocr2cfg_evm_433911a344788903a0caf4e6196a498b13bb04bd1c6d3e9ad8b2314beeea5064"
-  ],
-  "ocr2OffchainPublicKey": [
-   "ocr2off_evm_2ce06c22052436a5619a45462fe12eb1b0750f22c0c4f5c3690686f0ad90ed85"
-  ],
-  "ocr2OnchainPublicKey": [
-   "ocr2on_evm_37939aaa3e06f59c68c4002e98972b55ce9313ff"
-  ],
-  "forwardingEnabled": true,
-  "forwarderAddress": "0x97360A89B5adb7D82Dbde6C66A49de8a48D550E6"
- },
- {
   "id": "bHarvest",
   "website": "https://bharvest.io",
   "name": "B Harvest",
@@ -613,6 +581,16 @@
     "nodeName": "DexTrac Ethereum Mainnet OCR",
     "nodeAddress": "0xb976d01275B809333E3EfD76D1d31fE9264466D0",
     "publicKey": "b56cd803ca7f1246c7f674b2fc0a83a8f6b7b753235adacea140b081822cb743"
+   },
+   {
+    "nodeName": "chainlink-evm-executor-dextrac",
+    "nodeAddress": "0x5535E8F6764E0f8c3a3bd0E6870115A1Fd65c913",
+    "publicKey": "154a8ea26c4c75985a78e3efbe29964971b759a2ac161a6063a5236669c62432"
+   },
+   {
+    "nodeName": "chainlink-evm-committee-verifier-dextrac",
+    "nodeAddress": "0x6722A9C4b8A0492114E21E8abdeE19C0fa66Fe83",
+    "publicKey": "7ea8844b3885592243b5deb9144480c671fc338a42041db49b0fd996ab830a9f"
    }
   ],
   "peerId": [

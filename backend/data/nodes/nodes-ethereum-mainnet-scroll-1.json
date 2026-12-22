@@ -1,36 +1,5 @@
 [
  {
-  "id": "artifact",
-  "website": "",
-  "name": "artifact",
-  "status": "active",
-  "nodeAddress": [
-   "0xB064312c40B865b4f4E6f6284A1273c6013A053F"
-  ],
-  "oracleAddress": "0x0000000000000000000000000000000000000000",
-  "csaKeys": [
-   {
-    "nodeName": "Artifact Scroll Mainnet OCR",
-    "nodeAddress": "0xB064312c40B865b4f4E6f6284A1273c6013A053F",
-    "publicKey": "d87963ff6efdb756b5d03163d0047ae3a40cb0e2e11bccf25a3e0847a24c3ea6"
-   }
-  ],
-  "peerId": [
-   "12D3KooWNsmUV8mvzBQvudxvwJkAWeCWkfRmo8bwUHTGS7KDRU9G"
-  ],
-  "ocr2ConfigPublicKey": [
-   "ocr2cfg_evm_767f3b501169c35e1b0e07f27378079461d0dc1509e9246a5e31dbfdb38f3670"
-  ],
-  "ocr2OffchainPublicKey": [
-   "ocr2off_evm_939836481d8576c0b5cd5781c731d22717c1c0ca7bcb67d34e14917ecb951a77"
-  ],
-  "ocr2OnchainPublicKey": [
-   "ocr2on_evm_be2defc0bd4e22a02ac21b41b969d67d1e1e208d"
-  ],
-  "forwardingEnabled": true,
-  "forwarderAddress": "0x886a27a8fA5f3C100cB05c52Bb699F90d5DB6fC3"
- },
- {
   "id": "chainlayer",
   "website": "",
   "name": "chainlayer",
@@ -1033,36 +1002,5 @@
   "ocr2OnchainPublicKey": [
    "ocr2on_evm_e79782642b9d6a9cc8a6619d30e27be1d761ba44"
   ]
- },
- {
-  "id": "validationCloud",
-  "website": "",
-  "name": "validationCloud",
-  "status": "active",
-  "nodeAddress": [
-   "0xDe6B7fD7D00161FE433fD4199d00f05564ca2085"
-  ],
-  "oracleAddress": "0x0000000000000000000000000000000000000000",
-  "csaKeys": [
-   {
-    "nodeName": "ValidationCloud Scroll Mainnet OCR",
-    "nodeAddress": "0xDe6B7fD7D00161FE433fD4199d00f05564ca2085",
-    "publicKey": "00cb31b889cca5e7d133f40a708345404802791231e762aaf7c17d1131bf9622"
-   }
-  ],
-  "peerId": [
-   "12D3KooWBCLLbRxMJNJ4gAtf77YdnzvgEU5ftWX381ggvSwXrevo"
-  ],
-  "ocr2ConfigPublicKey": [
-   "ocr2cfg_evm_255887a56b0ced805049471f1cc68d149e262b47c8ca00af6df79ed20bf4d26a"
-  ],
-  "ocr2OffchainPublicKey": [
-   "ocr2off_evm_92cf9a71ebb1f822200113419ad1dc4511a358bf1cd6729d5fa99fd59adfb055"
-  ],
-  "ocr2OnchainPublicKey": [
-   "ocr2on_evm_8c06f9a013564f2e83d95dcf0a54dd1365f85ac6"
-  ],
-  "forwardingEnabled": true,
-  "forwarderAddress": "0x3A29e30E3681dd62A8547bf07A044a41D488D51A"
  }
 ]
