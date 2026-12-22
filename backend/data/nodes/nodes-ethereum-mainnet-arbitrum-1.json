@@ -1,5 +1,236 @@
 [
  {
+  "id": "cds-don-mainnet-0-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 0",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 0",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "e71bfd3c8bf7dbd26d5cae6df5506b4a512fda4af84534c5e156184016cf8e90"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWA3nG2APr3ik392kfAxjNqvwHyA9hvwZc6j8hwDxrABEz"
+  ],
+  "ocr2Id": [
+   "811425ee8d141c50d594a48749e608d470982731c10cc8375ef4b47a1a7789f1"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_95a482d2c1d39b1eb7b0dfb855531142380aa38930c95125768206192c2b3a46"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_0b29bc78b6ce846c02439418e2464ce0c630e8d1f316f5d1a82bd6e9d4adcbef"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_021f86d86223b86bf6e71e16704b74593ea02426"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-1-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 1",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 1",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "cf894c3f0204cd6120072e6dd9aceaf47e1ee1ac07ca19d7bd298fcfbe81da9f"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWJqyUhh852v9cNRZuRFf6uyhkgcXx16ag1HYF9cvStbqv"
+  ],
+  "ocr2Id": [
+   "989e81f7db2a1e8e2584c4b625fd51d28f4cdd35b91a0040f080758e2aae2afc"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_677b7a7beee6540a062ce24038ca5ee04fda372eaa8d43fa259c57ea0dc1ec42"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_8a16e8f35397161f72dc4b39b0bbc4b354c7088453f39ea38681721e2c7baddb"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_9de8290b136d3f00febbe3569ba85a7a9c34526f"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-2-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 2",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 2",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "e1fb8c4e65cea536b1d126f304d75a551bf7964e51738cdd798e2b0e04fb6445"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWNHsgRiWjHnwQPMAAMBVZL7xU2ZbmXbhrPhN6rZUUuqgB"
+  ],
+  "ocr2Id": [
+   "8b6288fc65d44083424079d5c427bd115c60702e856834a116a33e6c47549331"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_b1e80b98a7162e9670827c3b56b62d2fe853ce4e4a130924f68001f08eabc650"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_75f3a182210536cdce1a2d25f01515b103f5c9412d6ddb390cfa705509bb17f5"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_39076b8b81b3a479ef176113b0d5c82e8c53b774"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-3-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 3",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 3",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "b20957bdcbff8ff8ad93a3f42b601dead61010841895cdc87338d8b5f0ead8fa"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWDSkLjT8zpa6E1NDgJSqfMPUz1QLYP6k7wSFaZ5MFVZgu"
+  ],
+  "ocr2Id": [
+   "def84697d176e0fae3ea50ab8e3491eb9172666ca7eb5e05334418a15a04d088"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_17eccec74641468d976667a5f9163a8bb5cf50b5a7008119f5fbe1a0cb36463a"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_b8a36796492185aecb4d1eafeaa335abbd36aabe7b3789ae43de8fff8c97cfe3"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_e3fb57caf5208cdf33904d2685bdb570fe91041a"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-4-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 4",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 4",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "e18e79b2313d7b5a1e5682a27c2f974d65e08110b90bee77bb734e72774f7c92"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWMtaFta1LskJf83g59T8FiemF9Zh4NcnyshkLpBVKdMbJ"
+  ],
+  "ocr2Id": [
+   "58fa75e031b5a67836cd13e0c71063d41de8309f041710cb9c782ab9988d8047"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_c84c306486421f0e75f364ce22d982a33eb17326b618a1b40812b699970ee007"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_8a0fac60553eb58c92852eb52d90032ce14ff9429d01a4578f1ec7f90aed6a4a"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_7bddf9783eae9630818ccc0dae60b1b92cdf4ad3"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-5-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 5",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 5",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "538c624528f490dd995313e4fca5c9ffacd3b76c51c4ce2aa02d7dc1fdf0532b"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWE4mhdkzVB5sGtUYNnw58FhMq129tV1SCkS7e9feU5u53"
+  ],
+  "ocr2Id": [
+   "5d50082445266a653d3586d0d8a3eff18caf0b6b781bea2c6ee9fca23d9df182"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_4f0ad6be0d2d20e5937e83ab02a1b7847693d6b9ad1edc7fd5c7b21b0cc14c16"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_ab71ba978fc70b4a4ff6e5e4826767d939e7e51c2b113ce86ad29e3968fbd2cc"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_afbb8d525b0f9d475dd3aebc3deb613447317389"
+  ]
+ },
+ {
+  "id": "cds-don-mainnet-6-stage",
+  "website": "",
+  "name": "Stage Mainnet Data Streams CDS OCR Node 6",
+  "status": "active",
+  "nodeAddress": [
+   "0x0000000000000000000000000000000000000000"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "Stage Mainnet Data Streams CDS OCR Node 6",
+    "nodeAddress": "0x0000000000000000000000000000000000000000",
+    "publicKey": "5bf48b5c83794a458b86195be3206130f26b9f90965d7c72f135ec3829fab3ce"
+   }
+  ],
+  "payeeAddress": "0x0000000000000000000000000000000000000000",
+  "peerId": [
+   "12D3KooWKcDSiMw79BjUhkNNHwefSe8xAuC5rqb2ATJPv9YeSQ2v"
+  ],
+  "ocr2Id": [
+   "37ebb18dff46e8937beb4ec211aaa3f88c49a9ddad72919c302a435d2d36a077"
+  ],
+  "ocr2ConfigPublicKey": [
+   "ocr2cfg_evm_7116ee10f36be40937e808edc160939ab9069652562b0612036f4333db3d270d"
+  ],
+  "ocr2OffchainPublicKey": [
+   "ocr2off_evm_5f056d495e41f27fda3f12644bca8b106c1f15995a365e5c5e0af72369c8650e"
+  ],
+  "ocr2OnchainPublicKey": [
+   "ocr2on_evm_9d209a1a17a789c946092261107e6774f2ca3f60"
+  ]
+ },
+ {
   "id": "chainlayer",
   "website": "https://www.chainlayer.io",
   "name": "Chainlayer",

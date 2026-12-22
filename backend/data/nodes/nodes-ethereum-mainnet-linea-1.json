@@ -1,25 +1,5 @@
 [
  {
-  "id": "artifact",
-  "website": "",
-  "name": "artifact",
-  "status": "active",
-  "nodeAddress": [
-   "0xEeA2dDd803DBf58248ce7cdB7A77d7AA63fA1b09"
-  ],
-  "oracleAddress": "0x0000000000000000000000000000000000000000",
-  "csaKeys": [
-   {
-    "nodeName": "Artifact Linea Mainnet OCR",
-    "nodeAddress": "0xEeA2dDd803DBf58248ce7cdB7A77d7AA63fA1b09",
-    "publicKey": "ab68a0b206747336a7bdef41a7169b7b272fb4c14dbee7c2fc380129ef8029ec"
-   }
-  ],
-  "peerId": [
-   "12D3KooWKhD4wVkoBtX6pqyskUKEkF1wXh6WbWg9QNQQhz1HUujH"
-  ]
- },
- {
   "id": "chainlayer",
   "website": "",
   "name": "chainlayer",
@@ -98,6 +78,26 @@
   "payeeAddress": "0x15918ff7f6C44592C81d999B442956B07D26CC44",
   "peerId": [
    "12D3KooWB2aj8F71LWrvvVk7VLgTQ11f1QqS7EKnT6XoiK6aJJ1P"
+  ]
+ },
+ {
+  "id": "linkPool",
+  "website": "",
+  "name": "linkPool",
+  "status": "active",
+  "nodeAddress": [
+   "0x71a1544a302C70a1988cff45917CEDA989544d43"
+  ],
+  "oracleAddress": "0x0000000000000000000000000000000000000000",
+  "csaKeys": [
+   {
+    "nodeName": "LinkPool Linea Mainnet OCR",
+    "nodeAddress": "0x71a1544a302C70a1988cff45917CEDA989544d43",
+    "publicKey": "309c34ef7b59015df044422f4af8d55b80daaef95abd2f2b15ea24fc79f24e7c"
+   }
+  ],
+  "peerId": [
+   "12D3KooWQTTHi9F1ov1tgB31tecsT3TmxToypDjbT4FjoMJ1Rdes"
   ]
  },
  {
