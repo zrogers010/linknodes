@@ -294,6 +294,9 @@ jobs:
           curl -fsS "$origin/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
             -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | jq -e '.result.tools | length == 8'
       
+      - name: Verify page revalidation without disabling asset caching
+        run: node frontend/test-cache.mjs http://localhost:8080
+
       - name: Test valid routes return 200 with unique meta tags
         run: |
           echo "Testing valid routes..."
@@ -596,6 +599,9 @@ jobs:
           
           echo "✅ Frontend container started"
       
+      - name: Verify production cache policies
+        run: node frontend/test-cache.mjs http://localhost:8080
+
       - name: Test prerendered routes
         run: |
           echo "Testing prerendered routes in Docker image..."
