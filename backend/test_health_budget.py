@@ -8,13 +8,20 @@ def test_budget_reserves_a_full_observation_and_rolls_the_window():
     now = [0.0]
     budget = HealthBudget(10, clock=lambda: now[0])
     assert budget.allow_read()
+    assert not budget.allow_read()
     for _ in range(10):
         budget.record_call("eth_call", "ethereum-1")
+    budget.release_read()
     assert not budget.allow_read()
-    assert budget.snapshot()["rejected"] == 1
+    snapshot = budget.snapshot()
+    assert snapshot["rejected"] == 2
+    assert snapshot["used"] == 10
     now[0] = 3600
+    rolled = budget.snapshot()
+    assert rolled["used"] == rolled["starts"] == rolled["rejected"] == 0
+    assert rolled["methods"] == {}
     assert budget.allow_read()
-    assert budget.remaining() == 10
+    assert budget.remaining() == 0
 
 
 def test_pilot_requires_exact_environment_network_and_path():

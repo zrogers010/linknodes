@@ -4,28 +4,33 @@ import { SITE_URL } from '../seo-config.js'
 export const securityPages = {
   hub: {
     path: '/security',
+    label: 'Overview',
     title: 'Security — Chainlink Data Feed integrations',
     description: 'Review Chainlink feed identity, lifecycle and integration assumptions. Learn which details come from the catalog and what a single round can show.',
   },
   oracles: {
     path: '/security/oracles',
+    label: 'Oracles',
     title: 'Oracle catalog — Chainlink feed checks',
     description: 'Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy for your integration.',
   },
   methodology: {
     path: '/security/methodology',
+    label: 'Methodology',
     title: 'Feed health methodology',
     description: 'How LinkNodes interprets registry metadata, timestamps, heartbeat, tolerance and raw answers, including limits and corrections.',
   },
-  review: {
-    path: '/security/review',
-    title: 'Feed integration worksheet',
-    description: 'Choose a public Chainlink feed, work through a local checklist and preview a JSON record of your review. No uploads or live reads.',
-  },
   changes: {
     path: '/security/changes',
+    label: 'Changes',
     title: 'Catalog changes',
     description: 'Review added, absent and changed Chainlink catalog entries between the last two approved snapshots. No live reads.',
+  },
+  review: {
+    path: '/security/review',
+    label: 'Worksheet',
+    title: 'Feed integration worksheet',
+    description: 'Choose a public Chainlink feed, work through a local checklist and preview a JSON record of your review. No uploads or live reads.',
   },
 }
 

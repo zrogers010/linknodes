@@ -80,6 +80,15 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
     }
 
 
+def _content(registry: dict) -> dict:
+    return {key: value for key, value in registry.items() if key != "generated_at"}
+
+
+def catalogs_unchanged(before_main: Path, after_main: Path, before_test: Path, after_test: Path) -> bool:
+    pairs = ((before_main, after_main), (before_test, after_test))
+    return all(_content(load_snapshot(before)[0]) == _content(load_snapshot(after)[0]) for before, after in pairs)
+
+
 def build_diff(before_main: Path, after_main: Path, before_test: Path, after_test: Path) -> dict:
     main_before, main_before_rev = load_snapshot(before_main)
     main_after, main_after_rev = load_snapshot(after_main)
@@ -101,7 +110,12 @@ def main() -> int:
     parser.add_argument("--before-testnet", type=Path, required=True)
     parser.add_argument("--after-testnet", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--keep-if-unchanged", action="store_true")
     args = parser.parse_args()
+    if args.keep_if_unchanged and args.out.exists() and catalogs_unchanged(
+        args.before_mainnet, args.after_mainnet, args.before_testnet, args.after_testnet,
+    ):
+        return 0
     artifact = build_diff(args.before_mainnet, args.after_mainnet, args.before_testnet, args.after_testnet)
     args.out.write_text(json.dumps(artifact, indent=2) + "\n")
     return 0

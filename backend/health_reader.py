@@ -54,9 +54,14 @@ class HealthReader:
         # must not cancel the shared task while someone else still needs it.
         flight = self._flights.get(target)
         if flight is None:
-            if self._budget and not self._budget.allow_read():
-                raise BudgetExceeded
+            reserved = False
+            if self._budget:
+                if not self._budget.allow_read():
+                    raise BudgetExceeded
+                reserved = True
             if len(self._flights) >= self.max_concurrent:
+                if reserved:
+                    self._budget.release_read()
                 raise Busy
             if self._budget:
                 self._budget.record_start()
@@ -80,40 +85,46 @@ class HealthReader:
     async def _load(self, target: FeedIdentity) -> RoundObservation | ReadFailure:
         # Only the builder's fixed provider configuration is authoritative.
         # Neither query parameters nor mutable catalog rows can supply a URL.
-        chains = MAINNET_CHAINS if target.environment == "mainnet" else TESTNET_CHAINS
-        network = chains.get(target.network)
-        if not network or network[2] != target.chain_id:
-            return ReadFailure.WRONG_CHAIN
-        failure = ReadFailure.UNAVAILABLE
         try:
-            async with asyncio.timeout(self.deadline_s):
-                for slot, url in enumerate(network[4][:2], 1):
-                    try:
-                        async with asyncio.timeout(self.attempt_s):
-                            result = await self._attempt(target, url, f"{target.network}-{slot}")
-                    except TimeoutError:
-                        failure = ReadFailure.TIMEOUT
-                        continue
-                    except Exception as exc:
-                        # Never include provider exceptions, URLs or response bodies in a report.
-                        failure = (ReadFailure.RATE_LIMITED if getattr(exc, "status", None) == 429
-                                   else ReadFailure.UNAVAILABLE)
-                        continue
-                    if isinstance(result, ReadFailure):
-                        failure = result
-                        continue
-                    self._cache[target] = (self._monotonic() + self.ttl_s, result)
-                    self._cache.move_to_end(target)
-                    if len(self._cache) > self.cache_size:
-                        self._cache.popitem(last=False)
-                    if self._budget:
-                        self._budget.record_outcome("observed")
-                    return result
-        except TimeoutError:
-            failure = ReadFailure.TIMEOUT
-        if self._budget:
-            self._budget.record_outcome(failure.value)
-        return failure
+            chains = MAINNET_CHAINS if target.environment == "mainnet" else TESTNET_CHAINS
+            network = chains.get(target.network)
+            if not network or network[2] != target.chain_id:
+                if self._budget:
+                    self._budget.record_outcome(ReadFailure.WRONG_CHAIN.value)
+                return ReadFailure.WRONG_CHAIN
+            failure = ReadFailure.UNAVAILABLE
+            try:
+                async with asyncio.timeout(self.deadline_s):
+                    for slot, url in enumerate(network[4][:2], 1):
+                        try:
+                            async with asyncio.timeout(self.attempt_s):
+                                result = await self._attempt(target, url, f"{target.network}-{slot}")
+                        except TimeoutError:
+                            failure = ReadFailure.TIMEOUT
+                            continue
+                        except Exception as exc:
+                            # Never include provider exceptions, URLs or response bodies in a report.
+                            failure = (ReadFailure.RATE_LIMITED if getattr(exc, "status", None) == 429
+                                       else ReadFailure.UNAVAILABLE)
+                            continue
+                        if isinstance(result, ReadFailure):
+                            failure = result
+                            continue
+                        self._cache[target] = (self._monotonic() + self.ttl_s, result)
+                        self._cache.move_to_end(target)
+                        if len(self._cache) > self.cache_size:
+                            self._cache.popitem(last=False)
+                        if self._budget:
+                            self._budget.record_outcome("observed")
+                        return result
+            except TimeoutError:
+                failure = ReadFailure.TIMEOUT
+            if self._budget:
+                self._budget.record_outcome(failure.value)
+            return failure
+        finally:
+            if self._budget:
+                self._budget.release_read()
 
     async def _attempt(self, target: FeedIdentity, url: str, label: str) -> RoundObservation | ReadFailure:
         provider = AsyncWeb3.AsyncHTTPProvider(

@@ -52,3 +52,28 @@ def test_invalid_or_partial_snapshots_are_rejected(tmp_path):
     artifact = build_diff(good, good, test_before, test_after)
     assert artifact["schema_version"] == 1
     assert artifact["mainnet"]["added"] == artifact["mainnet"]["absent"] == artifact["mainnet"]["changed"] == []
+
+
+def test_unchanged_catalogs_keep_the_previous_diff(tmp_path):
+    before = tmp_path / "before.json"
+    after = tmp_path / "after.json"
+    test_before = tmp_path / "tb.json"
+    test_after = tmp_path / "ta.json"
+    _write(before, "mainnet", {"eth-usd": {"path": "eth-usd", "address": "0x" + "aa" * 20}}, generated_at=100)
+    _write(after, "mainnet", {"eth-usd": {"path": "eth-usd", "address": "0x" + "aa" * 20}}, generated_at=200)
+    _write(test_before, "testnet", {"eth-usd": {"path": "eth-usd", "address": "0x" + "aa" * 20}}, generated_at=100)
+    _write(test_after, "testnet", {"eth-usd": {"path": "eth-usd", "address": "0x" + "aa" * 20}}, generated_at=200)
+    from catalog_diff import catalogs_unchanged
+    assert catalogs_unchanged(before, after, test_before, test_after)
+    out = tmp_path / "catalog_diff.json"
+    out.write_text('{"kept": true}\n')
+    import subprocess, sys
+    result = subprocess.run(
+        [sys.executable, "catalog_diff.py",
+         "--before-mainnet", str(before), "--after-mainnet", str(after),
+         "--before-testnet", str(test_before), "--after-testnet", str(test_after),
+         "--out", str(out), "--keep-if-unchanged"],
+        cwd=Path(__file__).parent, capture_output=True, text=True,
+    )
+    assert result.returncode == 0
+    assert out.read_text() == '{"kept": true}\n'

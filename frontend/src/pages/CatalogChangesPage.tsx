@@ -60,9 +60,9 @@ export function CatalogChangesPage() {
               Generated {utc(diff.before.generated_at)} → {utc(diff.after.generated_at)}
             </p>
             <p>{diff.note}</p>
-            <ChangeList title="Added" rows={diff.added} environment={environment} />
+            <ChangeList title="Added" rows={diff.added} environment={environment} link />
             <ChangeList title="Absent from the later snapshot" rows={diff.absent} environment={environment} />
-            <ChangeList title="Changed fields" rows={diff.changed} environment={environment} />
+            <ChangeList title="Changed fields" rows={diff.changed} environment={environment} link />
           </>
         )}
       </div>
@@ -70,8 +70,8 @@ export function CatalogChangesPage() {
   )
 }
 
-function ChangeList({ title, rows, environment }: {
-  title: string; rows: DiffRow[]; environment: 'mainnet' | 'testnet'
+function ChangeList({ title, rows, environment, link = false }: {
+  title: string; rows: DiffRow[]; environment: 'mainnet' | 'testnet'; link?: boolean
 }) {
   return (
     <section>
@@ -80,10 +80,14 @@ function ChangeList({ title, rows, environment }: {
         <ul className="divide-y divide-ink-700 rounded-xl bg-ink-900">
           {rows.map(row => (
             <li key={`${row.network}/${row.path}`} className="p-3 wrap-anywhere">
-              <Link className="text-accent-300 hover:underline"
-                to={catalogLink(`/feeds/${encodeURIComponent(row.network)}/${encodeURIComponent(row.path)}`, environment)}>
-                {row.network}/{row.path}
-              </Link>
+              {link ? (
+                <Link className="text-accent-300 hover:underline"
+                  to={catalogLink(`/feeds/${encodeURIComponent(row.network)}/${encodeURIComponent(row.path)}`, environment)}>
+                  {row.network}/{row.path}
+                </Link>
+              ) : (
+                <span>{row.network}/{row.path}</span>
+              )}
               {row.fields && (
                 <p className="text-xs text-slate-400">
                   {Object.entries(row.fields).map(([field, [before, after]]) =>

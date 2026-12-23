@@ -71,7 +71,8 @@ jobs:
             --after-mainnet backend/registry.json \
             --before-testnet /tmp/before-testnet.json \
             --after-testnet backend/registry_testnet.json \
-            --out backend/catalog_diff.json
+            --out backend/catalog_diff.json \
+            --keep-if-unchanged
 
       - name: Sync frontend registry data
         run: |

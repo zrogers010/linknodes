@@ -37,6 +37,7 @@ def main():
     files_to_check = [
         backend / "registry.json",
         backend / "registry_testnet.json",
+        backend / "catalog_diff.json",
         backend / "data" / "operators.json",
         backend / "data" / "feed_operators.json",
         backend / "ccip_registry.json",

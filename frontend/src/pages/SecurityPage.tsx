@@ -9,11 +9,11 @@ export function SecurityNav() {
   const { environment } = useEnvironment()
   return (
     <nav aria-label="Security" className="mb-6 flex flex-wrap gap-x-5 border-b border-ink-700 text-sm">
-      {Object.values(securityPages).map(({ path }, i) => (
+      {Object.values(securityPages).map(({ path, label }) => (
         <NavLink key={path} end reloadDocument={path === securityPages.review.path}
           to={path === securityPages.review.path ? path : catalogLink(path, environment)}
           className={({ isActive }) => `border-b-2 py-3 ${isActive ? 'border-accent-400 text-accent-300' : 'border-transparent text-slate-400 hover:text-white'}`}>
-          {['Overview', 'Oracles', 'Methodology', 'Worksheet', 'Changes'][i]}
+          {label}
         </NavLink>
       ))}
     </nav>

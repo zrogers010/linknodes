@@ -19,6 +19,10 @@ class HealthBudget:
         self.limit = limit
         self._clock = clock
         self._started = clock()
+        self.reserved = 0
+        self._reset_counters()
+
+    def _reset_counters(self) -> None:
         self.used = 0
         self.starts = 0
         self.cache_hits = 0
@@ -32,17 +36,21 @@ class HealthBudget:
         now = self._clock()
         if now - self._started >= self.window_s:
             self._started = now
-            self.used = 0
+            self._reset_counters()
 
     def remaining(self) -> int:
         self._roll()
-        return max(0, self.limit - self.used)
+        return max(0, self.limit - self.used - self.reserved)
 
     def allow_read(self) -> bool:
         if self.remaining() < self.reserve:
             self.rejected += 1
             return False
+        self.reserved += self.reserve
         return True
+
+    def release_read(self) -> None:
+        self.reserved = max(0, self.reserved - self.reserve)
 
     def record_start(self) -> None:
         self.starts += 1
@@ -63,10 +71,12 @@ class HealthBudget:
         self.outcomes[outcome] += 1
 
     def snapshot(self) -> dict:
+        self._roll()
         return {
             "window_s": self.window_s,
             "limit": self.limit,
-            "used": self.used if self._clock() - self._started < self.window_s else 0,
+            "used": self.used,
+            "reserved": self.reserved,
             "remaining": self.remaining(),
             "starts": self.starts,
             "cache_hits": self.cache_hits,
