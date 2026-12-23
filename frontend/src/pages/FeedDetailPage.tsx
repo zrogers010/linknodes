@@ -9,6 +9,7 @@ import { useEnvironment } from '../EnvironmentContext'
 import {
   catalogLink, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey, readError, summarize, utc,
 } from '../security/feedHealth'
+import { usesHealthReport } from '../security/healthPilot'
 import { feedMetadata } from '../security/metadata.js'
 import { buildSnippet } from '../snippets'
 import type { HealthReport, Registry, SandboxState } from '../types'
@@ -45,15 +46,19 @@ export function FeedDetailPage() {
 }
 
 function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: string; slug: string }) {
-  const { environment, healthEnabled, revision, recordObservation } = useEnvironment()
+  const { environment, healthEnabled, healthPilot, revision, recordObservation } = useEnvironment()
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
   const selection = useMemo(() => catalogSelection(registry, chain, slug), [registry, chain, slug])
-  const target = useMemo(() => healthEnabled && selection && revision ? {
+  const todayUtc = new Date().toISOString().slice(0, 10)
+  const useHealth = !!(selection && usesHealthReport(
+    healthEnabled, revision, environment, chain, slug, selection.feed, todayUtc, healthPilot,
+  ))
+  const target = useMemo(() => useHealth && selection && revision ? {
     environment, network: chain, path: slug, chain_id: selection.net.chain_id, proxy: selection.feed.address, revision,
-  } : null, [healthEnabled, selection, revision, environment, chain, slug])
+  } : null, [useHealth, selection, revision, environment, chain, slug])
   const route = `${encodeURIComponent(chain)}/${encodeURIComponent(slug)}`
-  const path = healthEnabled ? target && healthPath(target) : withQuery(`/v1/query/${route}`, { environment })
+  const path = useHealth ? target && healthPath(target) : withQuery(`/v1/query/${route}`, { environment })
   const url = path && apiUrl(path)
 
   useEffect(() => {
@@ -102,7 +107,7 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
   const legacyMatch = !!meta && !!selection && meta.network === chain && meta.chain_id === selection.net.chain_id &&
     (!meta.resolved_to || meta.resolved_to === slug) && meta.contract_address.toLowerCase() === selection.feed.address.toLowerCase()
   const canShowExamples = (legacyMatch || !!report?.identity.target) && (state === 'active' || state === 'deprecating')
-  const missing = !selection && healthEnabled
+  const missing = !selection && useHealth
   const label = net?.label ?? chain
 
   return (
@@ -156,7 +161,7 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
         ) : !url ? (
           <p role="alert" className={panel}>Health unavailable: the browser could not verify the catalog revision. Open this page over HTTPS with Web Crypto enabled.</p>
         ) : !result ? (
-          <p role="status" className={panel}>{healthEnabled ? 'Requesting a latest-round report…' : 'Looking up the latest round…'}</p>
+          <p role="status" className={panel}>{useHealth ? 'Requesting a latest-round report…' : 'Looking up the latest round…'}</p>
         ) : 'error' in result ? (
           <section role="alert" className={`${panel} space-y-3`}>
             <p className="text-amber-200">{result.error}</p>
@@ -176,12 +181,12 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
         )}
         {url && (
           <section className={panel}>
-            <h2 className="mb-2 text-xs text-slate-400">{healthEnabled ? 'Exact health request' : 'Standard lookup'} · GET</h2>
+            <h2 className="mb-2 text-xs text-slate-400">{useHealth ? 'Exact health request' : 'Standard lookup'} · GET</h2>
             <div className="flex items-start gap-3">
               <code className="min-w-0 flex-1 break-all text-xs">{url}</code>
               <CopyButton text={url} className={copy} />
             </div>
-            {!healthEnabled && (
+            {!useHealth && (
               <p className="mt-3 text-slate-400">
                 A standard lookup can return a different feed or network. Verify the chain, proxy and units, then set your own age limit and fallback.{' '}
                 <Link className={link} to={catalogLink('/security/methodology', environment)}>Methodology →</Link>

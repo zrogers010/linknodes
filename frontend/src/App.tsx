@@ -12,6 +12,7 @@ const FeedIndexPage = lazy(() => import('./pages/FeedIndexPage').then(m => ({ de
 const FeedDetailPage = lazy(() => import('./pages/FeedDetailPage').then(m => ({ default: m.FeedDetailPage })))
 const SecurityPage = lazy(() => import('./pages/SecurityPage').then(m => ({ default: m.SecurityPage })))
 const MethodologyPage = lazy(() => import('./pages/SecurityPage').then(m => ({ default: m.MethodologyPage })))
+const CatalogChangesPage = lazy(() => import('./pages/CatalogChangesPage').then(m => ({ default: m.CatalogChangesPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })))
 const OperatorsPage = lazy(() => import('./pages/OperatorsPage').then(m => ({ default: m.OperatorsPage })))
 const AutomationPage = lazy(() => import('./pages/products/AutomationPage').then(m => ({ default: m.AutomationPage })))
@@ -198,6 +199,7 @@ function AppShell() {
           <Route path="/security" element={<SecurityPage />} />
           <Route path="/security/oracles" element={<FeedIndexPage security />} />
           <Route path="/security/methodology" element={<MethodologyPage />} />
+          <Route path="/security/changes" element={<CatalogChangesPage />} />
           <Route path="/rwa" element={<RwaHubPage registry={registry} />} />
           <Route path="/chainlink-247" element={<Chainlink247Page />} />
           <Route path="/agents" element={<AgentsHubPage />} />

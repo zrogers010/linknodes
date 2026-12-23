@@ -62,6 +62,18 @@ jobs:
           python3 build_ccip_registry.py
           python3 build_agents_catalog.py
       
+      - name: Compare the previous approved catalogs
+        run: |
+          git show HEAD:backend/registry.json > /tmp/before-mainnet.json
+          git show HEAD:backend/registry_testnet.json > /tmp/before-testnet.json
+          python3 backend/catalog_diff.py \
+            --before-mainnet /tmp/before-mainnet.json \
+            --after-mainnet backend/registry.json \
+            --before-testnet /tmp/before-testnet.json \
+            --after-testnet backend/registry_testnet.json \
+            --out backend/catalog_diff.json \
+            --keep-if-unchanged
+
       - name: Sync frontend registry data
         run: |
           cd frontend

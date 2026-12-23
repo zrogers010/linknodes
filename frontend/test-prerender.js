@@ -22,7 +22,7 @@ function page(route, expectBody = true) {
 
 const home = page('/')
 const catalog = page('/feeds')
-for (const route of ['/security', '/security/oracles', '/security/methodology']) page(route)
+for (const route of ['/security', '/security/oracles', '/security/methodology', '/security/changes']) page(route)
 const worksheet = page('/security/review')
 assert.match(worksheet, /Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"/)
 assert.doesNotMatch(worksheet, /googletagmanager|gtag\(|dataLayer|style=|<form\b/i)
