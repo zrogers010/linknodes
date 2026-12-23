@@ -12,6 +12,8 @@ from fastapi import Path as PathParam
 
 from feed_health import HealthPolicy, HealthReport, evaluate_feed_health
 from feed_identity import FeedIdentity, resolve_feed_identity
+from health_budget import BudgetExceeded, HealthBudget
+from health_pilot import parse_pilot
 from health_reader import Busy, HealthReader
 from market_hours import is_always_on_hours
 
@@ -42,11 +44,23 @@ def register_health(
     try:
         tolerance = int(settings["LINKNODES_HEALTH_TOLERANCE_S"])
         max_age = int(settings["LINKNODES_HEALTH_MAX_AGE_S"])
+        budget_limit = int(settings["LINKNODES_HEALTH_RPC_BUDGET"])
         if not 0 <= tolerance <= 86400 or not 1 <= max_age <= 86400:
             raise ValueError
+        budget = HealthBudget(budget_limit)
+        pilot = parse_pilot(settings.get("LINKNODES_HEALTH_PILOT"))
+        if pilot is None:
+            raise ValueError
     except (KeyError, ValueError):
-        logging.getLogger(__name__).warning("Feed health disabled: missing or invalid time limits")
+        logging.getLogger(__name__).warning("Feed health disabled: missing or invalid time limits, budget or pilot")
         return
+
+    reader._budget = budget
+
+    @app.get("/v1/health/usage", tags=["feeds"])
+    async def health_usage() -> dict:
+        """Process-local aggregates only. No provider URLs, identities or worksheet choices."""
+        return budget.snapshot()
 
     @app.get(
         "/v1/health/{network}/{feed}", tags=["feeds"], response_model=HealthReport,
@@ -65,7 +79,7 @@ def register_health(
         proxy: str = Query(pattern=r"^0x[0-9a-fA-F]{40}$"),
         revision: str = Query(pattern=r"^[0-9a-f]{64}$", description="SHA-256 of the static registry file"),
     ) -> HealthReport:
-        """Latest only. Unsupported profiles are not queried. Inspect individual outcomes even on 200."""
+        """Latest only. Unsupported or unlisted profiles are not queried. Inspect individual outcomes even on 200."""
         if len(request.query_params.multi_items()) != 4 or set(request.query_params) != {
             "environment", "chain_id", "proxy", "revision",
         }:
@@ -85,13 +99,15 @@ def register_health(
         policy = observation = None
         if target is not None:
             record = registry["networks"][network]["feeds"][feed]
-            if _supported(record):
+            if _supported(record) and (environment, network, feed) in pilot:
                 policy = HealthPolicy(
                     "crypto-reference-price", 1, "positive_price", record["base"], record["quote"],
                     tolerance, max_age,
                 )
                 try:
                     observation = await reader.latest(target)
+                except BudgetExceeded:
+                    raise HTTPException(503, "Observation budget reached", headers={"Retry-After": "60"})
                 except Busy:
                     raise HTTPException(503, "Observation capacity reached", headers={"Retry-After": "5"})
 

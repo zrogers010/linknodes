@@ -13,7 +13,7 @@ export function SecurityNav() {
         <NavLink key={path} end reloadDocument={path === securityPages.review.path}
           to={path === securityPages.review.path ? path : catalogLink(path, environment)}
           className={({ isActive }) => `border-b-2 py-3 ${isActive ? 'border-accent-400 text-accent-300' : 'border-transparent text-slate-400 hover:text-white'}`}>
-          {['Overview', 'Oracles', 'Methodology', 'Worksheet'][i]}
+          {['Overview', 'Oracles', 'Methodology', 'Worksheet', 'Changes'][i]}
         </NavLink>
       ))}
     </nav>
@@ -52,7 +52,7 @@ export function SecurityPage() {
           <section>
             <h2 className="mb-2 text-base font-semibold text-white">What was read?</h2>
             <p>{healthEnabled && revision
-              ? 'Opening a feed requests one latest-round report. The current policy covers confirmed always-on positive prices only. No reads run on this page or the list.'
+              ? 'Opening a listed pilot feed requests one latest-round report. Other feeds keep the standard lookup. No reads run on this page or the list.'
               : 'Health observations are unavailable in this view. The catalog still shows lifecycle and update settings. A standard price lookup is not a health check.'}</p>
           </section>
           <section>
@@ -60,6 +60,7 @@ export function SecurityPage() {
             <p>One observation cannot verify your consumer. Choose application limits, check L2 sequencer requirements and test failure handling.</p>
             <a className="mt-2 block text-accent-300 hover:underline" href={securityPages.review.path}>Start a local integration worksheet →</a>
             <Link className="mt-2 inline-block text-accent-300 hover:underline" to={catalogLink('/security/methodology', environment)}>Read the methodology →</Link>
+            <Link className="mt-2 block text-accent-300 hover:underline" to={catalogLink('/security/changes', environment)}>Review catalog changes →</Link>
           </section>
         </div>
       </div>

@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const REGISTRY_DATA_FILES = ['registry.json', 'registry_testnet.json'] as const
+const REGISTRY_DATA_FILES = ['registry.json', 'registry_testnet.json', 'catalog_diff.json'] as const
 
 // Mirror Nginx's extensionless entry point; never serve the tagged SPA here.
 const reviewEntry: Connect.NextHandleFunction = (req, _res, next) => {

@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "kind": "linknodes-catalog-diff",
+  "mainnet": {
+    "environment": "mainnet",
+    "before": {
+      "generated_at": 1796563105,
+      "revision": "4da6b9af4e717edead6cd20b8a06c1ef0c7d325024e32f1fefbf3ab7c4d747c2",
+      "entries": 1455
+    },
+    "after": {
+      "generated_at": 1797945565,
+      "revision": "d0be33c422bc7ef238d2381466b9f7ee90dd3c01eab80cce21f226da0740a4f1",
+      "entries": 1445
+    },
+    "added": [
+      {
+        "network": "arbitrum",
+        "path": "sofrai-30d",
+        "proxy": "0x8277AEB96ed9EEF0cDA4E5EEd18963316D9f4780"
+      },
+      {
+        "network": "avalanche",
+        "path": "usat-usd",
+        "proxy": "0x427BACc4ca846F510fDa2A2450d029DCF281625b"
+      },
+      {
+        "network": "base",
+        "path": "usd3-usdc-exchange-rate",
+        "proxy": "0xd5Fd5d3D0eF013c5E855b19a229436029500aBB9"
+      },
+      {
+        "network": "base",
+        "path": "yzusd-usd-exchange-rate",
+        "proxy": "0x8fE0F94529Ed72b171ca29ca317abb80DB7D3f8c"
+      },
+      {
+        "network": "ethereum",
+        "path": "figre-class-a-ylds-exchange-rate",
+        "proxy": "0x659504e0C8810206D23215a56c009b76bd70c036"
+      },
+      {
+        "network": "ethereum",
+        "path": "spiro-oil-nav",
+        "proxy": "0x76a41d40EEb80f7cfddb50B859de91d35028FCF7"
+      },
+      {
+        "network": "ethereum",
+        "path": "spiro-oil-por",
+        "proxy": "0xdA2AA1eb3c287fe7C9E000768e10d359BeF785bC"
+      },
+      {
+        "network": "ethereum",
+        "path": "svbtc-por",
+        "proxy": "0x7A7E971902993850D597d04DdBFc356550525AD3"
+      },
+      {
+        "network": "ethereum",
+        "path": "wnvdax-usd-shared-svr",
+        "proxy": "0x040cAC8e0599D32182f568eb98f1F3fa92113792"
+      }
+    ],
+    "absent": [
+      {
+        "network": "arbitrum",
+        "path": "ctc-usd",
+        "proxy": "0xcd58ed9D515977e467E6eBf0b45F52c1D52BBED1"
+      },
+      {
+        "network": "arbitrum",
+        "path": "dlcbtc-por",
+        "proxy": "0x47A2fBEb46553F01E7133686Fb1b5349d4823a0C"
+      },
+      {
+        "network": "arbitrum",
+        "path": "ibtc-por",
+        "proxy": "0x0543Bb6b5A57E3e7569237b67321eAB773e41401"
+      },
+      {
+        "network": "arbitrum",
+        "path": "lusd-usd-shared-svr",
+        "proxy": "0xb2Ae7b3457C86120134E2a0B9374662dE46b801F"
+      },
+      {
+        "network": "arbitrum",
+        "path": "lusd-usd-svr",
+        "proxy": "0x7A8A9aD4AeE9B8cF491de61c03834eb364A4EED1"
+      },
+      {
+        "network": "arbitrum",
+        "path": "mimatic-usd",
+        "proxy": "0x59644ec622243878d1464A9504F9e9a31294128a"
+      },
+      {
+        "network": "avalanche",
+        "path": "frax-usd",
+        "proxy": "0xbBa56eF1565354217a3353a466edB82E8F25b08e"
+      },
+      {
+        "network": "avalanche",
+        "path": "mimatic-usd",
+        "proxy": "0x5D1F504211c17365CA66353442a74D4435A8b778"
+      },
+      {
+        "network": "base",
+        "path": "dlcbtc-por",
+        "proxy": "0x30A76F4E688Cf52f4A06D7AAd987A7037f3Ae6f7"
+      },
+      {
+        "network": "base",
+        "path": "ibtc-por",
+        "proxy": "0x7FCED5198e43ec93Ef2179DFC70a8dcf494DcB80"
+      },
+      {
+        "network": "celo",
+        "path": "cusd-usd",
+        "proxy": "0xe38A27BE4E7d866327e09736F3C570F256FFd048"
+      },
+      {
+        "network": "ethereum",
+        "path": "ampl-eth",
+        "proxy": "0x492575FDD11a0fCf2C6C719867890a7648d526eB"
+      },
+      {
+        "network": "ethereum",
+        "path": "susd-eth",
+        "proxy": "0x8e0b7e6062272B5eF4524250bFFF8e5Bd3497757"
+      },
+      {
+        "network": "optimism",
+        "path": "1inch-usd",
+        "proxy": "0x9fCe737834500045FB07AD158991BCAC3b05D5A6"
+      },
+      {
+        "network": "optimism",
+        "path": "enj-usd",
+        "proxy": "0x0cD83cC474e69E611d240f0d35D5794361F5e5C2"
+      },
+      {
+        "network": "optimism",
+        "path": "imx-usd",
+        "proxy": "0x26Fce884555FAe5F0E4701cc976FE8D8bB111A38"
+      },
+      {
+        "network": "optimism",
+        "path": "mimatic-usd",
+        "proxy": "0x73A3919a69eFCd5b19df8348c6740bB1446F5ed0"
+      },
+      {
+        "network": "optimism",
+        "path": "zrx-usd",
+        "proxy": "0xBfbb4fE2fB71022DbFE0D4232c8C528bddf9c57f"
+      },
+      {
+        "network": "sonic",
+        "path": "sfrxusd-usd",
+        "proxy": "0xCC8DA199b159f25E7782494Df9140d2ce0Fe048B"
+      }
+    ],
+    "changed": [
+      {
+        "network": "arbitrum",
+        "path": "spcx-usd-hyperliquid-tob-of-book",
+        "fields": {
+          "market_hours": [
+            "NYSE",
+            "Crypto"
+          ]
+        }
+      }
+    ],
+    "note": "A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown."
+  },
+  "testnet": {
+    "environment": "testnet",
+    "before": {
+      "generated_at": 1794590693,
+      "revision": "9e69e9d6917f4216afa499f925215aab8736ec7378e27594edc69d840d1aff6c",
+      "entries": 288
+    },
+    "after": {
+      "generated_at": 1794590693,
+      "revision": "9e69e9d6917f4216afa499f925215aab8736ec7378e27594edc69d840d1aff6c",
+      "entries": 288
+    },
+    "added": [],
+    "absent": [],
+    "changed": [],
+    "note": "A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown."
+  }
+}

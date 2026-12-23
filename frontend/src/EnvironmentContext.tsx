@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import { matchPath, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { defaultLanePath, laneEnvironment } from './ccip'
 import { loadCatalogs, type Catalog } from './security/catalog'
+import { parsePilot } from './security/healthPilot'
 import type { Environment, ObservationSummary, Registry } from './types'
 
 const healthEnabled = import.meta.env.VITE_FEED_HEALTH === '1'
+const healthPilot = parsePilot(import.meta.env.VITE_HEALTH_PILOT)
 
 interface EnvironmentContextType {
   environment: Environment
@@ -14,6 +16,7 @@ interface EnvironmentContextType {
   registry: Registry | null
   registryError: string | null
   healthEnabled: boolean
+  healthPilot: ReadonlySet<string>
   revision: string | null
   observations: ReadonlyMap<string, ObservationSummary>
   recordObservation: (key: string, summary: ObservationSummary | null) => void
@@ -95,7 +98,7 @@ export function EnvironmentProvider({ children }: { children: ReactNode }) {
   return (
     <EnvironmentContext.Provider value={{
       environment, setEnvironment, invalidEnvironment, registry, registryError,
-      healthEnabled, revision, observations, recordObservation,
+      healthEnabled, healthPilot, revision, observations, recordObservation,
     }}>
       {children}
     </EnvironmentContext.Provider>

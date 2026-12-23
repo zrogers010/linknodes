@@ -19,6 +19,8 @@ SETTINGS = {
     "LINKNODES_FEED_HEALTH": "1",
     "LINKNODES_HEALTH_TOLERANCE_S": "900",
     "LINKNODES_HEALTH_MAX_AGE_S": "30",
+    "LINKNODES_HEALTH_RPC_BUDGET": "100",
+    "LINKNODES_HEALTH_PILOT": "mainnet/ethereum/asset-usd",
 }
 PARAMS = {"environment": "mainnet", "chain_id": 1, "proxy": "0x" + "ab" * 20, "revision": "a" * 64}
 
@@ -45,11 +47,17 @@ def setup_api(settings=SETTINGS, **changes):
 @pytest.mark.parametrize("settings", [
     {}, {"LINKNODES_FEED_HEALTH": "1"}, {**SETTINGS, "LINKNODES_HEALTH_MAX_AGE_S": "-1"},
     {**SETTINGS, "LINKNODES_HEALTH_TOLERANCE_S": "no"},
+    {k: v for k, v in SETTINGS.items() if k != "LINKNODES_HEALTH_RPC_BUDGET"},
+    {**SETTINGS, "LINKNODES_HEALTH_RPC_BUDGET": "9"},
+    {k: v for k, v in SETTINGS.items() if k != "LINKNODES_HEALTH_PILOT"},
+    {**SETTINGS, "LINKNODES_HEALTH_PILOT": "ethereum/asset-usd"},
 ])
 def test_disabled_or_invalid_settings_hide_route_and_schema(settings):
     client, latest = setup_api(settings)
-    assert PATH not in client.get("/openapi.json").json()["paths"]
+    paths = client.get("/openapi.json").json()["paths"]
+    assert PATH not in paths and "/v1/health/usage" not in paths
     assert client.get(URL, params=PARAMS).status_code == 404
+    assert client.get("/v1/health/usage").status_code == 404
     latest.assert_not_awaited()
 
 
@@ -115,3 +123,39 @@ def test_provider_timeout_is_not_a_missing_feed_or_local_saturation():
     latest.side_effect = Busy()
     response = client.get(URL, params=PARAMS)
     assert response.status_code == 503 and response.headers["retry-after"] == "5"
+
+
+def test_unlisted_pilot_feed_returns_catalog_only():
+    from datetime import datetime, timezone
+    from fastapi import FastAPI
+    from health_api import register_health
+
+    feed = {
+        "address": "0x" + "aB" * 20, "path": "asset-usd", "category": "low", "shutdown_date": None,
+        "product_type": "Price", "feed_type": "Crypto", "attribute_type": "cex_price",
+        "product_type_code": "RefPrice", "market_hours": "Crypto", "base": "ASSET", "quote": "USD",
+        "decimals": 8, "heartbeat": 3600,
+    }
+    registry = {
+        "version": "3.0.0", "environment": "mainnet", "generated_at": NOW - 500, "source": "synthetic",
+        "networks": {"ethereum": {"chain_id": 1, "feeds": {"asset-usd": feed}}},
+    }
+    app = FastAPI()
+    reader = AsyncMock()
+    register_health(
+        app, {"mainnet": (registry, PARAMS["revision"]),
+              "testnet": ({**registry, "environment": "testnet", "networks": {}}, "b" * 64)},
+        reader, {**SETTINGS, "LINKNODES_HEALTH_PILOT": "mainnet/ethereum/other-usd"},
+        lambda: datetime.fromtimestamp(NOW, timezone.utc),
+    )
+    report = TestClient(app).get(URL, params=PARAMS).json()
+    reader.latest.assert_not_awaited()
+    assert report["observation"] is None
+    assert report["freshness"]["outcome"] == "not_evaluated"
+
+
+def test_usage_exposes_aggregates_without_provider_urls():
+    client, _ = setup_api()
+    usage = client.get("/v1/health/usage").json()
+    assert usage["limit"] == 100 and usage["used"] == 0
+    assert "http" not in str(usage).lower()

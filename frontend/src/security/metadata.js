@@ -22,6 +22,11 @@ export const securityPages = {
     title: 'Feed integration worksheet',
     description: 'Choose a public Chainlink feed, work through a local checklist and preview a JSON record of your review. No uploads or live reads.',
   },
+  changes: {
+    path: '/security/changes',
+    title: 'Catalog changes',
+    description: 'Review added, absent and changed Chainlink catalog entries between the last two approved snapshots. No live reads.',
+  },
 }
 
 export function catalogMetadata(chain = '', label = '') {
