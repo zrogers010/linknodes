@@ -21,7 +21,32 @@
         "proxy": "0xa9d0B1F1D7b5C4129b27EcE9a4562B32dB33343C"
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "network": "polygon",
+        "path": "ibbtc-pps",
+        "fields": {
+          "attribute_type": [
+            null,
+            "exchange_rate"
+          ],
+          "product_type_code": [
+            null,
+            "ExRate"
+          ]
+        }
+      },
+      {
+        "network": "polygon",
+        "path": "vaneck-smh-eu-marketstatus",
+        "fields": {
+          "attribute_type": [
+            "Health",
+            "MarketStatus"
+          ]
+        }
+      }
+    ],
     "note": "A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown."
   },
   "testnet": {
@@ -38,7 +63,26 @@
     },
     "added": [],
     "absent": [],
-    "changed": [],
+    "changed": [
+      {
+        "network": "optimism-sepolia",
+        "path": "ape-usd",
+        "fields": {
+          "feed_type": [
+            "Other",
+            "Crypto"
+          ],
+          "product_type": [
+            null,
+            "Price"
+          ],
+          "product_type_code": [
+            "cex_price",
+            "RefPrice"
+          ]
+        }
+      }
+    ],
     "note": "A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown."
   }
 }

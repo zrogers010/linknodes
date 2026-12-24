@@ -49,9 +49,9 @@ Only for a reviewed network with a current official uptime feed mapping, separat
 
 Test non-applicable L1, missing mapping, down, uninitialized, grace boundary and elapsed grace. Reference: [sequencer guidance](https://docs.chain.link/data-feeds/l2-sequencer-feeds).
 
-### ORACLE_CONFIG v1 — lifecycle now, change detection deferred
+### ORACLE_CONFIG v1 — lifecycle now, live change detection deferred
 
-Expose sourced lifecycle and pricing-risk category as independent facts. A change assertion requires two comparable dated snapshots with field provenance and known identity continuity. Without them, change is `not_evaluated`. Distinguish observation time from effective time and a proxy change from a confirmed implementation change. Test unchanged metadata, missing revision, replacement and shutdown. Reference: [feed selection](https://docs.chain.link/data-feeds/selecting-data-feeds).
+Expose sourced lifecycle and pricing-risk category as independent facts. Offline catalog diffs compare two approved snapshots by exact network and path, including proxy, aggregator, SVR proxy, units, schedule, lifecycle, product labels and base/quote. A catalog edit is not an on-chain effective time. Live aggregator reads remain deferred. Without two comparable snapshots, a live change assertion is `not_evaluated`. Distinguish observation time from effective time and a proxy change from a confirmed implementation change. Test unchanged metadata, missing revision, replacement and shutdown. Reference: [feed selection](https://docs.chain.link/data-feeds/selecting-data-feeds).
 
 ### ORACLE_COMPARE v1 — deferred
 

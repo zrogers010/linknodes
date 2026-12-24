@@ -7,9 +7,13 @@ import json
 from pathlib import Path
 
 FIELDS = (
-    "address", "decimals", "heartbeat", "deviation_threshold_pct",
+    "address", "aggregator", "svr_proxy", "contract_version",
+    "decimals", "heartbeat", "deviation_threshold_pct",
     "shutdown_date", "category", "market_hours",
+    "feed_type", "product_type", "attribute_type", "product_type_code",
+    "base", "quote", "base_path",
 )
+ADDRESS_FIELDS = frozenset({"address", "aggregator", "svr_proxy"})
 
 
 def _revision(data: bytes) -> str:
@@ -45,7 +49,7 @@ def _rows(registry: dict) -> dict[tuple[str, str], dict]:
 
 def _value(feed: dict, field: str):
     value = feed.get(field)
-    return value.lower() if field == "address" and isinstance(value, str) else value
+    return value.lower() if field in ADDRESS_FIELDS and isinstance(value, str) else value
 
 
 def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_revision: str) -> dict:
