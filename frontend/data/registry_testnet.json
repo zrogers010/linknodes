@@ -2,7 +2,7 @@
  "version": "3.0.0",
  "environment": "testnet",
  "source": "chainlink-reference-data-directory",
- "generated_at": 1794590693,
+ "generated_at": 1798118323,
  "networks": {
   "sepolia": {
    "label": "Ethereum Sepolia",
@@ -3948,10 +3948,10 @@
      "heartbeat": 1200,
      "deviation_threshold_pct": 0.2,
      "category": "unranked",
-     "feed_type": "Other",
-     "product_type": null,
+     "feed_type": "Crypto",
+     "product_type": "Price",
      "attribute_type": "cex_price",
-     "product_type_code": "cex_price",
+     "product_type_code": "RefPrice",
      "is_247": false,
      "base": null,
      "quote": null,
