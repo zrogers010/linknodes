@@ -1,6 +1,6 @@
 # Architecture and proposed integration boundaries
 
-Baseline: [LN-SEC-001](PRODUCT_BRIEF.md), `5d0a870`, 2026-12-20. Paths are repository-relative. The proposals below are not API documentation.
+Baseline: LN-SEC-001, `5d0a870`, 2026-12-20. Paths are repository-relative. The proposals below are not API documentation.
 
 ## Current request paths
 
@@ -48,4 +48,4 @@ The five selections are environment, network, exact feed path (1–128 restricte
 
 The v1 `linknodes-integration-worksheet` JSON includes the public identity and revision, catalog timing and lifecycle, policy, product profile, `not_observed`, omissions and checklist with `reviewed_by_user` flags. Preview and download use the same string. Files can persist outside the page. See [privacy gates](THREAT_MODEL.md).
 
-This needs no new runtime, indexer, queue, vendor or reusable package. Reconsider extraction only if a second tested consumer needs it. See [sequencing and rollback](ROADMAP.md).
+This needs no new runtime, indexer, queue, vendor or reusable package. Reconsider extraction only if a second tested consumer needs it. Sequencing and rollback stay in local planning docs outside this tree.

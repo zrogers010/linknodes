@@ -1,6 +1,6 @@
 # Data provenance
 
-Evidence reviewed 2026-12-20 UTC. This is a record of the [checked-in revision](https://github.com/zrogers010/linknodes/tree/5d0a870c3f358bd4f833c7bf55bbe3c34602f63d) and separate [public samples](RELEASE_CHECKLIST.md), not a certification of the running revision.
+Evidence reviewed 2026-12-20 UTC. This is a record of the [checked-in revision](https://github.com/zrogers010/linknodes/tree/5d0a870c3f358bd4f833c7bf55bbe3c34602f63d) and separate public samples, not a certification of the running revision.
 
 ## Snapshot inventory
 

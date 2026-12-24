@@ -10,3 +10,12 @@ packages/*/node_modules/
 
 # OS / editor
 .DS_Store
+
+# Local-only briefs and internal planning docs
+docs/LINKNODES_SECURITY_ROADMAP_AGENT_BRIEF.md
+docs/local/
+docs/security/PRODUCT_BRIEF.md
+docs/security/ROADMAP.md
+docs/security/RELEASE_CHECKLIST.md
+docs/BUILD_VERIFICATION.md
+docs/QUICK_START_APP_RUNNER.md

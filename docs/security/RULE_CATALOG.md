@@ -1,6 +1,6 @@
 # Observation rules and evidence contract
 
-The [identity resolver and offline evaluator](ROADMAP.md) implement exact registry matching, timestamp, freshness and value checks. These v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Session calendars, sequencer reads, comparisons and monitoring are not covered. No source analysis or vulnerability verdicts.
+The identity resolver and offline evaluator implement exact registry matching, timestamp, freshness and value checks. These v1 rules describe **one observation**, not the security of a feed, protocol or consumer. Session calendars, sequencer reads, comparisons and monitoring are not covered. No source analysis or vulnerability verdicts.
 
 ## Result contract
 
