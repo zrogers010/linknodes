@@ -85,7 +85,7 @@ test('deterministic v1 file includes only selected fields, fixed references and 
   assert.deepEqual(doc.checklist.filter(i => i.reviewed_by_user).map(i => i.id), ['identity'])
   assert.ok(doc.omissions.length >= 2)
   for (const item of doc.checklist) {
-    assert.match(item.reference.url, /^https:\/\/(docs\.chain\.link\/data-feeds\/(api-reference|selecting-data-feeds|l2-sequencer-feeds)|reference-data-directory\.vercel\.app\/)$/)
+    assert.match(item.reference.url, /^https:\/\/docs\.chain\.link\/data-feeds\/(api-reference|selecting-data-feeds|l2-sequencer-feeds|price-feeds\/addresses)$/)
   }
 })
 

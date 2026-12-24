@@ -81,7 +81,7 @@ export function MethodologyPage() {
         </header>
         <section>
           <h2>Catalog identity and lifecycle</h2>
-          <p>The <a href="https://reference-data-directory.vercel.app/">Chainlink Reference Data Directory</a> supplies the catalog. Generation time is not retrieval time. Matching requires the same environment, network, chain ID, case-sensitive path, proxy and file revision. A base feed and a Smart Value Recapture (SVR) variant are distinct.</p>
+          <p>The <a href="https://docs.chain.link/data-feeds/price-feeds/addresses">Chainlink Reference Data Directory</a> supplies the catalog. Generation time is not retrieval time. Matching requires the same environment, network, chain ID, case-sensitive path, proxy and file revision. A base feed and a Smart Value Recapture (SVR) variant are distinct.</p>
           <p className="mt-2">Shutdown dates before today in UTC are inactive. Today, future dates or a deprecating category mean deprecating. Missing evidence stays unknown. A pricing-risk category says nothing about the latest round.</p>
         </section>
         <section>
