@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
 import { FeedHealth } from '../components/FeedHealth'
+import { IntegrationSafety } from '../components/IntegrationSafety'
 import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
 import { apiUrl, withQuery } from '../config'
@@ -193,6 +194,10 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
               </p>
             )}
           </section>
+        )}
+        {feed && net && (
+          <IntegrationSafety environment={environment} network={chain} chainId={net.chain_id}
+            feed={feed} today={today} />
         )}
         {canShowExamples && <Examples registry={registry} state={{ network: chain, feed: slug }} />}
       </div>
