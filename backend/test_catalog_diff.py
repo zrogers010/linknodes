@@ -38,6 +38,72 @@ def test_added_absent_and_changed_rows_are_exact(tmp_path):
     assert "Absence is not proof of shutdown" in diff["note"]
 
 
+def test_product_and_aggregator_changes_are_recorded(tmp_path):
+    before = tmp_path / "before.json"
+    after = tmp_path / "after.json"
+    _write(before, "mainnet", {
+        "ape-usd": {
+            "path": "ape-usd", "address": "0x" + "aa" * 20,
+            "aggregator": "0x" + "11" * 20, "svr_proxy": None,
+            "feed_type": "Other", "product_type": None,
+            "attribute_type": "cex_price", "product_type_code": "cex_price",
+            "base": None, "quote": None,
+        },
+    })
+    _write(after, "mainnet", {
+        "ape-usd": {
+            "path": "ape-usd", "address": "0x" + "aa" * 20,
+            "aggregator": "0x" + "11" * 20, "svr_proxy": None,
+            "feed_type": "Crypto", "product_type": "Price",
+            "attribute_type": "cex_price", "product_type_code": "RefPrice",
+            "base": None, "quote": None,
+        },
+    }, generated_at=200)
+    old, old_rev = load_snapshot(before)
+    new, new_rev = load_snapshot(after)
+    diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
+    assert diff["changed"] == [{
+        "network": "ethereum", "path": "ape-usd",
+        "fields": {
+            "feed_type": ["Other", "Crypto"],
+            "product_type": [None, "Price"],
+            "product_type_code": ["cex_price", "RefPrice"],
+        },
+    }]
+
+
+def test_aggregator_case_is_not_a_change_but_replacement_is(tmp_path):
+    before = tmp_path / "before.json"
+    after = tmp_path / "after.json"
+    _write(before, "mainnet", {
+        "eth-usd": {
+            "path": "eth-usd", "address": "0x" + "aa" * 20,
+            "aggregator": "0x" + "bb" * 20,
+        },
+    })
+    _write(after, "mainnet", {
+        "eth-usd": {
+            "path": "eth-usd", "address": "0x" + "AA" * 20,
+            "aggregator": "0x" + "BB" * 20,
+        },
+    }, generated_at=200)
+    old, old_rev = load_snapshot(before)
+    new, new_rev = load_snapshot(after)
+    assert diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)["changed"] == []
+    _write(after, "mainnet", {
+        "eth-usd": {
+            "path": "eth-usd", "address": "0x" + "aa" * 20,
+            "aggregator": "0x" + "cc" * 20,
+        },
+    }, generated_at=300)
+    new, new_rev = load_snapshot(after)
+    diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
+    assert diff["changed"] == [{
+        "network": "ethereum", "path": "eth-usd",
+        "fields": {"aggregator": ["0x" + "bb" * 20, "0x" + "cc" * 20]},
+    }]
+
+
 def test_invalid_or_partial_snapshots_are_rejected(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text("{}")
