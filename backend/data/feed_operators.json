@@ -25425,33 +25425,6 @@
     "simplyvc"
    ]
   },
-  "virtune-avax-etp-por": {
-   "aggregator": "0x7797caE41f17c5045A44b7C270bD443b7f4BFec8",
-   "transmitters": [
-    "0x52cc676d1ab249e63f9540b6f7eb0f26f2d42ac6",
-    "0x5a076ec8e037de44d7ffddcec2507e79727beb9a",
-    "0xc9abfc8a68d547f8fd94f2fbd7a836d6b704de8d",
-    "0xd8ae94337833f1026899dd6c31cd3a00d03d4d68",
-    "0x595bf4d10c5213202cc1e68e0d3676ab1b1e8573",
-    "0x5d667786fd900a901a0cb96f489bb80ab712604c",
-    "0xe13815bc6da86cb26713e6c4dc4bd2ec7e6e054d",
-    "0x84d80df801badb2d0762e546ea4815b8d1bc7e69",
-    "0x5622746433de972bc4c69b490753a45fbf806b18",
-    "0x20f64c97bc0c9af147710c205078dbe8850b5823"
-   ],
-   "operators": [
-    "01node",
-    "blockdaemon",
-    "chainlayer",
-    "dextrac",
-    "fiews",
-    "inotel",
-    "linkpool",
-    "linkriver",
-    "piertwo",
-    "simplyvc"
-   ]
-  },
   "virtune-btc-etp-por": {
    "aggregator": "0x4191eAb24da926C1190AB6A54a6186BCcea97DfB",
    "transmitters": [

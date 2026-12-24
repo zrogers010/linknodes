@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T13:21:08.800474+00:00",
+ "generated_at": "2026-12-24T13:20:30.490898+00:00",
  "sources": {
   "rdd": true,
   "transmitters": true
@@ -62,7 +62,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1244,
+    "feeds": 1243,
     "networks": 13
    },
    "networks": [
@@ -100,7 +100,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 144
+     "feeds": 143
     },
     {
      "network": "polygon",
@@ -326,7 +326,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1225,
+    "feeds": 1224,
     "networks": 12
    },
    "networks": [
@@ -364,7 +364,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 137
+     "feeds": 136
     },
     {
      "network": "polygon",
@@ -576,7 +576,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1211,
+    "feeds": 1210,
     "networks": 12
    },
    "networks": [
@@ -614,7 +614,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 139
+     "feeds": 138
     },
     {
      "network": "polygon",
@@ -826,7 +826,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 1195,
+    "feeds": 1194,
     "networks": 12
    },
    "networks": [
@@ -860,7 +860,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 137
+     "feeds": 136
     },
     {
      "network": "polygon",
@@ -1124,7 +1124,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 968,
+    "feeds": 967,
     "networks": 10
    },
    "networks": [
@@ -1154,7 +1154,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 155
+     "feeds": 154
     },
     {
      "network": "polygon",
@@ -1325,7 +1325,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 916,
+    "feeds": 915,
     "networks": 7
    },
    "networks": [
@@ -1351,7 +1351,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 141
+     "feeds": 140
     },
     {
      "network": "polygon",
@@ -1530,7 +1530,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 909,
+    "feeds": 908,
     "networks": 7
    },
    "networks": [
@@ -1556,7 +1556,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 150
+     "feeds": 149
     },
     {
      "network": "polygon",
@@ -1709,7 +1709,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 843,
+    "feeds": 842,
     "networks": 10
    },
    "networks": [
@@ -1739,7 +1739,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 146
+     "feeds": 145
     },
     {
      "network": "polygon",
@@ -1916,7 +1916,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 810,
+    "feeds": 809,
     "networks": 10
    },
    "networks": [
@@ -1946,7 +1946,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 122
+     "feeds": 121
     },
     {
      "network": "polygon",
@@ -2900,7 +2900,7 @@
     "data_feeds": true
    },
    "counts": {
-    "feeds": 555,
+    "feeds": 554,
     "networks": 5
    },
    "networks": [
@@ -2922,7 +2922,7 @@
     },
     {
      "network": "optimism",
-     "feeds": 146
+     "feeds": 145
     }
    ],
    "addresses": [
