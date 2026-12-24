@@ -1,7 +1,7 @@
 import type { Configuration } from './config'
 
 const sources = {
-  directory: { label: 'Reference Data Directory', url: 'https://reference-data-directory.vercel.app/' },
+  directory: { label: 'Reference Data Directory', url: 'https://docs.chain.link/data-feeds/price-feeds/addresses' },
   selection: { label: 'Selecting Data Feeds', url: 'https://docs.chain.link/data-feeds/selecting-data-feeds' },
   api: { label: 'Data Feeds API', url: 'https://docs.chain.link/data-feeds/api-reference' },
   sequencer: { label: 'L2 sequencer uptime', url: 'https://docs.chain.link/data-feeds/l2-sequencer-feeds' },

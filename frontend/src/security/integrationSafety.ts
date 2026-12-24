@@ -10,7 +10,7 @@ export interface SafetyItem {
   reference?: { label: string; url: string }
 }
 
-const directory = { label: 'Reference Data Directory', url: 'https://reference-data-directory.vercel.app/' }
+const directory = { label: 'Reference Data Directory', url: 'https://docs.chain.link/data-feeds/price-feeds/addresses' }
 const selection = { label: 'Selecting Data Feeds', url: 'https://docs.chain.link/data-feeds/selecting-data-feeds' }
 const api = { label: 'Data Feeds API', url: 'https://docs.chain.link/data-feeds/api-reference' }
 const sequencer = { label: 'L2 sequencer uptime', url: 'https://docs.chain.link/data-feeds/l2-sequencer-feeds' }
