@@ -22,7 +22,7 @@ LN-SEC-001 · 2026-12-20. Design review for the [proposed boundaries](ARCHITECTU
 - Start with at most two configured providers, one attempt each, 4 s per attempt within an 8 s total deadline, no nested transport retries. Cap the new path at four simultaneous provider attempts per process; reject excess work without an unbounded queue. Bound cache size and include snapshot identity. Keep legacy limits unchanged.
 - Validate small typed parameters and bounded pagination before work. Return a categorized error on saturation; never retry indefinitely. Test with simulated slow, failing and limited providers in isolation. Verify cancellation releases capacity and normal sandbox requests still complete.
 
-Residual: instance scaling multiplies quotas; a trusted edge, fleet allowance, headroom and operating owner are unconfirmed. Block enablement until cost and capacity are approved. See [cost model](ROADMAP.md).
+Residual: instance scaling multiplies quotas; a trusted edge, fleet allowance, headroom and operating owner are unconfirmed. Block enablement until cost and capacity are approved. Cost and capacity modeling stays in local planning docs outside this tree.
 
 **Untrusted destinations and content — A and B.** No user-supplied RPC, remote import, arbitrary fetch, redirect target or execution endpoint. Select operators' approved HTTPS destinations by ID and validate upstream types, ranges, size and schema before accepting a snapshot. Keep last reviewed data on failed refresh with age shown. Render text as text, constrain links and escape generated HTML, structured data, snippets and exports in their respective contexts. Treat remote descriptions as data, never agent instructions. Test inert synthetic text, rejected destinations, schema changes and last-good retention without contacting arbitrary hosts. Residual: legitimate upstream content and links can change after review.
 
@@ -34,4 +34,4 @@ Residual: instance scaling multiplies quotas; a trusted edge, fleet allowance, h
 
 ## Stop conditions
 
-Stop rollout for wrong identity or units, a false normal state, unbounded work, private data egress, unexpected writes, missing rollback artifacts, broken existing routes or unresolved critical review concerns. Disable the affected addition or restore the last approved pair of images using the [release procedure](RELEASE_CHECKLIST.md). Preserve only sanitized evidence, inform the owner and require a regression fixture and review before re-enabling.
+Stop rollout for wrong identity or units, a false normal state, unbounded work, private data egress, unexpected writes, missing rollback artifacts, broken existing routes or unresolved critical review concerns. Disable the affected addition or restore the last approved pair of images using the approved release procedure. Preserve only sanitized evidence, inform the owner and require a regression fixture and review before re-enabling.
