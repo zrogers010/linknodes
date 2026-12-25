@@ -33,6 +33,7 @@ def test_added_absent_and_changed_rows_are_exact(tmp_path):
     assert [row["path"] for row in diff["absent"]] == ["old-usd"]
     assert diff["changed"] == [{
         "network": "ethereum", "path": "eth-usd",
+        "proxy": "0x" + "AA" * 20,
         "fields": {"market_hours": ["NYSE", "Crypto"]},
     }]
     assert "Absence is not proof of shutdown" in diff["note"]
@@ -64,6 +65,7 @@ def test_product_and_aggregator_changes_are_recorded(tmp_path):
     diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
     assert diff["changed"] == [{
         "network": "ethereum", "path": "ape-usd",
+        "proxy": "0x" + "aa" * 20,
         "fields": {
             "feed_type": ["Other", "Crypto"],
             "product_type": [None, "Price"],
@@ -100,6 +102,7 @@ def test_aggregator_case_is_not_a_change_but_replacement_is(tmp_path):
     diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
     assert diff["changed"] == [{
         "network": "ethereum", "path": "eth-usd",
+        "proxy": "0x" + "aa" * 20,
         "fields": {"aggregator": ["0x" + "bb" * 20, "0x" + "cc" * 20]},
     }]
 

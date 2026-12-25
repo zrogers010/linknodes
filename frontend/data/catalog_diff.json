@@ -25,6 +25,7 @@
       {
         "network": "polygon",
         "path": "ibbtc-pps",
+        "proxy": "0xc3E676E68dB28c9Fb2199f25B60560723237cc76",
         "fields": {
           "attribute_type": [
             null,
@@ -39,6 +40,7 @@
       {
         "network": "polygon",
         "path": "vaneck-smh-eu-marketstatus",
+        "proxy": "0x5D16dE6F2b0346362186504645808C976158Bd22",
         "fields": {
           "attribute_type": [
             "Health",
@@ -67,6 +69,7 @@
       {
         "network": "optimism-sepolia",
         "path": "ape-usd",
+        "proxy": "0x961AD289351459A45fC90884eF3AB0278ea95DDE",
         "fields": {
           "feed_type": [
             "Other",

@@ -17,7 +17,11 @@ function document(environment = 'mainnet') {
       after: { generated_at: 2, revision: 'b'.repeat(64), entries: 1 },
       added: [],
       absent: [{ network: 'optimism', path: 'virtune-avax-etp-por', proxy }],
-      changed: [{ network: 'polygon', path: 'ibbtc-pps', fields: { attribute_type: [null, 'exchange_rate'] } }],
+      changed: [{
+        network: 'polygon', path: 'ibbtc-pps',
+        proxy: '0xc3E676E68dB28c9Fb2199f25B60560723237cc76',
+        fields: { attribute_type: [null, 'exchange_rate'] },
+      }],
       note: 'Absence is not proof of shutdown.',
     },
   }
@@ -42,6 +46,7 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   const valid = document()
   const parsed = readCatalogDiff(valid, 'mainnet')
   assert.equal(parsed.absent[0].proxy, proxy)
+  assert.equal(parsed.changed[0].proxy, '0xc3E676E68dB28c9Fb2199f25B60560723237cc76')
   assert.equal(parsed.changed[0].fields.attribute_type[1], 'exchange_rate')
   assert.equal(readCatalogDiff(valid, 'testnet'), null)
   const badRevision = document()
@@ -50,6 +55,9 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   const badProxy = document()
   badProxy.mainnet.absent[0].proxy = 'ETH'
   assert.equal(readCatalogDiff(badProxy, 'mainnet'), null)
+  const badChangedProxy = document()
+  badChangedProxy.mainnet.changed[0].proxy = 'ETH'
+  assert.equal(readCatalogDiff(badChangedProxy, 'mainnet'), null)
   const wrongKind = document()
   wrongKind.kind = 'other'
   assert.equal(readCatalogDiff(wrongKind, 'mainnet'), null)
