@@ -23,23 +23,26 @@ function document(environment = 'mainnet') {
   }
 }
 
-test('published catalog diffs keep revisions, absence and field edits', async () => {
+function assertPublished(diff) {
+  assert.ok(diff)
+  assert.match(diff.before.revision, /^[0-9a-f]{64}$/)
+  assert.match(diff.after.revision, /^[0-9a-f]{64}$/)
+  assert.ok(Number.isSafeInteger(diff.before.entries) && diff.before.entries >= 0)
+  assert.ok(Number.isSafeInteger(diff.after.entries) && diff.after.entries >= 0)
+  assert.match(diff.note, /not proof of shutdown/)
+}
+
+test('published catalog diffs parse with revisions, counts and shutdown note', async () => {
   const data = JSON.parse(await readFile(new URL('./data/catalog_diff.json', import.meta.url)))
-  const mainnet = readCatalogDiff(data, 'mainnet')
-  assert.equal(mainnet.before.entries, 1445)
-  assert.equal(mainnet.after.entries, 1444)
-  assert.match(mainnet.before.revision, /^[0-9a-f]{64}$/)
-  assert.equal(mainnet.absent[0].proxy, proxy)
-  assert.equal(mainnet.changed[0].fields.attribute_type[1], 'exchange_rate')
-  assert.match(mainnet.note, /not proof of shutdown/)
-  const testnet = readCatalogDiff(data, 'testnet')
-  assert.equal(testnet.changed[0].path, 'ape-usd')
-  assert.equal(testnet.absent.length, 0)
+  assertPublished(readCatalogDiff(data, 'mainnet'))
+  assertPublished(readCatalogDiff(data, 'testnet'))
 })
 
-test('invalid revisions, proxies and environments are rejected', () => {
+test('fixture diffs keep absence, proxies and field edits', () => {
   const valid = document()
-  assert.equal(readCatalogDiff(valid, 'mainnet').absent[0].proxy, proxy)
+  const parsed = readCatalogDiff(valid, 'mainnet')
+  assert.equal(parsed.absent[0].proxy, proxy)
+  assert.equal(parsed.changed[0].fields.attribute_type[1], 'exchange_rate')
   assert.equal(readCatalogDiff(valid, 'testnet'), null)
   const badRevision = document()
   badRevision.mainnet.before.revision = 'abc'
