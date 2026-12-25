@@ -457,9 +457,12 @@ for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
           facts: [
             ['Product Type', feed.product_type || 'Unknown'],
             ['Proxy Address', feed.address],
+            ['Aggregator', feed.aggregator || 'Unknown'],
             ['Decimals', feed.decimals ?? 'Unknown'],
             ['Heartbeat', feed.heartbeat > 0 ? `${feed.heartbeat} seconds` : 'Unknown'],
             ['Deviation Threshold', feed.deviation_threshold_pct == null ? 'Unknown' : `${feed.deviation_threshold_pct}%`],
+            ['Contract Version', feed.contract_version ?? 'Unknown'],
+            ...(feed.svr_proxy ? [['SVR Proxy', feed.svr_proxy]] : []),
           ],
         }),
       );

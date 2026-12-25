@@ -8,7 +8,7 @@ import { SEO } from '../components/SEO'
 import { apiUrl, withQuery } from '../config'
 import { useEnvironment } from '../EnvironmentContext'
 import {
-  catalogLink, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey, readError, summarize, utc,
+  catalogContract, catalogLink, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey, readError, summarize, utc,
 } from '../security/feedHealth'
 import { usesHealthReport } from '../security/healthPilot'
 import { feedMetadata } from '../security/metadata.js'
@@ -110,6 +110,8 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
   const canShowExamples = (legacyMatch || !!report?.identity.target) && (state === 'active' || state === 'deprecating')
   const missing = !selection && useHealth
   const label = net?.label ?? chain
+  const aggregator = catalogContract(feed?.aggregator)
+  const svrProxy = catalogContract(feed?.svr_proxy)
 
   return (
     <PageLayout>
@@ -135,18 +137,19 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
                 <span className={state === 'active' ? 'text-slate-200' : 'text-amber-300'}>Lifecycle: {state.replaceAll('_', ' ')}{feed.shutdown_date && ` · Shutdown ${feed.shutdown_date} UTC`}</span>
                 {feed.base_path && <span>Base path: {feed.base_path}</span>}
               </div>
-              <p className="text-xs text-slate-400">Catalog proxy</p>
-              <div className="flex flex-wrap items-center gap-3">
-                <code className="min-w-0 break-all text-slate-100">{feed.address}</code>
-                <CopyButton text={feed.address} className={copy} />
-              </div>
-              <a href={`${net.explorer}/address/${feed.address}`} target="_blank" rel="noopener noreferrer" className={link}>View on block explorer ↗</a>
+              <CatalogAddress label="Catalog proxy" address={feed.address} explorer={net.explorer} copyClass={copy} linkClass={link} />
+              <CatalogAddress label="Catalog aggregator" address={aggregator} explorer={net.explorer} copyClass={copy} linkClass={link} />
+              {svrProxy && (
+                <CatalogAddress label="Catalog SVR proxy" address={svrProxy} explorer={net.explorer} copyClass={copy} linkClass={link} />
+              )}
+              <p className="mt-3 text-xs text-slate-400">These addresses come from the catalog snapshot. They are not a live aggregator or implementation read.</p>
               <dl className="my-5 grid grid-cols-2 gap-4 border-t border-ink-700 pt-4 sm:grid-cols-3 [&_dt]:text-xs [&_dt]:text-slate-400">
                 <div><dt>Base / quote</dt><dd>{feed.base || 'Unknown'} / {feed.quote || 'Unknown'}</dd></div>
                 <div><dt>Catalog decimals</dt><dd>{feed.decimals ?? 'Unknown'}</dd></div>
                 <div><dt>Market hours</dt><dd>{feed.market_hours || 'Unknown'}</dd></div>
                 <div><dt>Heartbeat</dt><dd>{feed.heartbeat && feed.heartbeat > 0 ? `${feed.heartbeat} s` : 'Unknown'}</dd></div>
                 <div><dt>Deviation threshold</dt><dd>{feed.deviation_threshold_pct == null ? 'Unknown' : `${feed.deviation_threshold_pct}%`}</dd></div>
+                <div><dt>Contract version</dt><dd>{feed.contract_version ?? 'Unknown'}</dd></div>
                 <div><dt>Lifecycle date</dt><dd>{today} UTC</dd></div>
               </dl>
               <details className="text-xs leading-5 text-slate-400">
@@ -202,6 +205,29 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
         {canShowExamples && <Examples registry={registry} state={{ network: chain, feed: slug }} />}
       </div>
     </PageLayout>
+  )
+}
+
+function CatalogAddress({ label, address, explorer, copyClass, linkClass }: {
+  label: string
+  address: string | null
+  explorer: string
+  copyClass: string
+  linkClass: string
+}) {
+  return (
+    <div className="mt-3">
+      <p className="text-xs text-slate-400">{label}</p>
+      {address ? (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <code className="min-w-0 break-all text-slate-100">{address}</code>
+            <CopyButton text={address} className={copyClass} />
+          </div>
+          <a href={`${explorer}/address/${address}`} target="_blank" rel="noopener noreferrer" className={linkClass}>View on block explorer ↗</a>
+        </>
+      ) : <p>Unknown</p>}
+    </div>
   )
 }
 

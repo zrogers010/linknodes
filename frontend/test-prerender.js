@@ -55,6 +55,8 @@ for (const file of ['registry.json', 'registry_testnet.json']) {
       assert.doesNotMatch(html, /live Chainlink [^<]*price feed|\b(?:null|undefined)(?: seconds|%|<)/i, route)
       const heartbeat = feed.heartbeat > 0 ? `${feed.heartbeat} seconds` : 'Unknown'
       assert.equal(html.match(/>Heartbeat<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], heartbeat, `Heartbeat: ${route}`)
+      assert.equal(html.match(/>Aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], feed.aggregator || 'Unknown', `Aggregator: ${route}`)
+      assert.equal(html.match(/>Contract Version<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], String(feed.contract_version ?? 'Unknown'), `Contract version: ${route}`)
       const data = JSON.parse(html.match(/<script id="jsonld-seo"[^>]*>(.*?)<\/script>/s)?.[1] ?? 'null')
       assert.equal(data?.['@type'], 'DataFeed', route)
       assert.equal(data.url, origin + route, route)

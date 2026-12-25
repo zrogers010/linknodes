@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import {
-  catalogLink, catalogRows, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey,
+  catalogContract, catalogLink, catalogRows, catalogSelection, healthPath, legacyAnswer, lifecycle, matchesReport, observationKey,
   readError, registryRevision, searchRows, summarize, utc,
 } from './src/security/feedHealth.ts'
 import { feedMetadata, securityPages } from './src/security/metadata.js'
@@ -106,6 +106,13 @@ test('only a known round counts as observed, even after a failed read or inactiv
   assert.match(readError(404), /not found/)
   assert.match(readError(409), /Reload/)
   for (const status of [0, 429, 503]) assert.doesNotMatch(readError(status), /not found/)
+})
+
+test('catalog contract addresses reject missing, zero and malformed values', () => {
+  assert.equal(catalogContract('0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419'), '0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419')
+  assert.equal(catalogContract(null), null)
+  assert.equal(catalogContract('0x' + '0'.repeat(40)), null)
+  assert.equal(catalogContract('ETH / USD'), null)
 })
 
 test('shared static and client metadata have distinct canonical paths and no repeated brand', () => {
