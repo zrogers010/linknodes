@@ -72,7 +72,10 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
             if _value(old[key], field) != _value(new[key], field)
         }
         if fields:
-            changed.append({"network": key[0], "path": key[1], "fields": fields})
+            changed.append({
+                "network": key[0], "path": key[1],
+                "proxy": new[key].get("address"), "fields": fields,
+            })
     return {
         "environment": after["environment"],
         "before": {"generated_at": before["generated_at"], "revision": before_revision, "entries": len(old)},
