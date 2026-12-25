@@ -6,6 +6,7 @@ import { integrationSafety } from './src/security/integrationSafety.ts'
 const today = '2026-12-24'
 const price = {
   name: 'ETH / USD', path: 'eth-usd', address: '0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419',
+  aggregator: '0x7d4E742018fb52E48b08BE73d041C18B21de6Fb5',
   decimals: 8, heartbeat: 3600, deviation_threshold_pct: 0.5, category: 'low',
   feed_type: 'Crypto', product_type: 'Price', attribute_type: 'cex_price', product_type_code: 'RefPrice',
   base: 'ETH', quote: 'USD', asset_name: 'Ethereum', market_hours: 'Crypto', shutdown_date: null, status: 'active',
@@ -21,6 +22,7 @@ test('ethereum crypto prices get identity, units, bounds, age and fallback witho
   })
   assert.deepEqual(ids(items), ['identity', 'units', 'price', 'age', 'fallback'])
   assert.match(items[0].body, /0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419/)
+  assert.match(items[0].body, /copy the proxy unless the integration specifically requires the aggregator/)
   assert.match(items.find(item => item.id === 'age').body, /3600 s/)
   assert.doesNotMatch(items.map(item => item.body).join('\n'), /sequencer/i)
 })

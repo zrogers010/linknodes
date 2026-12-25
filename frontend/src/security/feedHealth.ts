@@ -58,6 +58,10 @@ export function observationKey(revision: string, network: string, path: string) 
   return JSON.stringify([revision, network, path])
 }
 
+export function catalogContract(value: unknown) {
+  return typeof value === 'string' && /^0x(?!0{40}$)[a-fA-F0-9]{40}$/.test(value) ? value : null
+}
+
 export function catalogSelection(registry: Registry, network: string, path: string) {
   const net = Object.hasOwn(registry.networks, network) ? registry.networks[network] : null
   const feed = net && Object.hasOwn(net.feeds, path) ? net.feeds[path] : null

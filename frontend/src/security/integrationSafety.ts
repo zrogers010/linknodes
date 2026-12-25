@@ -37,7 +37,7 @@ export function integrationSafety({
   const items: SafetyItem[] = [{
     id: 'identity',
     title: 'Confirm the exact proxy',
-    body: `Use chain ID ${chainId}, path ${feed.path} and proxy ${feed.address}. A matching symbol on another network is a different feed.`,
+    body: `Use chain ID ${chainId}, path ${feed.path} and proxy ${feed.address}. A matching symbol on another network is a different feed.${feed.aggregator ? ` The catalog aggregator ${feed.aggregator} is a separate contract; copy the proxy unless the integration specifically requires the aggregator.` : ''}`,
     reference: directory,
   }]
 
