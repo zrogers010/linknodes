@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { readCatalogDiff } from './src/security/catalogDiff.ts'
+import { catalogFeedChange, catalogFieldEdits, readCatalogDiff } from './src/security/catalogDiff.ts'
 
 const proxy = '0xa9d0B1F1D7b5C4129b27EcE9a4562B32dB33343C'
 const revision = 'a'.repeat(64)
@@ -15,7 +15,7 @@ function document(environment = 'mainnet') {
       environment,
       before: { generated_at: 1, revision, entries: 2 },
       after: { generated_at: 2, revision: 'b'.repeat(64), entries: 1 },
-      added: [],
+      added: [{ network: 'ethereum', path: 'new-usd', proxy: '0x' + '11'.repeat(20) }],
       absent: [{ network: 'optimism', path: 'virtune-avax-etp-por', proxy }],
       changed: [{
         network: 'polygon', path: 'ibbtc-pps',
@@ -48,6 +48,11 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   assert.equal(parsed.absent[0].proxy, proxy)
   assert.equal(parsed.changed[0].proxy, '0xc3E676E68dB28c9Fb2199f25B60560723237cc76')
   assert.equal(parsed.changed[0].fields.attribute_type[1], 'exchange_rate')
+  assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').kind, 'changed')
+  assert.equal(catalogFieldEdits(parsed.changed[0].fields), 'attribute_type: null → exchange_rate')
+  assert.equal(catalogFeedChange(parsed, 'ethereum', 'new-usd').kind, 'added')
+  assert.equal(catalogFeedChange(parsed, 'ethereum', 'eth-usd'), null)
+  assert.equal(catalogFeedChange(parsed, 'optimism', 'virtune-avax-etp-por'), null)
   assert.equal(readCatalogDiff(valid, 'testnet'), null)
   const badRevision = document()
   badRevision.mainnet.before.revision = 'abc'
