@@ -75,6 +75,7 @@ jobs:
           node --experimental-strip-types test-review.js
           node --experimental-strip-types test-health-pilot.js
           node --experimental-strip-types test-integration-safety.js
+          node --experimental-strip-types test-catalog-diff.js
           node --experimental-strip-types test-ccip.js
 
       - name: Test emitted integration examples

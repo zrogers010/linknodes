@@ -3,23 +3,14 @@ import { Link } from 'react-router-dom'
 import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
 import { useEnvironment } from '../EnvironmentContext'
+import { readCatalogDiff, type CatalogDiff, type CatalogDiffRow } from '../security/catalogDiff'
 import { catalogLink, utc } from '../security/feedHealth'
 import { securityPages } from '../security/metadata.js'
 import { SecurityNav } from './SecurityPage'
 
-interface DiffRow { network: string; path: string; proxy?: string; fields?: Record<string, [unknown, unknown]> }
-interface SnapshotDiff {
-  before: { generated_at: number; entries: number }
-  after: { generated_at: number; entries: number }
-  added: DiffRow[]
-  absent: DiffRow[]
-  changed: DiffRow[]
-  note: string
-}
-
 export function CatalogChangesPage() {
   const { environment } = useEnvironment()
-  const [diff, setDiff] = useState<SnapshotDiff | null>(null)
+  const [diff, setDiff] = useState<CatalogDiff | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -30,10 +21,8 @@ export function CatalogChangesPage() {
         return response.json()
       })
       .then(data => {
-        const selected = data?.[environment]
-        if (data?.schema_version !== 1 || !selected?.added || !selected?.absent || !selected?.changed) {
-          throw new Error('invalid')
-        }
+        const selected = readCatalogDiff(data, environment)
+        if (!selected) throw new Error('invalid')
         setDiff(selected)
       })
       .catch(() => {
@@ -59,6 +48,9 @@ export function CatalogChangesPage() {
               {diff.before.entries.toLocaleString()} → {diff.after.entries.toLocaleString()} entries ·
               Generated {utc(diff.before.generated_at)} → {utc(diff.after.generated_at)}
             </p>
+            <p className="break-all text-xs text-slate-400">
+              Snapshots <code>{diff.before.revision}</code> → <code>{diff.after.revision}</code>
+            </p>
             <p>{diff.note}</p>
             <ChangeList title="Added" rows={diff.added} environment={environment} link />
             <ChangeList title="Absent from the later snapshot" rows={diff.absent} environment={environment} />
@@ -71,7 +63,7 @@ export function CatalogChangesPage() {
 }
 
 function ChangeList({ title, rows, environment, link = false }: {
-  title: string; rows: DiffRow[]; environment: 'mainnet' | 'testnet'; link?: boolean
+  title: string; rows: CatalogDiffRow[]; environment: 'mainnet' | 'testnet'; link?: boolean
 }) {
   return (
     <section>
@@ -88,6 +80,7 @@ function ChangeList({ title, rows, environment, link = false }: {
               ) : (
                 <span>{row.network}/{row.path}</span>
               )}
+              {row.proxy && <p className="break-all text-xs text-slate-400">Catalog proxy {row.proxy}</p>}
               {row.fields && (
                 <p className="text-xs text-slate-400">
                   {Object.entries(row.fields).map(([field, [before, after]]) =>
