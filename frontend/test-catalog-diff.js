@@ -1,0 +1,53 @@
+// node --experimental-strip-types --test test-catalog-diff.js
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import { readCatalogDiff } from './src/security/catalogDiff.ts'
+
+const proxy = '0xa9d0B1F1D7b5C4129b27EcE9a4562B32dB33343C'
+const revision = 'a'.repeat(64)
+
+function document(environment = 'mainnet') {
+  return {
+    schema_version: 1,
+    kind: 'linknodes-catalog-diff',
+    [environment]: {
+      environment,
+      before: { generated_at: 1, revision, entries: 2 },
+      after: { generated_at: 2, revision: 'b'.repeat(64), entries: 1 },
+      added: [],
+      absent: [{ network: 'optimism', path: 'virtune-avax-etp-por', proxy }],
+      changed: [{ network: 'polygon', path: 'ibbtc-pps', fields: { attribute_type: [null, 'exchange_rate'] } }],
+      note: 'Absence is not proof of shutdown.',
+    },
+  }
+}
+
+test('published catalog diffs keep revisions, absence and field edits', async () => {
+  const data = JSON.parse(await readFile(new URL('./data/catalog_diff.json', import.meta.url)))
+  const mainnet = readCatalogDiff(data, 'mainnet')
+  assert.equal(mainnet.before.entries, 1445)
+  assert.equal(mainnet.after.entries, 1444)
+  assert.match(mainnet.before.revision, /^[0-9a-f]{64}$/)
+  assert.equal(mainnet.absent[0].proxy, proxy)
+  assert.equal(mainnet.changed[0].fields.attribute_type[1], 'exchange_rate')
+  assert.match(mainnet.note, /not proof of shutdown/)
+  const testnet = readCatalogDiff(data, 'testnet')
+  assert.equal(testnet.changed[0].path, 'ape-usd')
+  assert.equal(testnet.absent.length, 0)
+})
+
+test('invalid revisions, proxies and environments are rejected', () => {
+  const valid = document()
+  assert.equal(readCatalogDiff(valid, 'mainnet').absent[0].proxy, proxy)
+  assert.equal(readCatalogDiff(valid, 'testnet'), null)
+  const badRevision = document()
+  badRevision.mainnet.before.revision = 'abc'
+  assert.equal(readCatalogDiff(badRevision, 'mainnet'), null)
+  const badProxy = document()
+  badProxy.mainnet.absent[0].proxy = 'ETH'
+  assert.equal(readCatalogDiff(badProxy, 'mainnet'), null)
+  const wrongKind = document()
+  wrongKind.kind = 'other'
+  assert.equal(readCatalogDiff(wrongKind, 'mainnet'), null)
+})
