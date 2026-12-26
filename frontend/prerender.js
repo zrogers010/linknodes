@@ -62,6 +62,27 @@ function isFeedVisible(feed) {
   return true;
 }
 
+export function catalogChangeFacts(diff, environment, network, path) {
+  const selected = diff?.[environment];
+  if (!selected || selected.environment !== environment) return [];
+  const added = Array.isArray(selected.added)
+    && selected.added.find(row => row?.network === network && row?.path === path);
+  if (added) {
+    return [['Catalog change', 'Added in the later approved snapshot. A catalog edit is not an on-chain effective time.']];
+  }
+  const changed = Array.isArray(selected.changed)
+    && selected.changed.find(row => row?.network === network && row?.path === path);
+  if (!changed?.fields || typeof changed.fields !== 'object' || Array.isArray(changed.fields)) return [];
+  const edits = Object.entries(changed.fields)
+    .filter(([, pair]) => Array.isArray(pair) && pair.length === 2)
+    .map(([field, pair]) => `${field}: ${String(pair[0])} → ${String(pair[1])}`)
+    .join(' · ');
+  return [
+    ['Catalog change', 'Changed between the last two approved snapshots. A catalog edit is not an on-chain effective time.'],
+    ...(edits ? [['Catalog field edits', edits]] : []),
+  ];
+}
+
 // Export for testing
 export { isFeedVisible };
 
@@ -77,6 +98,7 @@ if (isDirectExecution) {
   // Read testnet registries from frontend/data/
   const feedsRegistryTestnet = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/registry_testnet.json'), 'utf8'));
   const ccipRegistryTestnet = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/ccip_registry_testnet.json'), 'utf8'));
+  const catalogDiff = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/catalog_diff.json'), 'utf8'));
 
 // Read the built index.html template
 const distPath = path.join(__dirname, 'dist');
@@ -463,6 +485,7 @@ for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
             ['Deviation Threshold', feed.deviation_threshold_pct == null ? 'Unknown' : `${feed.deviation_threshold_pct}%`],
             ['Contract Version', feed.contract_version ?? 'Unknown'],
             ...(feed.svr_proxy ? [['SVR Proxy', feed.svr_proxy]] : []),
+            ...catalogChangeFacts(catalogDiff, registry.environment, chainId, slug),
           ],
         }),
       );

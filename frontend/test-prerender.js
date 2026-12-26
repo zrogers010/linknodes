@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { isFeedVisible } from './prerender.js'
+import { catalogChangeFacts, isFeedVisible } from './prerender.js'
 
 const dist = fileURLToPath(new URL('./dist/', import.meta.url))
 const read = file => readFileSync(join(dist, file), 'utf8')
@@ -35,9 +35,11 @@ assert.ok(read('sitemap.xml').includes(`<loc>${origin}/security/review</loc>`))
 for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainlink-247']) page(route, false)
 assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
 
+const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
 let checked = 0
 for (const file of ['registry.json', 'registry_testnet.json']) {
-  const { networks } = JSON.parse(read(`data/${file}`))
+  const registry = JSON.parse(read(`data/${file}`))
+  const { networks } = registry
   let total = 0
   let visible = 0
   for (const [chain, network] of Object.entries(networks)) {
@@ -57,6 +59,9 @@ for (const file of ['registry.json', 'registry_testnet.json']) {
       assert.equal(html.match(/>Heartbeat<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], heartbeat, `Heartbeat: ${route}`)
       assert.equal(html.match(/>Aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], feed.aggregator || 'Unknown', `Aggregator: ${route}`)
       assert.equal(html.match(/>Contract Version<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], String(feed.contract_version ?? 'Unknown'), `Contract version: ${route}`)
+      const changeFacts = catalogChangeFacts(catalogDiff, registry.environment, chain, slug)
+      assert.equal(html.match(/>Catalog change<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, changeFacts[0]?.[1] ?? null, `Catalog change: ${route}`)
+      assert.equal(html.match(/>Catalog field edits<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, changeFacts[1]?.[1] ?? null, `Catalog field edits: ${route}`)
       const data = JSON.parse(html.match(/<script id="jsonld-seo"[^>]*>(.*?)<\/script>/s)?.[1] ?? 'null')
       assert.equal(data?.['@type'], 'DataFeed', route)
       assert.equal(data.url, origin + route, route)
