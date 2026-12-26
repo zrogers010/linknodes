@@ -36,6 +36,18 @@ for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainli
 assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
 
 const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
+const changes = page('/security/changes')
+const mainnetDiff = catalogDiff.mainnet
+assert.match(changes, new RegExp(mainnetDiff.before.revision))
+assert.match(changes, new RegExp(mainnetDiff.after.revision))
+assert.match(changes, /not proof of shutdown/)
+assert.match(changes, /Added · /)
+assert.match(changes, /Absent from the later snapshot · /)
+assert.match(changes, /Changed fields · /)
+for (const row of [...mainnetDiff.added, ...mainnetDiff.absent, ...mainnetDiff.changed]) {
+  assert.match(changes, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  if (row.proxy) assert.match(changes, new RegExp(row.proxy))
+}
 let checked = 0
 for (const file of ['registry.json', 'registry_testnet.json']) {
   const registry = JSON.parse(read(`data/${file}`))

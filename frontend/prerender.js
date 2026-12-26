@@ -233,6 +233,50 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+function prerenderUtc(seconds) {
+  return Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 253402300799
+    ? new Date(seconds * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC')
+    : 'Unknown';
+}
+
+function catalogChangeRows(rows) {
+  if (!Array.isArray(rows) || !rows.length) return '<p>None.</p>';
+  return `<ul>${rows.map(row => {
+    const label = `${row.network}/${row.path}`;
+    const proxy = row.proxy ? `<p>Catalog proxy ${escapeHtml(row.proxy)}</p>` : '';
+    const edits = row.fields && typeof row.fields === 'object' && !Array.isArray(row.fields)
+      ? `<p>${escapeHtml(Object.entries(row.fields)
+        .filter(([, pair]) => Array.isArray(pair) && pair.length === 2)
+        .map(([field, pair]) => `${field}: ${String(pair[0])} → ${String(pair[1])}`)
+        .join(' · '))}</p>`
+      : '';
+    return `<li>${escapeHtml(label)}${proxy}${edits}</li>`;
+  }).join('')}</ul>`;
+}
+
+function catalogChangesBody(diff, environment = 'mainnet') {
+  const selected = diff?.[environment];
+  if (!selected || selected.environment !== environment || !selected.before || !selected.after) {
+    return prerenderBody({
+      heading: 'Catalog changes',
+      intro: escapeHtml('Review added, absent and changed Chainlink catalog entries between the last two approved snapshots. No live reads.'),
+    });
+  }
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Catalog changes</h1>
+  <p style="margin-bottom: 16px;">Differences between the last two approved ${escapeHtml(environment)} snapshots. No live reads.</p>
+  <p>${escapeHtml(String(selected.before.entries))} → ${escapeHtml(String(selected.after.entries))} entries · Generated ${escapeHtml(prerenderUtc(selected.before.generated_at))} → ${escapeHtml(prerenderUtc(selected.after.generated_at))}</p>
+  <p>Snapshots ${escapeHtml(selected.before.revision)} → ${escapeHtml(selected.after.revision)}</p>
+  <p>${escapeHtml(selected.note || '')}</p>
+  <h2>Added · ${Array.isArray(selected.added) ? selected.added.length : 0}</h2>
+  ${catalogChangeRows(selected.added)}
+  <h2>Absent from the later snapshot · ${Array.isArray(selected.absent) ? selected.absent.length : 0}</h2>
+  ${catalogChangeRows(selected.absent)}
+  <h2>Changed fields · ${Array.isArray(selected.changed) ? selected.changed.length : 0}</h2>
+  ${catalogChangeRows(selected.changed)}
+</div>`;
+}
+
 /**
  * Visible prerender shell (not display:none) so crawlers get real body text
  * without Google treating it as cloaked hidden content.
@@ -444,7 +488,9 @@ for (const page of Object.values(securityPages)) {
     page,
     page === securityPages.review
       ? `<div data-prerender="true" class="mx-auto max-w-6xl p-8"><h1 class="text-2xl font-bold">${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></div>`
-      : prerenderBody({
+      : page === securityPages.changes
+        ? catalogChangesBody(catalogDiff)
+        : prerenderBody({
           heading: page.title,
           intro: escapeHtml(page.description),
         }),
