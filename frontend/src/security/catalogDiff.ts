@@ -71,3 +71,17 @@ export function readCatalogDiff(data: unknown, environment: 'mainnet' | 'testnet
   if (!before || !after || !added || !absent || !changed) return null
   return { before, after, added, absent, changed, note: diff.note }
 }
+
+export function catalogFeedChange(diff: CatalogDiff, network: string, path: string) {
+  const added = diff.added.find(row => row.network === network && row.path === path)
+  if (added) return { kind: 'added' as const, row: added, note: diff.note }
+  const changed = diff.changed.find(row => row.network === network && row.path === path)
+  if (changed) return { kind: 'changed' as const, row: changed, note: diff.note }
+  return null
+}
+
+export function catalogFieldEdits(fields: Record<string, [unknown, unknown]> | undefined) {
+  if (!fields) return ''
+  return Object.entries(fields).map(([field, [before, after]]) =>
+    `${field}: ${String(before)} → ${String(after)}`).join(' · ')
+}

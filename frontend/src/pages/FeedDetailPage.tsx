@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { CatalogFeedChange } from '../components/CatalogFeedChange'
 import { CopyButton } from '../components/CopyButton'
 import { FeedHealth } from '../components/FeedHealth'
 import { IntegrationSafety } from '../components/IntegrationSafety'
@@ -198,6 +199,7 @@ function FeedDetail({ registry, chain, slug }: { registry: Registry; chain: stri
             )}
           </section>
         )}
+        {feed && net && <CatalogFeedChange network={chain} path={slug} />}
         {feed && net && (
           <IntegrationSafety environment={environment} network={chain} chainId={net.chain_id}
             feed={feed} today={today} />
