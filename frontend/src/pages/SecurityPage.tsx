@@ -41,6 +41,9 @@ export function SecurityPage() {
           <h2 className="text-xs font-semibold uppercase tracking-widest text-accent-300">{environment} catalog · {networks.length} networks</h2>
           <p className="my-2 text-xl font-semibold text-white">{visible.length.toLocaleString()} of {feeds.length.toLocaleString()} entries active or deprecating</p>
           <p>Generated {utc(registry.generated_at)}. Counts exclude past or indeterminate shutdowns from the visible total as of {today} UTC. They do not count recent reads.</p>
+          <p className="mt-2 break-all text-xs text-slate-400">
+            {revision ? <>Catalog revision <code>{revision}</code></> : 'Catalog revision unavailable.'}
+          </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link className="rounded-lg bg-accent-600 px-4 py-2 font-semibold text-white hover:bg-accent-500" to={catalogLink('/security/oracles', environment)}>Browse oracles →</Link>
             {registry.networks[example]?.feeds['eth-usd'] && (

@@ -13,7 +13,7 @@ async function loadRegistry(environment: Environment, signal: AbortSignal, withR
   const bytes = await response.arrayBuffer()
   const registry: Registry = JSON.parse(new TextDecoder().decode(bytes))
   if (registry.environment !== environment || !registry.networks) throw new Error(`Invalid ${environment} catalog`)
-  return { registry, revision: withRevision ? await registryRevision(bytes) : null }
+  return { registry, revision: await registryRevision(bytes) }
 }
 
 // Always load both public snapshots, independent of any worksheet selections.
