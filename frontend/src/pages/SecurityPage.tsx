@@ -85,6 +85,11 @@ export function MethodologyPage() {
           <p className="mt-2">Shutdown dates before today in UTC are inactive. Today, future dates or a deprecating category mean deprecating. Missing evidence stays unknown. A pricing-risk category says nothing about the latest round.</p>
         </section>
         <section>
+          <h2>Catalog changes</h2>
+          <p>The <Link to={catalogLink('/security/changes', environment)}>catalog changes</Link> page compares the last two approved {environment} snapshots. It lists added entries, entries absent from the later snapshot, and changed fields. The comparison uses the published catalog files and makes no live reads.</p>
+          <p className="mt-2">A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit when the later snapshot still lists that path.</p>
+        </section>
+        <section>
           <h2>Round evidence · version 1</h2>
           <p>Where enabled, the service checks the provider chain and reads the latest round at a specific block number. The reference is that block’s timestamp, not your device clock. A block number does not guarantee finality. Cached reads may be reused for five seconds without advancing observation time.</p>
           <p className="mt-2">For confirmed always-on positive prices, compare the block time minus <code>updatedAt</code> against the catalog heartbeat plus the service’s configured tolerance. Equality is within expectation. The report shows the tolerance and the policy’s separate maximum observation age. A reference that is too old leaves freshness unknown.</p>

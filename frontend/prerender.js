@@ -254,6 +254,28 @@ function catalogChangeRows(rows) {
   }).join('')}</ul>`;
 }
 
+function methodologyBody() {
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Feed health methodology</h1>
+  <p style="margin-bottom: 16px;">One point-in-time observation, not a security rating, audit or monitoring service.</p>
+  <h2>Catalog identity and lifecycle</h2>
+  <p>The Chainlink Reference Data Directory supplies the catalog. Generation time is not retrieval time. Matching requires the same environment, network, chain ID, case-sensitive path, proxy and file revision. A base feed and a Smart Value Recapture (SVR) variant are distinct.</p>
+  <p>Shutdown dates before today in UTC are inactive. Today, future dates or a deprecating category mean deprecating. Missing evidence stays unknown. A pricing-risk category says nothing about the latest round.</p>
+  <h2>Catalog changes</h2>
+  <p>The <a href="/security/changes">catalog changes</a> page compares the last two approved mainnet snapshots. It lists added entries, entries absent from the later snapshot, and changed fields. The comparison uses the published catalog files and makes no live reads.</p>
+  <p>A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit when the later snapshot still lists that path.</p>
+  <h2>Round evidence · version 1</h2>
+  <p>Where enabled, the service checks the provider chain and reads the latest round at a specific block number. The reference is that block’s timestamp, not your device clock. A block number does not guarantee finality. Cached reads may be reused for five seconds without advancing observation time.</p>
+  <p>For confirmed always-on positive prices, compare the block time minus updatedAt against the catalog heartbeat plus the service’s configured tolerance. Equality is within expectation. The report shows the tolerance and the policy’s separate maximum observation age. A reference that is too old leaves freshness unknown.</p>
+  <p>The answer must be positive with matching units and decimals. Raw integers and scaled answers are shown as exact text. We do not infer trading calendars, evaluate historical freshness or check sequencer recovery.</p>
+  <h2>Interpreting results</h2>
+  <p>Observed means a condition was measured; attention means it differed from the stated expectation. Unknown means evidence was insufficient. Unavailable means a read failed. Not applicable and not evaluated identify skipped checks. Not observed means no round evidence is available here.</p>
+  <p>Verify assumptions independently. A heartbeat is not a delivery guarantee or a recommended limit for your application.</p>
+  <h2>Checking discrepancies</h2>
+  <p>Compare the network, feed path and proxy in the <a href="/security/oracles">oracle catalog</a> with the Chainlink directory and block explorer. If they differ, record the catalog revision and UTC time. Never share private code, keys or RPC URLs.</p>
+</div>`;
+}
+
 function catalogChangesBody(diff, environment = 'mainnet') {
   const selected = diff?.[environment];
   if (!selected || selected.environment !== environment || !selected.before || !selected.after) {
@@ -490,10 +512,12 @@ for (const page of Object.values(securityPages)) {
       ? `<div data-prerender="true" class="mx-auto max-w-6xl p-8"><h1 class="text-2xl font-bold">${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></div>`
       : page === securityPages.changes
         ? catalogChangesBody(catalogDiff)
-        : prerenderBody({
-          heading: page.title,
-          intro: escapeHtml(page.description),
-        }),
+        : page === securityPages.methodology
+          ? methodologyBody()
+          : prerenderBody({
+            heading: page.title,
+            intro: escapeHtml(page.description),
+          }),
   );
 }
 
