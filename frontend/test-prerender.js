@@ -1,5 +1,6 @@
 // Run with `node test-prerender.js` after the frontend build. No server or RPC needed.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,6 +42,10 @@ assert.ok(read('sitemap.xml').includes(`<loc>${origin}/security/review</loc>`))
 for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainlink-247']) page(route, false)
 assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
 
+const mainnetRegistry = readFileSync(join(dist, 'data/registry.json'))
+const hub = page('/security')
+assert.match(hub, /Catalog revision/)
+assert.match(hub, new RegExp(createHash('sha256').update(mainnetRegistry).digest('hex')))
 const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
 const changes = page('/security/changes')
 const mainnetDiff = catalogDiff.mainnet

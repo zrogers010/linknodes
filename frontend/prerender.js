@@ -5,6 +5,7 @@
  * This ensures link unfurlers (Slack, Discord, X, LinkedIn) see correct previews
  */
 
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -92,7 +93,9 @@ const isDirectExecution = import.meta.url === pathToFileURL(path.resolve(process
 
 if (isDirectExecution) {
   // Read mainnet registries from frontend/data/
-  const feedsRegistry = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/registry.json'), 'utf8'));
+  const feedsRegistryBytes = fs.readFileSync(path.join(__dirname, 'data/registry.json'));
+  const feedsRegistry = JSON.parse(feedsRegistryBytes.toString('utf8'));
+  const feedsRegistryRevision = createHash('sha256').update(feedsRegistryBytes).digest('hex');
   const ccipRegistry = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/ccip_registry.json'), 'utf8'));
 
   // Read testnet registries from frontend/data/
@@ -252,6 +255,19 @@ function catalogChangeRows(rows) {
       : '';
     return `<li>${escapeHtml(label)}${proxy}${edits}</li>`;
   }).join('')}</ul>`;
+}
+
+function securityHubBody(registry, revision) {
+  const networks = Object.keys(registry.networks || {});
+  const entries = networks.flatMap(chainId => Object.values(registry.networks[chainId].feeds || {}));
+  const visible = entries.filter(isFeedVisible).length;
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Security</h1>
+  <p style="margin-bottom: 16px;">Start with the proxy your contract will use. Check its network, units and update schedule before choosing how to handle late or unexpected answers.</p>
+  <p>${escapeHtml(String(visible))} of ${escapeHtml(String(entries.length))} mainnet entries active or deprecating across ${escapeHtml(String(networks.length))} networks.</p>
+  <p>Generated ${escapeHtml(prerenderUtc(registry.generated_at))}.</p>
+  <p>Catalog revision ${escapeHtml(revision)}</p>
+</div>`;
 }
 
 function methodologyBody() {
@@ -514,10 +530,12 @@ for (const page of Object.values(securityPages)) {
         ? catalogChangesBody(catalogDiff)
         : page === securityPages.methodology
           ? methodologyBody()
-          : prerenderBody({
-            heading: page.title,
-            intro: escapeHtml(page.description),
-          }),
+          : page === securityPages.hub
+            ? securityHubBody(feedsRegistry, feedsRegistryRevision)
+            : prerenderBody({
+              heading: page.title,
+              intro: escapeHtml(page.description),
+            }),
   );
 }
 
