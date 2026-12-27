@@ -19,21 +19,35 @@ def test_added_absent_and_changed_rows_are_exact(tmp_path):
     before = tmp_path / "before.json"
     after = tmp_path / "after.json"
     _write(before, "mainnet", {
-        "eth-usd": {"path": "eth-usd", "address": "0x" + "aa" * 20, "market_hours": "NYSE", "decimals": 8},
-        "old-usd": {"path": "old-usd", "address": "0x" + "bb" * 20},
+        "eth-usd": {
+            "path": "eth-usd", "address": "0x" + "aa" * 20,
+            "aggregator": "0x" + "11" * 20, "market_hours": "NYSE", "decimals": 8,
+        },
+        "old-usd": {"path": "old-usd", "address": "0x" + "bb" * 20, "aggregator": "0x" + "22" * 20},
     })
     _write(after, "mainnet", {
-        "eth-usd": {"path": "eth-usd", "address": "0x" + "AA" * 20, "market_hours": "Crypto", "decimals": 8},
-        "new-usd": {"path": "new-usd", "address": "0x" + "cc" * 20},
+        "eth-usd": {
+            "path": "eth-usd", "address": "0x" + "AA" * 20,
+            "aggregator": "0x" + "11" * 20, "market_hours": "Crypto", "decimals": 8,
+        },
+        "new-usd": {"path": "new-usd", "address": "0x" + "cc" * 20, "aggregator": "0x" + "33" * 20},
     }, generated_at=200)
     old, old_rev = load_snapshot(before)
     new, new_rev = load_snapshot(after)
     diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
     assert [row["path"] for row in diff["added"]] == ["new-usd"]
     assert [row["path"] for row in diff["absent"]] == ["old-usd"]
+    assert diff["added"] == [{
+        "network": "ethereum", "path": "new-usd",
+        "proxy": "0x" + "cc" * 20, "aggregator": "0x" + "33" * 20,
+    }]
+    assert diff["absent"] == [{
+        "network": "ethereum", "path": "old-usd",
+        "proxy": "0x" + "bb" * 20, "aggregator": "0x" + "22" * 20,
+    }]
     assert diff["changed"] == [{
         "network": "ethereum", "path": "eth-usd",
-        "proxy": "0x" + "AA" * 20,
+        "proxy": "0x" + "AA" * 20, "aggregator": "0x" + "11" * 20,
         "fields": {"market_hours": ["NYSE", "Crypto"]},
     }]
     assert "Absence is not proof of shutdown" in diff["note"]
@@ -65,7 +79,7 @@ def test_product_and_aggregator_changes_are_recorded(tmp_path):
     diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
     assert diff["changed"] == [{
         "network": "ethereum", "path": "ape-usd",
-        "proxy": "0x" + "aa" * 20,
+        "proxy": "0x" + "aa" * 20, "aggregator": "0x" + "11" * 20,
         "fields": {
             "feed_type": ["Other", "Crypto"],
             "product_type": [None, "Price"],
@@ -102,7 +116,7 @@ def test_aggregator_case_is_not_a_change_but_replacement_is(tmp_path):
     diff = diff_snapshots(old, new, before_revision=old_rev, after_revision=new_rev)
     assert diff["changed"] == [{
         "network": "ethereum", "path": "eth-usd",
-        "proxy": "0x" + "aa" * 20,
+        "proxy": "0x" + "aa" * 20, "aggregator": "0x" + "cc" * 20,
         "fields": {"aggregator": ["0x" + "bb" * 20, "0x" + "cc" * 20]},
     }]
 

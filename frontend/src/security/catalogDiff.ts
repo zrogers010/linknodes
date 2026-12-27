@@ -4,6 +4,7 @@ export interface CatalogDiffRow {
   network: string
   path: string
   proxy: string | null
+  aggregator: string | null
   fields?: Record<string, [unknown, unknown]>
 }
 
@@ -39,14 +40,16 @@ function row(value: unknown, changed: boolean): CatalogDiffRow | null {
   if (typeof record.path !== 'string' || !PATH.test(record.path)) return null
   const proxy = record.proxy == null ? null : catalogContract(record.proxy)
   if (record.proxy != null && !proxy) return null
-  if (!changed) return { network: record.network, path: record.path, proxy }
+  const aggregator = record.aggregator == null ? null : catalogContract(record.aggregator)
+  if (record.aggregator != null && !aggregator) return null
+  if (!changed) return { network: record.network, path: record.path, proxy, aggregator }
   if (!record.fields || typeof record.fields !== 'object' || Array.isArray(record.fields)) return null
   const fields: Record<string, [unknown, unknown]> = {}
   for (const [field, pair] of Object.entries(record.fields)) {
     if (!field || field.length > 64 || !Array.isArray(pair) || pair.length !== 2) return null
     fields[field] = [pair[0], pair[1]]
   }
-  return { network: record.network, path: record.path, proxy, fields }
+  return { network: record.network, path: record.path, proxy, aggregator, fields }
 }
 
 function rows(value: unknown, changed: boolean) {
