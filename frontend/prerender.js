@@ -69,7 +69,10 @@ export function catalogChangeFacts(diff, environment, network, path) {
   const added = Array.isArray(selected.added)
     && selected.added.find(row => row?.network === network && row?.path === path);
   if (added) {
-    return [['Catalog change', 'Added in the later approved snapshot. A catalog edit is not an on-chain effective time.']];
+    return [
+      ['Catalog change', 'Added in the later approved snapshot. A catalog edit is not an on-chain effective time.'],
+      ...(added.aggregator ? [['Catalog aggregator', added.aggregator]] : []),
+    ];
   }
   const changed = Array.isArray(selected.changed)
     && selected.changed.find(row => row?.network === network && row?.path === path);
@@ -80,6 +83,7 @@ export function catalogChangeFacts(diff, environment, network, path) {
     .join(' · ');
   return [
     ['Catalog change', 'Changed between the last two approved snapshots. A catalog edit is not an on-chain effective time.'],
+    ...(changed.aggregator ? [['Catalog aggregator', changed.aggregator]] : []),
     ...(edits ? [['Catalog field edits', edits]] : []),
   ];
 }
