@@ -15,12 +15,19 @@ function document(environment = 'mainnet') {
       environment,
       before: { generated_at: 1, revision, entries: 2 },
       after: { generated_at: 2, revision: 'b'.repeat(64), entries: 1 },
-      added: [{ network: 'ethereum', path: 'new-usd', proxy: '0x' + '11'.repeat(20), aggregator: '0x' + '44'.repeat(20) }],
-      absent: [{ network: 'optimism', path: 'virtune-avax-etp-por', proxy, aggregator: '0x' + '55'.repeat(20) }],
+      added: [{
+        network: 'ethereum', path: 'new-usd',
+        proxy: '0x' + '11'.repeat(20), aggregator: '0x' + '44'.repeat(20), svr_proxy: '0x' + '66'.repeat(20),
+      }],
+      absent: [{
+        network: 'optimism', path: 'virtune-avax-etp-por',
+        proxy, aggregator: '0x' + '55'.repeat(20), svr_proxy: null,
+      }],
       changed: [{
         network: 'polygon', path: 'ibbtc-pps',
         proxy: '0xc3E676E68dB28c9Fb2199f25B60560723237cc76',
         aggregator: '0x6401df10b86a960DD036152232D77eb6385CDBF4',
+        svr_proxy: null,
         fields: { attribute_type: [null, 'exchange_rate'] },
       }],
       note: 'Absence is not proof of shutdown.',
@@ -51,6 +58,9 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   assert.equal(parsed.changed[0].proxy, '0xc3E676E68dB28c9Fb2199f25B60560723237cc76')
   assert.equal(parsed.changed[0].aggregator, '0x6401df10b86a960DD036152232D77eb6385CDBF4')
   assert.equal(parsed.added[0].aggregator, '0x' + '44'.repeat(20))
+  assert.equal(parsed.added[0].svr_proxy, '0x' + '66'.repeat(20))
+  assert.equal(parsed.absent[0].svr_proxy, null)
+  assert.equal(parsed.changed[0].svr_proxy, null)
   assert.equal(parsed.changed[0].fields.attribute_type[1], 'exchange_rate')
   assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').kind, 'changed')
   assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').row.aggregator, '0x6401df10b86a960DD036152232D77eb6385CDBF4')
@@ -72,6 +82,9 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   const badAggregator = document()
   badAggregator.mainnet.changed[0].aggregator = 'ETH'
   assert.equal(readCatalogDiff(badAggregator, 'mainnet'), null)
+  const badSvr = document()
+  badSvr.mainnet.added[0].svr_proxy = 'ETH'
+  assert.equal(readCatalogDiff(badSvr, 'mainnet'), null)
   const wrongKind = document()
   wrongKind.kind = 'other'
   assert.equal(readCatalogDiff(wrongKind, 'mainnet'), null)

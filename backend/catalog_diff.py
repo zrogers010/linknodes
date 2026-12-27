@@ -61,6 +61,7 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
             "network": network, "path": path,
             "proxy": new[(network, path)].get("address"),
             "aggregator": new[(network, path)].get("aggregator"),
+            "svr_proxy": new[(network, path)].get("svr_proxy"),
         }
         for network, path in sorted(new.keys() - old.keys())
     ]
@@ -69,6 +70,7 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
             "network": network, "path": path,
             "proxy": old[(network, path)].get("address"),
             "aggregator": old[(network, path)].get("aggregator"),
+            "svr_proxy": old[(network, path)].get("svr_proxy"),
         }
         for network, path in sorted(old.keys() - new.keys())
     ]
@@ -84,6 +86,7 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
                 "network": key[0], "path": key[1],
                 "proxy": new[key].get("address"),
                 "aggregator": new[key].get("aggregator"),
+                "svr_proxy": new[key].get("svr_proxy"),
                 "fields": fields,
             })
     return {
