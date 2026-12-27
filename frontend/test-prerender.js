@@ -89,8 +89,10 @@ for (const file of ['registry.json', 'registry_testnet.json']) {
       assert.equal(html.match(/>Aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], feed.aggregator || 'Unknown', `Aggregator: ${route}`)
       assert.equal(html.match(/>Contract Version<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1], String(feed.contract_version ?? 'Unknown'), `Contract version: ${route}`)
       const changeFacts = catalogChangeFacts(catalogDiff, registry.environment, chain, slug)
-      assert.equal(html.match(/>Catalog change<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, changeFacts[0]?.[1] ?? null, `Catalog change: ${route}`)
-      assert.equal(html.match(/>Catalog field edits<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, changeFacts[1]?.[1] ?? null, `Catalog field edits: ${route}`)
+      const fact = label => changeFacts.find(([name]) => name === label)?.[1] ?? null
+      assert.equal(html.match(/>Catalog change<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog change'), `Catalog change: ${route}`)
+      assert.equal(html.match(/>Catalog aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog aggregator'), `Catalog aggregator: ${route}`)
+      assert.equal(html.match(/>Catalog field edits<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog field edits'), `Catalog field edits: ${route}`)
       const data = JSON.parse(html.match(/<script id="jsonld-seo"[^>]*>(.*?)<\/script>/s)?.[1] ?? 'null')
       assert.equal(data?.['@type'], 'DataFeed', route)
       assert.equal(data.url, origin + route, route)
