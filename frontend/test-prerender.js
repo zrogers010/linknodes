@@ -63,6 +63,7 @@ assert.match(changes, /Changed fields · /)
 for (const row of [...mainnetDiff.added, ...mainnetDiff.absent, ...mainnetDiff.changed]) {
   assert.match(changes, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   if (row.proxy) assert.match(changes, new RegExp(row.proxy))
+  if (row.aggregator) assert.match(changes, new RegExp(row.aggregator))
 }
 let checked = 0
 for (const file of ['registry.json', 'registry_testnet.json']) {

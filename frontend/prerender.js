@@ -247,13 +247,14 @@ function catalogChangeRows(rows) {
   return `<ul>${rows.map(row => {
     const label = `${row.network}/${row.path}`;
     const proxy = row.proxy ? `<p>Catalog proxy ${escapeHtml(row.proxy)}</p>` : '';
+    const aggregator = row.aggregator ? `<p>Catalog aggregator ${escapeHtml(row.aggregator)}</p>` : '';
     const edits = row.fields && typeof row.fields === 'object' && !Array.isArray(row.fields)
       ? `<p>${escapeHtml(Object.entries(row.fields)
         .filter(([, pair]) => Array.isArray(pair) && pair.length === 2)
         .map(([field, pair]) => `${field}: ${String(pair[0])} → ${String(pair[1])}`)
         .join(' · '))}</p>`
       : '';
-    return `<li>${escapeHtml(label)}${proxy}${edits}</li>`;
+    return `<li>${escapeHtml(label)}${proxy}${aggregator}${edits}</li>`;
   }).join('')}</ul>`;
 }
 

@@ -57,11 +57,19 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
         raise ValueError("environment mismatch")
     old, new = _rows(before), _rows(after)
     added = [
-        {"network": network, "path": path, "proxy": new[(network, path)].get("address")}
+        {
+            "network": network, "path": path,
+            "proxy": new[(network, path)].get("address"),
+            "aggregator": new[(network, path)].get("aggregator"),
+        }
         for network, path in sorted(new.keys() - old.keys())
     ]
     absent = [
-        {"network": network, "path": path, "proxy": old[(network, path)].get("address")}
+        {
+            "network": network, "path": path,
+            "proxy": old[(network, path)].get("address"),
+            "aggregator": old[(network, path)].get("aggregator"),
+        }
         for network, path in sorted(old.keys() - new.keys())
     ]
     changed = []
@@ -74,7 +82,9 @@ def diff_snapshots(before: dict, after: dict, *, before_revision: str, after_rev
         if fields:
             changed.append({
                 "network": key[0], "path": key[1],
-                "proxy": new[key].get("address"), "fields": fields,
+                "proxy": new[key].get("address"),
+                "aggregator": new[key].get("aggregator"),
+                "fields": fields,
             })
     return {
         "environment": after["environment"],
