@@ -72,6 +72,7 @@ export function catalogChangeFacts(diff, environment, network, path) {
     return [
       ['Catalog change', 'Added in the later approved snapshot. A catalog edit is not an on-chain effective time.'],
       ...(added.aggregator ? [['Catalog aggregator', added.aggregator]] : []),
+      ...(added.svr_proxy ? [['Catalog SVR proxy', added.svr_proxy]] : []),
     ];
   }
   const changed = Array.isArray(selected.changed)
@@ -84,6 +85,7 @@ export function catalogChangeFacts(diff, environment, network, path) {
   return [
     ['Catalog change', 'Changed between the last two approved snapshots. A catalog edit is not an on-chain effective time.'],
     ...(changed.aggregator ? [['Catalog aggregator', changed.aggregator]] : []),
+    ...(changed.svr_proxy ? [['Catalog SVR proxy', changed.svr_proxy]] : []),
     ...(edits ? [['Catalog field edits', edits]] : []),
   ];
 }
