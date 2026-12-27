@@ -82,6 +82,7 @@ function ChangeList({ title, rows, environment, link = false }: {
               )}
               {row.proxy && <p className="break-all text-xs text-slate-400">Catalog proxy {row.proxy}</p>}
               {row.aggregator && <p className="break-all text-xs text-slate-400">Catalog aggregator {row.aggregator}</p>}
+              {row.svr_proxy && <p className="break-all text-xs text-slate-400">Catalog SVR proxy {row.svr_proxy}</p>}
               {row.fields && (
                 <p className="text-xs text-slate-400">
                   {Object.entries(row.fields).map(([field, [before, after]]) =>
