@@ -257,6 +257,24 @@ function catalogChangeRows(rows) {
   }).join('')}</ul>`;
 }
 
+function oracleCatalogBody(registry, diff) {
+  const entries = Object.values(registry.networks || {}).flatMap(network => Object.values(network.feeds || {}));
+  const selected = diff?.mainnet;
+  const marked = selected && Array.isArray(selected.added) && Array.isArray(selected.changed)
+    ? [...selected.added, ...selected.changed]
+    : [];
+  const marks = marked.length
+    ? `<ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>`
+    : '<p>None.</p>';
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Oracle catalog</h1>
+  <p style="margin-bottom: 16px;">Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy for your integration.</p>
+  <p>${escapeHtml(String(entries.length))} mainnet entries · Generated ${escapeHtml(prerenderUtc(registry.generated_at))}. This list makes no oracle requests.</p>
+  <h2>Added or changed in the later snapshot</h2>
+  ${marks}
+</div>`;
+}
+
 function securityHubBody(registry, revision) {
   const networks = Object.keys(registry.networks || {});
   const entries = networks.flatMap(chainId => Object.values(registry.networks[chainId].feeds || {}));
@@ -532,10 +550,12 @@ for (const page of Object.values(securityPages)) {
           ? methodologyBody()
           : page === securityPages.hub
             ? securityHubBody(feedsRegistry, feedsRegistryRevision)
-            : prerenderBody({
-              heading: page.title,
-              intro: escapeHtml(page.description),
-            }),
+            : page === securityPages.oracles
+              ? oracleCatalogBody(feedsRegistry, catalogDiff)
+              : prerenderBody({
+                heading: page.title,
+                intro: escapeHtml(page.description),
+              }),
   );
 }
 

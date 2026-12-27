@@ -47,6 +47,11 @@ const hub = page('/security')
 assert.match(hub, /Catalog revision/)
 assert.match(hub, new RegExp(createHash('sha256').update(mainnetRegistry).digest('hex')))
 const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
+const oracles = page('/security/oracles')
+assert.match(oracles, /Added or changed in the later snapshot/)
+for (const row of [...catalogDiff.mainnet.added, ...catalogDiff.mainnet.changed]) {
+  assert.match(oracles, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+}
 const changes = page('/security/changes')
 const mainnetDiff = catalogDiff.mainnet
 assert.match(changes, new RegExp(mainnetDiff.before.revision))
