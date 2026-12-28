@@ -55,6 +55,10 @@ const oracles = page('/security/oracles')
 assert.match(oracles, /Added or changed in the later snapshot/)
 for (const row of [...catalogDiff.mainnet.added, ...catalogDiff.mainnet.changed]) {
   assert.match(oracles, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  if (row.proxy) assert.match(oracles, new RegExp(row.proxy))
+  if (row.aggregator) assert.match(oracles, new RegExp(row.aggregator))
+  if (row.svr_proxy) assert.match(oracles, new RegExp(row.svr_proxy))
+  if (row.contract_version != null) assert.match(oracles, new RegExp(`Catalog contract version ${row.contract_version}`))
 }
 const changes = page('/security/changes')
 const mainnetDiff = catalogDiff.mainnet

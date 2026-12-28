@@ -277,7 +277,13 @@ function oracleCatalogBody(registry, diff) {
     ? [...selected.added, ...selected.changed]
     : [];
   const marks = marked.length
-    ? `<ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>`
+    ? `<ul>${marked.map(row => {
+      const proxy = row.proxy ? `<p>Catalog proxy ${escapeHtml(row.proxy)}</p>` : '';
+      const aggregator = row.aggregator ? `<p>Catalog aggregator ${escapeHtml(row.aggregator)}</p>` : '';
+      const svrProxy = row.svr_proxy ? `<p>Catalog SVR proxy ${escapeHtml(row.svr_proxy)}</p>` : '';
+      const contractVersion = row.contract_version != null ? `<p>Catalog contract version ${escapeHtml(String(row.contract_version))}</p>` : '';
+      return `<li>${escapeHtml(`${row.network}/${row.path}`)}${proxy}${aggregator}${svrProxy}${contractVersion}</li>`;
+    }).join('')}</ul>`
     : '<p>None.</p>';
   return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
   <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Oracle catalog</h1>
