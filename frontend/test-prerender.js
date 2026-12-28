@@ -77,6 +77,39 @@ for (const row of visibleMainnetMarked) {
   assert.match(networkCatalog, /Added and changed entries from the later snapshot are marked/)
   assert.match(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
 }
+for (const row of [...mainnetDiff.added, ...mainnetDiff.changed, ...mainnetDiff.absent]) {
+  const feed = mainnetNetworks[row.network]?.feeds?.[row.path]
+  if (feed && isFeedVisible(feed)) continue
+  const escaped = `${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  assert.doesNotMatch(catalog, new RegExp(`<li>${escaped}<`))
+  if (Object.hasOwn(mainnetNetworks, row.network)) {
+    assert.doesNotMatch(page(`/feeds/${encodeURIComponent(row.network)}`), new RegExp(`<li>${escaped}<`))
+  }
+}
+const markedNetworks = new Set(visibleMainnetMarked.map(row => row.network))
+for (const chain of Object.keys(mainnetNetworks)) {
+  if (markedNetworks.has(chain)) continue
+  const networkCatalog = page(`/feeds/${encodeURIComponent(chain)}`)
+  assert.doesNotMatch(networkCatalog, /Added or changed in the later snapshot/)
+  for (const row of visibleMainnetMarked) {
+    assert.doesNotMatch(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  }
+}
+const testnetDiff = catalogDiff.testnet
+const testnetMarked = [...(testnetDiff?.added || []), ...(testnetDiff?.changed || [])]
+for (const file of ['registry_testnet.json']) {
+  const testnetNetworks = JSON.parse(read(`data/${file}`)).networks
+  for (const chain of Object.keys(testnetNetworks)) {
+    const networkCatalog = page(`/feeds/${encodeURIComponent(chain)}`)
+    for (const row of visibleMainnetMarked) {
+      assert.doesNotMatch(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `mainnet mark on testnet ${chain}`)
+    }
+    const chainMarks = testnetMarked.filter(row => row.network === chain)
+    if (!chainMarks.length) {
+      assert.doesNotMatch(networkCatalog, /Added or changed in the later snapshot/)
+    }
+  }
+}
 const oracles = page('/security/oracles')
 assert.match(oracles, /Added or changed in the later snapshot/)
 assert.match(oracles, /Added and changed entries from the later snapshot show catalog identity fields/)

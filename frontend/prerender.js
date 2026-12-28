@@ -94,12 +94,40 @@ export function catalogChangeFacts(diff, environment, network, path) {
   ];
 }
 
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/\$/g, '&#36;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function catalogChangeMarks(diff, environment, chain, registry) {
+  const selected = diff?.[environment];
+  const networks = registry?.networks || {};
+  const marked = selected && Array.isArray(selected.added) && Array.isArray(selected.changed)
+    ? [...selected.added, ...selected.changed].filter(row => {
+      if (chain && row.network !== chain) return false;
+      const feed = networks[row.network]?.feeds?.[row.path];
+      return feed && isFeedVisible(feed);
+    })
+    : [];
+  if (!marked.length) return '';
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 0 16px 32px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h2>Added or changed in the later snapshot</h2>
+  <ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>
+</div>`;
+}
+
 // Export for testing
-export { isFeedVisible };
+export { isFeedVisible, catalogChangeMarks, escapeHtml };
 
 // Only run main code if executed directly (not imported)
 import { pathToFileURL } from 'url';
-const isDirectExecution = import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+const isDirectExecution = Boolean(process.argv[1])
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectExecution) {
   // Read mainnet registries from frontend/data/
@@ -233,19 +261,6 @@ function writeHtmlFile(relativePath, html) {
   return fullPath;
 }
 
-/**
- * Escape HTML special characters
- */
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/\$/g, '&#36;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
 function prerenderUtc(seconds) {
   return Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 253402300799
     ? new Date(seconds * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC')
@@ -268,23 +283,6 @@ function catalogChangeRows(rows) {
       : '';
     return `<li>${escapeHtml(label)}${proxy}${aggregator}${svrProxy}${contractVersion}${edits}</li>`;
   }).join('')}</ul>`;
-}
-
-function catalogChangeMarks(diff, environment, chain, registry) {
-  const selected = diff?.[environment];
-  const networks = registry?.networks || {};
-  const marked = selected && Array.isArray(selected.added) && Array.isArray(selected.changed)
-    ? [...selected.added, ...selected.changed].filter(row => {
-      if (chain && row.network !== chain) return false;
-      const feed = networks[row.network]?.feeds?.[row.path];
-      return feed && isFeedVisible(feed);
-    })
-    : [];
-  if (!marked.length) return '';
-  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 0 16px 32px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
-  <h2>Added or changed in the later snapshot</h2>
-  <ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>
-</div>`;
 }
 
 function oracleCatalogBody(registry, diff) {
