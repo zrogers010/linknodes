@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { catalogChangeMarks } from './prerender.js'
 import { catalogFeedChange, catalogFieldEdits, readCatalogDiff } from './src/security/catalogDiff.ts'
 
 const proxy = '0xa9d0B1F1D7b5C4129b27EcE9a4562B32dB33343C'
@@ -102,4 +103,69 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   const wrongKind = document()
   wrongKind.kind = 'other'
   assert.equal(readCatalogDiff(wrongKind, 'mainnet'), null)
+})
+
+test('catalog change marks drop orphans, other networks and the wrong environment', () => {
+  const orphan = {
+    network: 'optimism', path: 'virtune-avax-etp-por',
+    proxy, aggregator: '0x' + '55'.repeat(20), svr_proxy: null, contract_version: 6,
+  }
+  const polygon = {
+    network: 'polygon', path: 'ibbtc-pps',
+    proxy: '0xc3E676E68dB28c9Fb2199f25B60560723237cc76',
+    aggregator: '0x6401df10b86a960DD036152232D77eb6385CDBF4',
+    svr_proxy: null, contract_version: 6,
+  }
+  const added = {
+    network: 'ethereum', path: 'new-usd',
+    proxy: '0x' + '11'.repeat(20), aggregator: '0x' + '44'.repeat(20),
+    svr_proxy: '0x' + '66'.repeat(20), contract_version: 6,
+  }
+  const visibleFeed = { shutdown_date: null }
+  const registry = {
+    environment: 'mainnet',
+    networks: {
+      polygon: { feeds: { 'ibbtc-pps': visibleFeed } },
+      ethereum: { feeds: { 'new-usd': visibleFeed } },
+    },
+  }
+  const diff = {
+    mainnet: { environment: 'mainnet', added: [added], changed: [orphan, polygon], absent: [] },
+    testnet: {
+      environment: 'testnet',
+      added: [],
+      changed: [{
+        network: 'optimism-sepolia', path: 'ape-usd',
+        proxy: '0x' + '22'.repeat(20), aggregator: '0x' + '33'.repeat(20),
+        svr_proxy: null, contract_version: 4,
+      }],
+      absent: [],
+    },
+  }
+  const marks = catalogChangeMarks(diff, 'mainnet', undefined, registry)
+  assert.match(marks, /polygon\/ibbtc-pps/)
+  assert.match(marks, /ethereum\/new-usd/)
+  assert.doesNotMatch(marks, /virtune-avax-etp-por/)
+  assert.doesNotMatch(marks, /optimism-sepolia/)
+
+  const ethereum = catalogChangeMarks(diff, 'mainnet', 'ethereum', registry)
+  assert.match(ethereum, /ethereum\/new-usd/)
+  assert.doesNotMatch(ethereum, /polygon\/ibbtc-pps/)
+  assert.doesNotMatch(ethereum, /virtune-avax-etp-por/)
+
+  const testnetRegistry = {
+    environment: 'testnet',
+    networks: {
+      'optimism-sepolia': { feeds: { 'ape-usd': visibleFeed } },
+      polygon: { feeds: { 'ibbtc-pps': visibleFeed } },
+    },
+  }
+  const testnetPage = catalogChangeMarks(diff, 'testnet', 'optimism-sepolia', testnetRegistry)
+  assert.match(testnetPage, /optimism-sepolia\/ape-usd/)
+  assert.doesNotMatch(testnetPage, /polygon\/ibbtc-pps/)
+  assert.doesNotMatch(testnetPage, /ethereum\/new-usd/)
+
+  const leakedMainnet = catalogChangeMarks(diff, 'mainnet', 'optimism-sepolia', testnetRegistry)
+  assert.equal(leakedMainnet, '')
+  assert.doesNotMatch(leakedMainnet || '', /polygon\/ibbtc-pps/)
 })

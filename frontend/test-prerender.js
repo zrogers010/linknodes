@@ -23,6 +23,19 @@ function page(route, expectBody = true) {
 
 const home = page('/')
 const catalog = page('/feeds')
+const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
+const mainnetDiff = catalogDiff.mainnet
+const mainnetRegistryBytes = readFileSync(join(dist, 'data/registry.json'))
+const mainnetNetworks = JSON.parse(mainnetRegistryBytes.toString('utf8')).networks
+const visibleMainnetMarked = [...mainnetDiff.added, ...mainnetDiff.changed].filter(row => {
+  const feed = mainnetNetworks[row.network]?.feeds?.[row.path]
+  return feed && isFeedVisible(feed)
+})
+if (visibleMainnetMarked.length) {
+  assert.match(catalog, /Added and changed entries from the later snapshot are marked/)
+} else {
+  assert.doesNotMatch(catalog, /Added and changed entries from the later snapshot are marked/)
+}
 for (const route of ['/security', '/security/oracles', '/security/methodology', '/security/changes']) page(route)
 const methodology = page('/security/methodology')
 assert.match(methodology, /Catalog changes/)
@@ -49,11 +62,54 @@ assert.ok(read('sitemap.xml').includes(`<loc>${origin}/security/review</loc>`))
 for (const route of ['/products/data-feeds', '/products/ccip', '/rwa', '/chainlink-247']) page(route, false)
 assert.match(page('/products/ccip/ethereum/arbitrum'), /Source Router/)
 
-const mainnetRegistry = readFileSync(join(dist, 'data/registry.json'))
 const hub = page('/security')
 assert.match(hub, /Catalog revision/)
-assert.match(hub, new RegExp(createHash('sha256').update(mainnetRegistry).digest('hex')))
-const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
+assert.match(hub, new RegExp(createHash('sha256').update(mainnetRegistryBytes).digest('hex')))
+if (visibleMainnetMarked.length) {
+  assert.match(catalog, /Added or changed in the later snapshot/)
+} else {
+  assert.doesNotMatch(catalog, /Added or changed in the later snapshot/)
+}
+for (const row of visibleMainnetMarked) {
+  assert.match(catalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  const networkCatalog = page(`/feeds/${row.network}`)
+  assert.match(networkCatalog, /Added or changed in the later snapshot/)
+  assert.match(networkCatalog, /Added and changed entries from the later snapshot are marked/)
+  assert.match(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+}
+for (const row of [...mainnetDiff.added, ...mainnetDiff.changed, ...mainnetDiff.absent]) {
+  const feed = mainnetNetworks[row.network]?.feeds?.[row.path]
+  if (feed && isFeedVisible(feed)) continue
+  const escaped = `${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  assert.doesNotMatch(catalog, new RegExp(`<li>${escaped}<`))
+  if (Object.hasOwn(mainnetNetworks, row.network)) {
+    assert.doesNotMatch(page(`/feeds/${encodeURIComponent(row.network)}`), new RegExp(`<li>${escaped}<`))
+  }
+}
+const markedNetworks = new Set(visibleMainnetMarked.map(row => row.network))
+for (const chain of Object.keys(mainnetNetworks)) {
+  if (markedNetworks.has(chain)) continue
+  const networkCatalog = page(`/feeds/${encodeURIComponent(chain)}`)
+  assert.doesNotMatch(networkCatalog, /Added or changed in the later snapshot/)
+  for (const row of visibleMainnetMarked) {
+    assert.doesNotMatch(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  }
+}
+const testnetDiff = catalogDiff.testnet
+const testnetMarked = [...(testnetDiff?.added || []), ...(testnetDiff?.changed || [])]
+for (const file of ['registry_testnet.json']) {
+  const testnetNetworks = JSON.parse(read(`data/${file}`)).networks
+  for (const chain of Object.keys(testnetNetworks)) {
+    const networkCatalog = page(`/feeds/${encodeURIComponent(chain)}`)
+    for (const row of visibleMainnetMarked) {
+      assert.doesNotMatch(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `mainnet mark on testnet ${chain}`)
+    }
+    const chainMarks = testnetMarked.filter(row => row.network === chain)
+    if (!chainMarks.length) {
+      assert.doesNotMatch(networkCatalog, /Added or changed in the later snapshot/)
+    }
+  }
+}
 const oracles = page('/security/oracles')
 assert.match(oracles, /Added or changed in the later snapshot/)
 assert.match(oracles, /Added and changed entries from the later snapshot show catalog identity fields/)
@@ -65,7 +121,6 @@ for (const row of [...catalogDiff.mainnet.added, ...catalogDiff.mainnet.changed]
   if (row.contract_version != null) assert.match(oracles, new RegExp(`Catalog contract version ${row.contract_version}`))
 }
 const changes = page('/security/changes')
-const mainnetDiff = catalogDiff.mainnet
 assert.match(changes, new RegExp(mainnetDiff.before.revision))
 assert.match(changes, new RegExp(mainnetDiff.after.revision))
 assert.match(changes, /not proof of shutdown/)

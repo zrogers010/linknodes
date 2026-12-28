@@ -94,12 +94,40 @@ export function catalogChangeFacts(diff, environment, network, path) {
   ];
 }
 
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/\$/g, '&#36;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function catalogChangeMarks(diff, environment, chain, registry) {
+  const selected = diff?.[environment];
+  const networks = registry?.networks || {};
+  const marked = selected && Array.isArray(selected.added) && Array.isArray(selected.changed)
+    ? [...selected.added, ...selected.changed].filter(row => {
+      if (chain && row.network !== chain) return false;
+      const feed = networks[row.network]?.feeds?.[row.path];
+      return feed && isFeedVisible(feed);
+    })
+    : [];
+  if (!marked.length) return '';
+  return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 0 16px 32px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
+  <h2>Added or changed in the later snapshot</h2>
+  <ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>
+</div>`;
+}
+
 // Export for testing
-export { isFeedVisible };
+export { isFeedVisible, catalogChangeMarks, escapeHtml };
 
 // Only run main code if executed directly (not imported)
 import { pathToFileURL } from 'url';
-const isDirectExecution = import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+const isDirectExecution = Boolean(process.argv[1])
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectExecution) {
   // Read mainnet registries from frontend/data/
@@ -231,19 +259,6 @@ function writeHtmlFile(relativePath, html) {
   fs.writeFileSync(fullPath, html);
   
   return fullPath;
-}
-
-/**
- * Escape HTML special characters
- */
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/\$/g, '&#36;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 function prerenderUtc(seconds) {
@@ -579,24 +594,32 @@ for (const page of Object.values(securityPages)) {
   );
 }
 
+const mainnetCatalogMarks = catalogChangeMarks(catalogDiff, 'mainnet', undefined, feedsRegistry);
+const mainnetCatalogMarkNote = mainnetCatalogMarks
+  ? ' Added and changed entries from the later snapshot are marked.'
+  : '';
 writeCatalogPage(
   catalogMetadata(),
-  prerenderBody({
+  `${prerenderBody({
     heading: 'Chainlink Data Feeds — All Networks',
-    intro: `${mainnetCoverage}. These counts describe catalog coverage, not live observations. Browse proxy addresses, update settings and integration examples.`,
-  }),
+    intro: `${mainnetCoverage}. These counts describe catalog coverage, not live observations. Browse proxy addresses, update settings and integration examples.${mainnetCatalogMarkNote}`,
+  })}${mainnetCatalogMarks}`,
 );
 
 for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
   for (const [chainId, network] of Object.entries(registry.networks)) {
     const entries = Object.entries(network.feeds);
     const visible = entries.filter(([, feed]) => isFeedVisible(feed));
+    const networkCatalogMarks = catalogChangeMarks(catalogDiff, registry.environment, chainId, registry);
+    const networkCatalogMarkNote = networkCatalogMarks
+      ? ' Added and changed entries from the later snapshot are marked.'
+      : '';
     writeCatalogPage(
       catalogMetadata(chainId, network.label),
-      prerenderBody({
+      `${prerenderBody({
         heading: `${network.label} Data Feeds`,
-        intro: escapeHtml(`Showing ${visible.length} of ${entries.length} catalog entries on ${network.label}. Browse active and deprecating Chainlink Data Feeds, proxy addresses, update settings and integration examples.`),
-      }),
+        intro: escapeHtml(`Showing ${visible.length} of ${entries.length} catalog entries on ${network.label}. Browse active and deprecating Chainlink Data Feeds, proxy addresses, update settings and integration examples.${networkCatalogMarkNote}`),
+      })}${networkCatalogMarks}`,
     );
     for (const [slug, feed] of visible) {
       writeCatalogPage(
