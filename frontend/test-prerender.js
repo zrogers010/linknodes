@@ -72,10 +72,27 @@ if (visibleMainnetMarked.length) {
 }
 for (const row of visibleMainnetMarked) {
   assert.match(catalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  if (row.proxy) assert.match(catalog, new RegExp(row.proxy))
+  if (row.aggregator) assert.match(catalog, new RegExp(row.aggregator))
+  if (row.svr_proxy) assert.match(catalog, new RegExp(row.svr_proxy))
+  if (row.contract_version != null) assert.match(catalog, new RegExp(`Catalog contract version ${row.contract_version}`))
+  const item = catalog.match(new RegExp(`<li>${`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?<\\/li>`))?.[0]
+  assert.ok(item, `mark item ${row.network}/${row.path}`)
+  if (!row.svr_proxy) assert.doesNotMatch(item, /Catalog SVR proxy/)
+  if (!row.proxy) assert.doesNotMatch(item, /Catalog proxy/)
+  if (!row.aggregator) assert.doesNotMatch(item, /Catalog aggregator/)
+  if (row.contract_version == null) assert.doesNotMatch(item, /Catalog contract version/)
   const networkCatalog = page(`/feeds/${row.network}`)
   assert.match(networkCatalog, /Added or changed in the later snapshot/)
   assert.match(networkCatalog, /Added and changed entries from the later snapshot are marked/)
   assert.match(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  if (row.proxy) assert.match(networkCatalog, new RegExp(row.proxy))
+  if (row.aggregator) assert.match(networkCatalog, new RegExp(row.aggregator))
+  if (row.svr_proxy) assert.match(networkCatalog, new RegExp(row.svr_proxy))
+  if (row.contract_version != null) assert.match(networkCatalog, new RegExp(`Catalog contract version ${row.contract_version}`))
+  const networkItem = networkCatalog.match(new RegExp(`<li>${`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?<\\/li>`))?.[0]
+  assert.ok(networkItem, `network mark item ${row.network}/${row.path}`)
+  if (!row.svr_proxy) assert.doesNotMatch(networkItem, /Catalog SVR proxy/)
 }
 for (const row of [...mainnetDiff.added, ...mainnetDiff.changed, ...mainnetDiff.absent]) {
   const feed = mainnetNetworks[row.network]?.feeds?.[row.path]
