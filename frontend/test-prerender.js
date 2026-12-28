@@ -23,6 +23,7 @@ function page(route, expectBody = true) {
 
 const home = page('/')
 const catalog = page('/feeds')
+assert.match(catalog, /Added and changed entries from the later snapshot are marked/)
 for (const route of ['/security', '/security/oracles', '/security/methodology', '/security/changes']) page(route)
 const methodology = page('/security/methodology')
 assert.match(methodology, /Catalog changes/)
@@ -54,6 +55,13 @@ const hub = page('/security')
 assert.match(hub, /Catalog revision/)
 assert.match(hub, new RegExp(createHash('sha256').update(mainnetRegistry).digest('hex')))
 const catalogDiff = JSON.parse(read('data/catalog_diff.json'))
+assert.match(catalog, /Added or changed in the later snapshot/)
+for (const row of [...catalogDiff.mainnet.added, ...catalogDiff.mainnet.changed]) {
+  assert.match(catalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  const networkCatalog = page(`/feeds/${row.network}`)
+  assert.match(networkCatalog, /Added or changed in the later snapshot/)
+  assert.match(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+}
 const oracles = page('/security/oracles')
 assert.match(oracles, /Added or changed in the later snapshot/)
 assert.match(oracles, /Added and changed entries from the later snapshot show catalog identity fields/)

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { PageLayout } from '../components/PageLayout'
 import { SEO } from '../components/SEO'
 import { useEnvironment } from '../EnvironmentContext'
+import { catalogFeedChange, readCatalogDiff, type CatalogDiff } from '../security/catalogDiff'
 import { catalogLink, catalogRows, lifecycle, searchRows } from '../security/feedHealth'
 import { catalogMetadata } from '../security/metadata.js'
 import { OracleCatalog } from '../components/OracleCatalog'
@@ -19,8 +20,25 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
   const { chain } = useParams()
   const { registry, environment } = useEnvironment()
   const [searchQuery, setSearchQuery] = useState('')
+  const [diff, setDiff] = useState<CatalogDiff | null>(null)
   const networkData = chain && registry && Object.hasOwn(registry.networks, chain) ? registry.networks[chain] : null
   const today = new Date().toISOString().slice(0, 10)
+  useEffect(() => {
+    const controller = new AbortController()
+    setDiff(null)
+    fetch('/data/catalog_diff.json', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('missing')
+        return response.json()
+      })
+      .then(data => {
+        if (!controller.signal.aborted) setDiff(readCatalogDiff(data, environment))
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDiff(null)
+      })
+    return () => controller.abort()
+  }, [environment])
   const filteredFeeds = useMemo(() => searchRows(feeds, searchQuery)
     .filter(feed => ['active', 'deprecating'].includes(lifecycle(feed, today))), [feeds, searchQuery, today])
 
@@ -88,6 +106,7 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
             <p className="mt-1 text-sm text-slate-400">
               Showing {filteredFeeds.length} of {feeds.length} catalog entries · Active and deprecating feeds only.
               Categories describe pricing risk, not observations.
+              Added and changed entries from the later snapshot are marked.
             </p>
             <Link className="mt-2 inline-block text-sm text-accent-300 hover:underline"
               to={{ pathname: '/security/oracles', search: new URLSearchParams({ environment, ...(chain && { network: chain }) }).toString() }}>
@@ -138,7 +157,9 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
                   {category}
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {categoryFeeds.map((feed) => (
+                  {categoryFeeds.map((feed) => {
+                    const change = diff ? catalogFeedChange(diff, feed.chain, feed.slug) : null
+                    return (
                     <Link
                       key={`${feed.chain}-${feed.slug}`}
                       to={catalogLink(`/feeds/${encodeURIComponent(feed.chain)}/${encodeURIComponent(feed.slug)}`, environment)}
@@ -159,8 +180,14 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
                         <span className="text-slate-600">•</span>
                         <code className="text-slate-500">{feed.slug}</code>
                       </div>
+                      {change && (
+                        <p className="mt-2 text-xs text-amber-300">
+                          {change.kind === 'added' ? 'Added in the later snapshot' : 'Changed in the later snapshot'}
+                        </p>
+                      )}
                     </Link>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             ))}
