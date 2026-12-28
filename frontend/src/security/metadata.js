@@ -12,7 +12,7 @@ export const securityPages = {
     path: '/security/oracles',
     label: 'Oracles',
     title: 'Oracle catalog — Chainlink feed checks',
-    description: 'Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy. Added and changed entries from the later snapshot show catalog identity fields.',
+    description: 'Filter Chainlink Data Feeds by network, product and lifecycle. Find the feed path and proxy. Later-snapshot adds and edits show identity fields.',
   },
   methodology: {
     path: '/security/methodology',
