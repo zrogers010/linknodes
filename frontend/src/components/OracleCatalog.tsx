@@ -127,9 +127,15 @@ export function OracleCatalog({ rows }: { rows: ReturnType<typeof catalogRows> }
                 <p className="text-slate-300">{row.chainLabel} ({registry.networks[row.chain].chain_id}) · <code className="text-xs">{row.slug}</code></p>
                 <code className="text-xs text-slate-400">{row.address}</code>
                 {change && (
-                  <p className="text-xs text-amber-300">
-                    {change.kind === 'added' ? 'Added in the later snapshot' : 'Changed in the later snapshot'}
-                  </p>
+                  <>
+                    <p className="text-xs text-amber-300">
+                      {change.kind === 'added' ? 'Added in the later snapshot' : 'Changed in the later snapshot'}
+                    </p>
+                    {change.row.proxy && <p className="break-all text-xs text-slate-400">Catalog proxy {change.row.proxy}</p>}
+                    {change.row.aggregator && <p className="break-all text-xs text-slate-400">Catalog aggregator {change.row.aggregator}</p>}
+                    {change.row.svr_proxy && <p className="break-all text-xs text-slate-400">Catalog SVR proxy {change.row.svr_proxy}</p>}
+                    {change.row.contract_version != null && <p className="text-xs text-slate-400">Catalog contract version {change.row.contract_version}</p>}
+                  </>
                 )}
               </div>
               <div>{row.feed_type} · {row.product_type || 'Unknown product'}
