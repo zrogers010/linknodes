@@ -65,6 +65,7 @@ for (const row of [...mainnetDiff.added, ...mainnetDiff.absent, ...mainnetDiff.c
   if (row.proxy) assert.match(changes, new RegExp(row.proxy))
   if (row.aggregator) assert.match(changes, new RegExp(row.aggregator))
   if (row.svr_proxy) assert.match(changes, new RegExp(row.svr_proxy))
+  if (row.contract_version != null) assert.match(changes, new RegExp(`Catalog contract version ${row.contract_version}`))
 }
 let checked = 0
 for (const file of ['registry.json', 'registry_testnet.json']) {

@@ -6,6 +6,7 @@ export interface CatalogDiffRow {
   proxy: string | null
   aggregator: string | null
   svr_proxy: string | null
+  contract_version: number | null
   fields?: Record<string, [unknown, unknown]>
 }
 
@@ -45,14 +46,16 @@ function row(value: unknown, changed: boolean): CatalogDiffRow | null {
   if (record.aggregator != null && !aggregator) return null
   const svr_proxy = record.svr_proxy == null ? null : catalogContract(record.svr_proxy)
   if (record.svr_proxy != null && !svr_proxy) return null
-  if (!changed) return { network: record.network, path: record.path, proxy, aggregator, svr_proxy }
+  if (record.contract_version != null && !Number.isSafeInteger(record.contract_version)) return null
+  const contract_version = record.contract_version == null ? null : record.contract_version as number
+  if (!changed) return { network: record.network, path: record.path, proxy, aggregator, svr_proxy, contract_version }
   if (!record.fields || typeof record.fields !== 'object' || Array.isArray(record.fields)) return null
   const fields: Record<string, [unknown, unknown]> = {}
   for (const [field, pair] of Object.entries(record.fields)) {
     if (!field || field.length > 64 || !Array.isArray(pair) || pair.length !== 2) return null
     fields[field] = [pair[0], pair[1]]
   }
-  return { network: record.network, path: record.path, proxy, aggregator, svr_proxy, fields }
+  return { network: record.network, path: record.path, proxy, aggregator, svr_proxy, contract_version, fields }
 }
 
 function rows(value: unknown, changed: boolean) {
