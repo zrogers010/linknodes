@@ -29,6 +29,12 @@ The feed catalog lists active and deprecating entries by network. Feed pages sho
 ### /security, /security/oracles, /security/methodology
 The oracle catalog includes all lifecycle states, including shut-down entries. The list does not poll providers. The methodology explains update expectations, time references and exact values. Observations depend on deployment configuration and supported product metadata. No monitoring, transaction execution or security verdicts.
 
+### /security/changes
+Offline comparison of the last two approved catalog snapshots. Lists added entries, entries absent from the later snapshot, and changed fields, including catalog proxy, aggregator, SVR proxy when present, and contract version. A catalog edit is not an on-chain effective time. Absence is not proof of shutdown. No live reads.
+
+### /security/review
+Local integration worksheet. Choose a public catalog feed, work through a checklist, and preview a JSON record of the review. No uploads, source analysis, or live reads.
+
 ### /rwa
 Real-world asset hub: on-chain equity/commodity/tokenized feeds plus the list of 24/7 Data Streams. Session badges are calculated by LinkNodes from the NYSE calendar, not an oracle value.
 
