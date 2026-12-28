@@ -34,6 +34,8 @@ assert.match(methodology, /catalog proxy, aggregator, SVR proxy when present, an
 assert.match(methodology, /Added and changed rows use the later snapshot/)
 assert.match(methodology, /Absent rows use the earlier snapshot/)
 assert.match(methodology, /those catalog identity fields/)
+assert.match(methodology, /href="\/security\/oracles"/)
+assert.match(methodology, /marks added and changed entries from the later snapshot/)
 const worksheet = page('/security/review')
 assert.match(worksheet, /Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"/)
 assert.doesNotMatch(worksheet, /googletagmanager|gtag\(|dataLayer|style=|<form\b/i)
