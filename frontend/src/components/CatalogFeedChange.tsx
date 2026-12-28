@@ -37,6 +37,7 @@ export function CatalogFeedChange({ network, path }: { network: string; path: st
           : 'This catalog entry changed between the last two approved snapshots.'}
         {' '}A catalog edit is not an on-chain effective time.
       </p>
+      {change.row.proxy && <p className="mt-2 break-all text-xs text-slate-400">Catalog proxy {change.row.proxy}</p>}
       {change.row.aggregator && <p className="mt-2 break-all text-xs text-slate-400">Catalog aggregator {change.row.aggregator}</p>}
       {change.row.svr_proxy && <p className="mt-2 break-all text-xs text-slate-400">Catalog SVR proxy {change.row.svr_proxy}</p>}
       {change.row.contract_version != null && <p className="mt-2 text-xs text-slate-400">Catalog contract version {change.row.contract_version}</p>}

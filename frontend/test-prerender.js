@@ -93,6 +93,7 @@ for (const file of ['registry.json', 'registry_testnet.json']) {
       const changeFacts = catalogChangeFacts(catalogDiff, registry.environment, chain, slug)
       const fact = label => changeFacts.find(([name]) => name === label)?.[1] ?? null
       assert.equal(html.match(/>Catalog change<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog change'), `Catalog change: ${route}`)
+      assert.equal(html.match(/>Catalog proxy<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog proxy'), `Catalog proxy: ${route}`)
       assert.equal(html.match(/>Catalog aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog aggregator'), `Catalog aggregator: ${route}`)
       assert.equal(html.match(/>Catalog SVR proxy<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog SVR proxy'), `Catalog SVR proxy: ${route}`)
       assert.equal(html.match(/>Catalog contract version<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog contract version'), `Catalog contract version: ${route}`)
