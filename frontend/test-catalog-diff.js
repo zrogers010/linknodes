@@ -147,6 +147,15 @@ test('catalog change marks drop orphans, other networks and the wrong environmen
   assert.match(marks, /ethereum\/new-usd/)
   assert.doesNotMatch(marks, /virtune-avax-etp-por/)
   assert.doesNotMatch(marks, /optimism-sepolia/)
+  const polygonItem = marks.match(/<li>polygon\/ibbtc-pps[\s\S]*?<\/li>/)?.[0]
+  assert.ok(polygonItem)
+  assert.match(polygonItem, /Catalog proxy/)
+  assert.match(polygonItem, /Catalog aggregator/)
+  assert.match(polygonItem, /Catalog contract version 6/)
+  assert.doesNotMatch(polygonItem, /Catalog SVR proxy/)
+  const addedItem = marks.match(/<li>ethereum\/new-usd[\s\S]*?<\/li>/)?.[0]
+  assert.ok(addedItem)
+  assert.match(addedItem, /Catalog SVR proxy/)
 
   const ethereum = catalogChangeMarks(diff, 'mainnet', 'ethereum', registry)
   assert.match(ethereum, /ethereum\/new-usd/)
@@ -164,6 +173,9 @@ test('catalog change marks drop orphans, other networks and the wrong environmen
   assert.match(testnetPage, /optimism-sepolia\/ape-usd/)
   assert.doesNotMatch(testnetPage, /polygon\/ibbtc-pps/)
   assert.doesNotMatch(testnetPage, /ethereum\/new-usd/)
+  const testnetItem = testnetPage.match(/<li>optimism-sepolia\/ape-usd[\s\S]*?<\/li>/)?.[0]
+  assert.ok(testnetItem)
+  assert.doesNotMatch(testnetItem, /Catalog SVR proxy/)
 
   const leakedMainnet = catalogChangeMarks(diff, 'mainnet', 'optimism-sepolia', testnetRegistry)
   assert.equal(leakedMainnet, '')

@@ -117,7 +117,13 @@ function catalogChangeMarks(diff, environment, chain, registry) {
   if (!marked.length) return '';
   return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 0 16px 32px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
   <h2>Added or changed in the later snapshot</h2>
-  <ul>${marked.map(row => `<li>${escapeHtml(`${row.network}/${row.path}`)}</li>`).join('')}</ul>
+  <ul>${marked.map(row => {
+    const proxy = row.proxy ? `<p>Catalog proxy ${escapeHtml(row.proxy)}</p>` : '';
+    const aggregator = row.aggregator ? `<p>Catalog aggregator ${escapeHtml(row.aggregator)}</p>` : '';
+    const svrProxy = row.svr_proxy ? `<p>Catalog SVR proxy ${escapeHtml(row.svr_proxy)}</p>` : '';
+    const contractVersion = row.contract_version != null ? `<p>Catalog contract version ${escapeHtml(String(row.contract_version))}</p>` : '';
+    return `<li>${escapeHtml(`${row.network}/${row.path}`)}${proxy}${aggregator}${svrProxy}${contractVersion}</li>`;
+  }).join('')}</ul>
 </div>`;
 }
 
