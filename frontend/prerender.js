@@ -310,7 +310,8 @@ function methodologyBody() {
   <p>Shutdown dates before today in UTC are inactive. Today, future dates or a deprecating category mean deprecating. Missing evidence stays unknown. A pricing-risk category says nothing about the latest round.</p>
   <h2>Catalog changes</h2>
   <p>The <a href="/security/changes">catalog changes</a> page compares the last two approved mainnet snapshots. It lists added entries, entries absent from the later snapshot, and changed fields. The comparison uses the published catalog files and makes no live reads.</p>
-  <p>A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit when the later snapshot still lists that path.</p>
+  <p>Each listed entry includes the catalog proxy, aggregator, SVR proxy when present, and contract version from the relevant snapshot. Added and changed rows use the later snapshot. Absent rows use the earlier snapshot.</p>
+  <p>A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit and those catalog identity fields when the later snapshot still lists that path.</p>
   <h2>Round evidence · version 1</h2>
   <p>Where enabled, the service checks the provider chain and reads the latest round at a specific block number. The reference is that block’s timestamp, not your device clock. A block number does not guarantee finality. Cached reads may be reused for five seconds without advancing observation time.</p>
   <p>For confirmed always-on positive prices, compare the block time minus updatedAt against the catalog heartbeat plus the service’s configured tolerance. Equality is within expectation. The report shows the tolerance and the policy’s separate maximum observation age. A reference that is too old leaves freshness unknown.</p>
