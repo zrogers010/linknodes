@@ -90,7 +90,8 @@ export function MethodologyPage() {
         <section>
           <h2>Catalog changes</h2>
           <p>The <Link to={catalogLink('/security/changes', environment)}>catalog changes</Link> page compares the last two approved {environment} snapshots. It lists added entries, entries absent from the later snapshot, and changed fields. The comparison uses the published catalog files and makes no live reads.</p>
-          <p className="mt-2">A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit when the later snapshot still lists that path.</p>
+          <p className="mt-2">Each listed entry includes the catalog proxy, aggregator, SVR proxy when present, and contract version from the relevant snapshot. Added and changed rows use the later snapshot. Absent rows use the earlier snapshot.</p>
+          <p className="mt-2">A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown. A matching feed page shows the same catalog edit and those catalog identity fields when the later snapshot still lists that path.</p>
         </section>
         <section>
           <h2>Round evidence · version 1</h2>
