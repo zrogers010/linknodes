@@ -34,11 +34,14 @@ export const securityPages = {
   },
 }
 
-export function catalogMetadata(chain = '', label = '') {
+export function catalogMetadata(chain = '', label = '', { markChanges = false } = {}) {
+  const base = `Browse Chainlink Data Feeds ${label ? `on ${label}` : 'by network'}. Proxies, update settings and examples.`
   return {
     path: chain ? `/feeds/${encodeURIComponent(chain)}` : '/feeds',
     title: label ? `${label} Data Feeds — Chainlink catalog` : 'Chainlink Data Feeds — All networks',
-    description: `Browse Chainlink Data Feeds ${label ? `on ${label}` : 'by network'}. Inspect proxy addresses, update expectations and integration examples.`,
+    description: markChanges
+      ? `${base} Later-snapshot adds and edits are marked with identity fields.`
+      : base,
   }
 }
 

@@ -602,10 +602,10 @@ for (const page of Object.values(securityPages)) {
 
 const mainnetCatalogMarks = catalogChangeMarks(catalogDiff, 'mainnet', undefined, feedsRegistry);
 const mainnetCatalogMarkNote = mainnetCatalogMarks
-  ? ' Added and changed entries from the later snapshot are marked.'
+  ? ' Later-snapshot adds and edits are marked with identity fields.'
   : '';
 writeCatalogPage(
-  catalogMetadata(),
+  catalogMetadata(undefined, undefined, { markChanges: Boolean(mainnetCatalogMarks) }),
   `${prerenderBody({
     heading: 'Chainlink Data Feeds — All Networks',
     intro: `${mainnetCoverage}. These counts describe catalog coverage, not live observations. Browse proxy addresses, update settings and integration examples.${mainnetCatalogMarkNote}`,
@@ -618,10 +618,10 @@ for (const registry of [feedsRegistry, feedsRegistryTestnet]) {
     const visible = entries.filter(([, feed]) => isFeedVisible(feed));
     const networkCatalogMarks = catalogChangeMarks(catalogDiff, registry.environment, chainId, registry);
     const networkCatalogMarkNote = networkCatalogMarks
-      ? ' Added and changed entries from the later snapshot are marked.'
+      ? ' Later-snapshot adds and edits are marked with identity fields.'
       : '';
     writeCatalogPage(
-      catalogMetadata(chainId, network.label),
+      catalogMetadata(chainId, network.label, { markChanges: Boolean(networkCatalogMarks) }),
       `${prerenderBody({
         heading: `${network.label} Data Feeds`,
         intro: escapeHtml(`Showing ${visible.length} of ${entries.length} catalog entries on ${network.label}. Browse active and deprecating Chainlink Data Feeds, proxy addresses, update settings and integration examples.${networkCatalogMarkNote}`),
