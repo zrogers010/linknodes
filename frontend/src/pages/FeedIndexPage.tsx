@@ -93,7 +93,7 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
 
   return (
     <PageLayout>
-      <SEO {...catalogMetadata(chain, networkData?.label)} />
+      <SEO {...catalogMetadata(chain, networkData?.label, { markChanges: hasVisibleCatalogMarks })} />
 
       <div className="mx-auto max-w-7xl">
         {/* Header */}
@@ -110,7 +110,7 @@ function FeedCatalog({ feeds }: { feeds: ReturnType<typeof catalogRows> }) {
             <p className="mt-1 text-sm text-slate-400">
               Showing {filteredFeeds.length} of {feeds.length} catalog entries · Active and deprecating feeds only.
               Categories describe pricing risk, not observations.
-              {hasVisibleCatalogMarks && ' Added and changed entries from the later snapshot are marked.'}
+              {hasVisibleCatalogMarks && ' Later-snapshot adds and edits are marked with identity fields.'}
             </p>
             <Link className="mt-2 inline-block text-sm text-accent-300 hover:underline"
               to={{ pathname: '/security/oracles', search: new URLSearchParams({ environment, ...(chain && { network: chain }) }).toString() }}>

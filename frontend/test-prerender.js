@@ -31,10 +31,22 @@ const visibleMainnetMarked = [...mainnetDiff.added, ...mainnetDiff.changed].filt
   const feed = mainnetNetworks[row.network]?.feeds?.[row.path]
   return feed && isFeedVisible(feed)
 })
+const catalogMarkClaim = /Later-snapshot adds and edits are marked with identity fields/
+const catalogMarkMeta = /name="description" content="Browse Chainlink Data Feeds by network. Proxies, update settings and examples. Later-snapshot adds and edits are marked with identity fields."/
+function metaDescription(html) {
+  return html.match(/name="description" content="([^"]*)"/)?.[1] ?? ''
+}
+function assertMetaLength(route, html) {
+  const description = metaDescription(html)
+  assert.ok(description.length <= 160, `${route} description length ${description.length}`)
+}
+assertMetaLength('/feeds', catalog)
 if (visibleMainnetMarked.length) {
-  assert.match(catalog, /Added and changed entries from the later snapshot are marked/)
+  assert.match(catalog, catalogMarkClaim)
+  assert.match(catalog, catalogMarkMeta)
 } else {
-  assert.doesNotMatch(catalog, /Added and changed entries from the later snapshot are marked/)
+  assert.doesNotMatch(catalog, catalogMarkClaim)
+  assert.doesNotMatch(catalog, catalogMarkMeta)
 }
 for (const route of ['/security', '/security/oracles', '/security/methodology', '/security/changes']) page(route)
 const methodology = page('/security/methodology')
@@ -84,8 +96,8 @@ for (const row of visibleMainnetMarked) {
   if (!row.aggregator) assert.doesNotMatch(item, /Catalog aggregator/)
   if (row.contract_version == null) assert.doesNotMatch(item, /Catalog contract version/)
   const networkCatalog = page(`/feeds/${row.network}`)
+  assert.match(networkCatalog, catalogMarkClaim)
   assert.match(networkCatalog, /Added or changed in the later snapshot/)
-  assert.match(networkCatalog, /Added and changed entries from the later snapshot are marked/)
   assert.match(networkCatalog, new RegExp(`${row.network}/${row.path}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   if (row.proxy) assert.match(networkCatalog, new RegExp(row.proxy))
   if (row.aggregator) assert.match(networkCatalog, new RegExp(row.aggregator))
@@ -127,6 +139,16 @@ for (const file of ['registry_testnet.json']) {
       assert.doesNotMatch(networkCatalog, /Added or changed in the later snapshot/)
     }
   }
+}
+const unchangedNetwork = Object.keys(mainnetNetworks).find(chain => !markedNetworks.has(chain))
+assert.ok(unchangedNetwork, 'Expected a mainnet network without visible catalog marks')
+const unchangedCatalog = page(`/feeds/${encodeURIComponent(unchangedNetwork)}`)
+assert.doesNotMatch(unchangedCatalog, catalogMarkClaim)
+assert.doesNotMatch(unchangedCatalog, /Added or changed in the later snapshot/)
+assert.doesNotMatch(unchangedCatalog, /name="description" content="[^"]*Later-snapshot adds and edits are marked with identity fields/)
+assertMetaLength(`/feeds/${encodeURIComponent(unchangedNetwork)}`, unchangedCatalog)
+for (const row of visibleMainnetMarked) {
+  assertMetaLength(`/feeds/${encodeURIComponent(row.network)}`, page(`/feeds/${encodeURIComponent(row.network)}`))
 }
 const oracles = page('/security/oracles')
 assert.match(oracles, /Added or changed in the later snapshot/)
@@ -211,11 +233,11 @@ assert.match(full, /Added and changed entries from the later snapshot are marked
 assert.match(full, /catalog proxy, aggregator, SVR proxy when present, and contract version/)
 assert.match(full, /later-snapshot catalog edit and catalog identity fields/)
 assert.match(full, /including catalog identity fields on the changes page, oracle catalog and matching feed pages/)
-assert.match(full, /The feed catalog lists active and deprecating entries by network. Added and changed entries from the later snapshot are marked/)
+assert.match(full, /The feed catalog lists active and deprecating entries by network. Later-snapshot adds and edits are marked with identity fields/)
 assert.doesNotMatch(read('llms.txt'), overclaim)
 assert.match(read('llms.txt'), /https:\/\/www\.linknodes\.io\/security\/changes/)
 assert.match(read('llms.txt'), /https:\/\/www\.linknodes\.io\/security\/review/)
-assert.match(read('llms.txt'), /https:\/\/www\.linknodes\.io\/feeds\): Search active and deprecating feeds by network. Marks later-snapshot catalog edits and shows catalog identity fields/)
+assert.match(read('llms.txt'), /https:\/\/www\.linknodes\.io\/feeds\): Search active and deprecating feeds by network. Later-snapshot adds and edits are marked with identity fields/)
 assert.match(read('llms.txt'), /Marks later-snapshot catalog edits and shows catalog identity fields/)
 assert.match(read('llms.txt'), /including catalog identity fields/)
 assert.match(read('llms.txt'), /offline catalog changes and limitations/)
