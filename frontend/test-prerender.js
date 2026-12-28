@@ -95,6 +95,7 @@ for (const file of ['registry.json', 'registry_testnet.json']) {
       assert.equal(html.match(/>Catalog change<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog change'), `Catalog change: ${route}`)
       assert.equal(html.match(/>Catalog aggregator<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog aggregator'), `Catalog aggregator: ${route}`)
       assert.equal(html.match(/>Catalog SVR proxy<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog SVR proxy'), `Catalog SVR proxy: ${route}`)
+      assert.equal(html.match(/>Catalog contract version<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog contract version'), `Catalog contract version: ${route}`)
       assert.equal(html.match(/>Catalog field edits<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/)?.[1] ?? null, fact('Catalog field edits'), `Catalog field edits: ${route}`)
       const data = JSON.parse(html.match(/<script id="jsonld-seo"[^>]*>(.*?)<\/script>/s)?.[1] ?? 'null')
       assert.equal(data?.['@type'], 'DataFeed', route)

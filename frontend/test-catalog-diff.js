@@ -74,6 +74,8 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   assert.equal(catalogFeedChange(parsed, 'ethereum', 'new-usd').row.aggregator, '0x' + '44'.repeat(20))
   assert.equal(catalogFeedChange(parsed, 'ethereum', 'new-usd').row.svr_proxy, '0x' + '66'.repeat(20))
   assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').row.svr_proxy, null)
+  assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').row.contract_version, 6)
+  assert.equal(catalogFeedChange(parsed, 'ethereum', 'new-usd').row.contract_version, 6)
   assert.equal(catalogFeedChange(parsed, 'ethereum', 'eth-usd'), null)
   assert.equal(catalogFeedChange(parsed, 'optimism', 'virtune-avax-etp-por'), null)
   assert.equal(readCatalogDiff(valid, 'testnet'), null)
