@@ -18,16 +18,18 @@ function document(environment = 'mainnet') {
       added: [{
         network: 'ethereum', path: 'new-usd',
         proxy: '0x' + '11'.repeat(20), aggregator: '0x' + '44'.repeat(20), svr_proxy: '0x' + '66'.repeat(20),
+        contract_version: 6,
       }],
       absent: [{
         network: 'optimism', path: 'virtune-avax-etp-por',
-        proxy, aggregator: '0x' + '55'.repeat(20), svr_proxy: null,
+        proxy, aggregator: '0x' + '55'.repeat(20), svr_proxy: null, contract_version: 6,
       }],
       changed: [{
         network: 'polygon', path: 'ibbtc-pps',
         proxy: '0xc3E676E68dB28c9Fb2199f25B60560723237cc76',
         aggregator: '0x6401df10b86a960DD036152232D77eb6385CDBF4',
         svr_proxy: null,
+        contract_version: 6,
         fields: { attribute_type: [null, 'exchange_rate'] },
       }],
       note: 'Absence is not proof of shutdown.',
@@ -61,6 +63,9 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   assert.equal(parsed.added[0].svr_proxy, '0x' + '66'.repeat(20))
   assert.equal(parsed.absent[0].svr_proxy, null)
   assert.equal(parsed.changed[0].svr_proxy, null)
+  assert.equal(parsed.added[0].contract_version, 6)
+  assert.equal(parsed.absent[0].contract_version, 6)
+  assert.equal(parsed.changed[0].contract_version, 6)
   assert.equal(parsed.changed[0].fields.attribute_type[1], 'exchange_rate')
   assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').kind, 'changed')
   assert.equal(catalogFeedChange(parsed, 'polygon', 'ibbtc-pps').row.aggregator, '0x6401df10b86a960DD036152232D77eb6385CDBF4')
@@ -87,6 +92,9 @@ test('fixture diffs keep absence, proxies and field edits', () => {
   const badSvr = document()
   badSvr.mainnet.added[0].svr_proxy = 'ETH'
   assert.equal(readCatalogDiff(badSvr, 'mainnet'), null)
+  const badVersion = document()
+  badVersion.mainnet.changed[0].contract_version = '6'
+  assert.equal(readCatalogDiff(badVersion, 'mainnet'), null)
   const wrongKind = document()
   wrongKind.kind = 'other'
   assert.equal(readCatalogDiff(wrongKind, 'mainnet'), null)
