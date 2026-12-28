@@ -38,6 +38,7 @@ export function CatalogFeedChange({ network, path }: { network: string; path: st
         {' '}A catalog edit is not an on-chain effective time.
       </p>
       {change.row.aggregator && <p className="mt-2 break-all text-xs text-slate-400">Catalog aggregator {change.row.aggregator}</p>}
+      {change.row.svr_proxy && <p className="mt-2 break-all text-xs text-slate-400">Catalog SVR proxy {change.row.svr_proxy}</p>}
       {edits && <p className="mt-2 text-xs text-slate-400">{edits}</p>}
       <Link className="mt-2 inline-block text-accent-300 hover:underline" to={catalogLink('/security/changes', environment)}>
         Review catalog changes →
