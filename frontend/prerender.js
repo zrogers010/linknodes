@@ -287,7 +287,7 @@ function oracleCatalogBody(registry, diff) {
     : '<p>None.</p>';
   return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">
   <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 16px; color: #fff;">Oracle catalog</h1>
-  <p style="margin-bottom: 16px;">Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy for your integration.</p>
+  <p style="margin-bottom: 16px;">Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy. Added and changed entries from the later snapshot show catalog identity fields.</p>
   <p>${escapeHtml(String(entries.length))} mainnet entries · Generated ${escapeHtml(prerenderUtc(registry.generated_at))}. This list makes no oracle requests.</p>
   <h2>Added or changed in the later snapshot</h2>
   ${marks}
@@ -335,7 +335,7 @@ function catalogChangesBody(diff, environment = 'mainnet') {
   if (!selected || selected.environment !== environment || !selected.before || !selected.after) {
     return prerenderBody({
       heading: 'Catalog changes',
-      intro: escapeHtml('Review added, absent and changed Chainlink catalog entries between the last two approved snapshots. No live reads.'),
+      intro: escapeHtml('Review added, absent and changed Chainlink catalog entries between the last two approved snapshots, including catalog identity fields. No live reads.'),
     });
   }
   return `<div data-prerender="true" style="max-width: 896px; margin: 0 auto; padding: 32px 16px; font-family: system-ui, sans-serif; line-height: 1.5; color: #cbd5e1;">

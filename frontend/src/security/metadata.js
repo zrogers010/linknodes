@@ -12,19 +12,19 @@ export const securityPages = {
     path: '/security/oracles',
     label: 'Oracles',
     title: 'Oracle catalog — Chainlink feed checks',
-    description: 'Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy for your integration.',
+    description: 'Filter Chainlink Data Feeds by network, product, lifecycle and known observations. Find the exact feed path and proxy. Added and changed entries from the later snapshot show catalog identity fields.',
   },
   methodology: {
     path: '/security/methodology',
     label: 'Methodology',
     title: 'Feed health methodology',
-    description: 'How LinkNodes interprets registry metadata, timestamps, heartbeat, tolerance and raw answers, including limits and corrections.',
+    description: 'How LinkNodes interprets registry metadata, timestamps, heartbeat, tolerance, raw answers and offline catalog changes, including limits and corrections.',
   },
   changes: {
     path: '/security/changes',
     label: 'Changes',
     title: 'Catalog changes',
-    description: 'Review added, absent and changed Chainlink catalog entries between the last two approved snapshots. No live reads.',
+    description: 'Review added, absent and changed Chainlink catalog entries between the last two approved snapshots, including catalog identity fields. No live reads.',
   },
   review: {
     path: '/security/review',
