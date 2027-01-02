@@ -2,7 +2,7 @@
  "version": "3.0.0",
  "environment": "mainnet",
  "source": "chainlink-reference-data-directory",
- "generated_at": 1798118321,
+ "generated_at": 1798895928,
  "networks": {
   "ethereum": {
    "label": "Ethereum",
@@ -10691,7 +10691,7 @@
      "category": "high",
      "feed_type": "Crypto",
      "product_type": "Price",
-     "attribute_type": "cex_price",
+     "attribute_type": "dex_state_price",
      "product_type_code": "RefPrice",
      "is_247": false,
      "base": "GNS",

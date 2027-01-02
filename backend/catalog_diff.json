@@ -4,56 +4,29 @@
   "mainnet": {
     "environment": "mainnet",
     "before": {
-      "generated_at": 1797945565,
-      "revision": "d0be33c422bc7ef238d2381466b9f7ee90dd3c01eab80cce21f226da0740a4f1",
-      "entries": 1445
-    },
-    "after": {
       "generated_at": 1798118321,
       "revision": "40d578b5bfd2ca9df358c444e8ead3b1824da1d884c5e6fa26cb246353080c5d",
       "entries": 1444
     },
+    "after": {
+      "generated_at": 1798895928,
+      "revision": "56af199b009a72207d68f84ad4bee95d58ea464283a9932993cab8844cd97a6c",
+      "entries": 1444
+    },
     "added": [],
-    "absent": [
-      {
-        "network": "optimism",
-        "path": "virtune-avax-etp-por",
-        "proxy": "0xa9d0B1F1D7b5C4129b27EcE9a4562B32dB33343C",
-        "aggregator": "0x7797caE41f17c5045A44b7C270bD443b7f4BFec8",
-        "svr_proxy": null,
-        "contract_version": 6
-      }
-    ],
+    "absent": [],
     "changed": [
       {
-        "network": "polygon",
-        "path": "ibbtc-pps",
-        "proxy": "0xc3E676E68dB28c9Fb2199f25B60560723237cc76",
-        "aggregator": "0x6401df10b86a960DD036152232D77eb6385CDBF4",
+        "network": "arbitrum",
+        "path": "gns-usd",
+        "proxy": "0xE89E98CE4E19071E59Ed4780E0598b541CE76486",
+        "aggregator": "0x49ba01789aD8E3Df3D76b017dE20a4F12b06c0Bc",
         "svr_proxy": null,
         "contract_version": 6,
         "fields": {
           "attribute_type": [
-            null,
-            "exchange_rate"
-          ],
-          "product_type_code": [
-            null,
-            "ExRate"
-          ]
-        }
-      },
-      {
-        "network": "polygon",
-        "path": "vaneck-smh-eu-marketstatus",
-        "proxy": "0x5D16dE6F2b0346362186504645808C976158Bd22",
-        "aggregator": "0x07b8B1f69FdeECf8eDe395bD98948Da6629e8596",
-        "svr_proxy": null,
-        "contract_version": 6,
-        "fields": {
-          "attribute_type": [
-            "Health",
-            "MarketStatus"
+            "cex_price",
+            "dex_state_price"
           ]
         }
       }
@@ -63,41 +36,35 @@
   "testnet": {
     "environment": "testnet",
     "before": {
-      "generated_at": 1794590693,
-      "revision": "9e69e9d6917f4216afa499f925215aab8736ec7378e27594edc69d840d1aff6c",
-      "entries": 288
-    },
-    "after": {
       "generated_at": 1798118323,
       "revision": "f89096643fe1917491dfbedb084bad29d9f249c511bf39e963cf31f005c80257",
       "entries": 288
     },
-    "added": [],
-    "absent": [],
-    "changed": [
+    "after": {
+      "generated_at": 1798895931,
+      "revision": "3563514ed37a3a5fc78be5bf5fa353d2cc01c71dc7f870f05f33d8994b0d1130",
+      "entries": 290
+    },
+    "added": [
       {
-        "network": "optimism-sepolia",
-        "path": "ape-usd",
-        "proxy": "0x961AD289351459A45fC90884eF3AB0278ea95DDE",
-        "aggregator": "0x3ec8593F930EA45ea58c968260e6e9FF53FC934f",
+        "network": "base-sepolia",
+        "path": "hanwha-msft",
+        "proxy": "0x8EB07E2489960d6f39164bF4D0721367785b9e3B",
+        "aggregator": "0xc46d9081BD4510Aac7f1cEf7c15ce9811C4Af731",
         "svr_proxy": null,
-        "contract_version": 4,
-        "fields": {
-          "feed_type": [
-            "Other",
-            "Crypto"
-          ],
-          "product_type": [
-            null,
-            "Price"
-          ],
-          "product_type_code": [
-            "cex_price",
-            "RefPrice"
-          ]
-        }
+        "contract_version": 4
+      },
+      {
+        "network": "base-sepolia",
+        "path": "hanwha-qqq",
+        "proxy": "0x0eCbB61be38Db83C19F84acEBa681efbCDa9Ef8D",
+        "aggregator": "0x5370C13cE147f72b5093Bd5153ab0D1A7229e726",
+        "svr_proxy": null,
+        "contract_version": 4
       }
     ],
+    "absent": [],
+    "changed": [],
     "note": "A difference is a catalog edit between snapshots, not an on-chain effective time. Absence is not proof of shutdown."
   }
 }
